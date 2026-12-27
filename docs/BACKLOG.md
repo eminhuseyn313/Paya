@@ -1160,3 +1160,30 @@ Screenshot is from an older build (before BF2, Dec 24 evening): photo spilling o
   4. Çəki qeyd et A — big number with −/+ (0.1 kg), prefilled with the last weight, "Son dəfə 83,6 · 3 gün əvvəl", small 30-day trend line, Saxla. A comma ("83,2") now saves too (it was silently refused before). Same sheet everywhere it opens. CODED.
   5. Qidalanma seriyası A — two numbers in words ("3 gün zülal", "1 gün kalori"), two labelled rows (Zülal / Kalori) for the last 7 days with clear day names (B.e, Ç.a, Ç, C.a, C, Ş, B), one short line with the 14-day protein rate (kept, not removed). Removed only the P/C letters, the legend row and the long sentence. Fixed: the streak was counted from 14 days ago forward, so it often showed 0; now from today backward. CODED.
   6. Davranış ↔ Bərpa A — renamed "Vərdişlər və bərpa"; empty state is a ring filling toward 14 logged days and one button "Bu günü qeyd et" (opens the habit tags). Patterns list unchanged once there is enough data. Fixed: today's tags were never read back into the picker. CODED.
+
+## Dec 27 full sweep (Emin: "Do everything in backlog", "Do all of them")
+Every OPEN / Still open / NOT done / NOT BUILT line in this file (about 130) was checked against the code. Nothing removed. Not compiled.
+
+CODED today:
+- Watch smart alarm now obeys the phone's "use watch" switch (watch stays out when it is off).
+- MacroFactor .xlsx import: Excel files are read (first sheet) and go through the same CSV import.
+- Food: portion words in Azerbaijani (dilim, stəkan, ədəd... 115 words, no plural after a number); tap the amount on the portion sheet to type any number; packaged foods save sugar and sodium; name on the portion sheet in the app language.
+- Food: each row in "Paya understood" has − / + and a bin at the lowest amount; the "Added" message shows "+N q zülal".
+- Whey or a protein shake logged as food ticks today's whey supplement without adding its protein twice (old bug 39).
+- Health: pull down to refresh (Health data + health feedback card); today's follow-up AI answers are kept for the day.
+- My journey: new milestone "First time you lifted X kg" (20, 40, 60... kg). "%lld records" Azerbaijani fixed (was "qeyd", now "rekord").
+- Exercise page (Hərəkət A leftovers): favourite star (starred moves come first in the library), own note, "Durğunlaşıb" opens "Niyə dayanıb" (6 reasons, one thing to try each), Məlumat block, sticky "Bu hərəkətlə başla" / "Bu hərəkətə keç".
+- Live workout rest card: Z1–Z5 heart-rate zone bar (only with a watch or strap).
+- Share gallery (S1 leftovers): group chips with counts (Hamısı, Məşq, Sağlamlıq, Qida, Həftə), WhatsApp and Saxla buttons (Photos permission line added to Info.plist).
+- Training block week: counted the same way everywhere, starts at Week 1 (was "3/8 vs 4/8"); deload week count no longer breaks in the last days of December; block text in Azerbaijani.
+- Sleep: Home and Health use one answer for last night (Paya's night first, Apple Health total only if none).
+- Decimal comma: 104 one-decimal numbers on screen now show "82,5" in Azerbaijani (input boxes keep the dot).
+- Ask Paya: "couldn't answer" line in Azerbaijani.
+
+CLOSED (already in code, checked today): widget refresh after water/food; monthly recap notification; Siri phrases (Siri has no Azerbaijani); AI "limit reached" vs offline; server knows Pro (code); Ask Paya quota (runs on the phone, free); food names translated; roadmap Apply + Undo; 1RM-jump weight check; Rest screen pick B; real GIFs replaced by your pick B drawings; RingDetailSheet on all rings; swipe to log; set type row; effort chips; workout tools menu; heart-rate rest readiness; Təkrarla in history; Öz bədənin (Bədən şəklim); "2 səbəb" count matches; vitals "Dünən"; Ürək/Tənəffüs/Oksigen numbers; D3 dose note; Həftən protein; profile filter in exercise history; coach name match; old picks W3, B14, B15, GD5, N5, Y1–Y5; perf items (lazy stacks, library counts, Live Activity back-off); 28 popular foods checked against USDA reference values (all within rounding; not the live site).
+
+NEEDS EMIN:
+- Picks (one page): claude.ai/artifact/MiaePSxeB25RBMWrD8tydu — 1 two protein cards on Home, 2 three add-food buttons, 3 long "Niyə bunu görürəm?", 4 "Harada olduğun" row, 5 Bento look for Profil/Cihazlar/Ayarlar, 6 Pro lock blur vs sample, 7 flare card + AI card.
+- Phone checks: widgets, watch rep counter, PDF charts, AirPods counting, Apple Intelligence in Azerbaijani, which of the 18 old-look screens still look old (send screenshots).
+- His steps: Sign in with Apple keys + deploy apple-link/delete-account; USDA key + food-search deploy (then the USDA field in Settings can go); App Store Connect (StoreKit test, win-back offers, one real test purchase); Facebook App ID; HealthKit Background Delivery tick; Apple push key for server dose reminders; database security check (RLS) "go".
+- Still partial: Health heavy chain on a background database context (needs a compiler to do safely).

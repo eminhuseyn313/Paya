@@ -39,7 +39,7 @@ struct VO2MaxCard: View {
                     if let vo2 {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .lastTextBaseline, spacing: 3) {
-                                Text(String(format: "%.1f", vo2.value))
+                                Text(num1(vo2.value))
                                     .font(.pulse(size: 20, weight: .bold))
                                 Text(Tr.t("VO2 max"))
                                     .font(.pulse(.caption))

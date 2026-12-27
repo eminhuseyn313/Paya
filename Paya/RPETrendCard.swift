@@ -27,7 +27,7 @@ struct RPETrendCard: View {
                             HStack(spacing: 3) {
                                 Image(systemName: t >= 0 ? "arrow.up.right" : "arrow.down.right")
                                     .font(.pulse(size: 13, weight: .bold))
-                                Text(String(format: "%.1f", abs(t)))
+                                Text(num1(abs(t)))
                                     .font(.pulse(size: 13, weight: .bold))
                             }
                             .foregroundColor(t > 0.5 ? Pulse.warning : Pulse.positive)

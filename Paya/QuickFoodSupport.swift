@@ -99,6 +99,7 @@ extension FoodDatabaseService.FoodProduct {
         var portions: [FoodPortion] = []
         if let s = servingSize, s > 0 { portions.append(FoodPortion(unit: "serving", grams: s)) }
         let isUSDA = source == "USDA"
+        PackagedExtras.remember(id: isUSDA ? id : "off_" + id, sugarPer100: sugarGPer100g, sodiumPer100: sodiumMgPer100g)
         return CommonFood(
             id: isUSDA ? id : "off_" + id,
             name: displayName,
@@ -166,7 +167,8 @@ extension NutritionViewModel {
     /// Writes one MealLog with protein, calories, fat, carbs and fibre (the older paths dropped fat and carbs).
     /// Returns the new meal's id so the screen can offer Undo.
     @discardableResult
-    func logQuickFood(name: String? = nil, food: String, nutrients n: FoodNutrients, micros: FoodMicros? = nil, context: ModelContext) -> UUID? {
+    func logQuickFood(name: String? = nil, food: String, nutrients n: FoodNutrients, micros: FoodMicros? = nil,
+                      sugarG: Double = 0, sodiumMg: Double = 0, context: ModelContext) -> UUID? {
         guard let log = todaysLog else { return nil }
         let meal = MealLog(
             name: name ?? Self.mealSlot(),
@@ -178,8 +180,12 @@ extension NutritionViewModel {
             fiberG: (n.fiber * 10).rounded() / 10
         )
         meal.applyMicros(micros)   // backlog S2: minerals and vitamins travel with quick logs
+        // Dec 27 (backlog "save sugar and sodium from products"): packaged foods carry their label values.
+        if sugarG > 0 { meal.sugarG = (sugarG * 10).rounded() / 10 }
+        if sodiumMg > 0 { meal.sodiumMg = sodiumMg.rounded() }
         context.insert(meal)
         DoseAnchors.mealLogged(context: context)   // backlog T5 A: meal doses remind now
+        DoseStore.foodLogged(food, context: context)   // Dec 27: whey as food ticks the whey supplement
         meal.nutritionLog = log
         log.meals.append(meal)
         log.recalculateTotals()
@@ -196,5 +202,24 @@ extension NutritionViewModel {
         for id in ids {
             if let meal = meals.first(where: { $0.id == id }) { deleteMeal(meal, context: context) }
         }
+    }
+}
+
+
+// MARK: - Sugar and sodium of packaged foods (Dec 27)
+/// Open Food Facts / USDA give sugar and sodium per 100 g; CommonFood has no room for them,
+/// so they are kept here by food id until the food is logged.
+@MainActor
+enum PackagedExtras {
+    private static var per100: [String: (sugar: Double, sodium: Double)] = [:]
+    static func remember(id: String, sugarPer100: Double?, sodiumPer100: Double?) {
+        let s = max(0, sugarPer100 ?? 0), n = max(0, sodiumPer100 ?? 0)
+        guard s > 0 || n > 0 else { return }
+        if per100.count > 300 { per100.removeAll() }
+        per100[id] = (s, n)
+    }
+    static func amounts(id: String, grams: Double) -> (sugarG: Double, sodiumMg: Double) {
+        guard let v = per100[id], grams > 0 else { return (0, 0) }
+        return (v.sugar * grams / 100, v.sodium * grams / 100)
     }
 }

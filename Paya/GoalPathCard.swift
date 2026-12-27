@@ -71,8 +71,8 @@ struct GoalPathCard: View {
     }
 
     private func fmt(_ v: Double) -> String {
-        let s = String(format: "%.1f", v)
-        let t = s.hasSuffix(".0") ? String(s.dropLast(2)) : s
+        let s = num1(v)
+        let t = (s.hasSuffix(".0") || s.hasSuffix(",0")) ? String(s.dropLast(2)) : s
         return NCopy.t(t, t.replacingOccurrences(of: ".", with: ","))
     }
 }

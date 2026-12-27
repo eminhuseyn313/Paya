@@ -311,7 +311,7 @@ struct ExerciseDetailView: View {
     private func formatWeight(_ w: Double) -> String {
         w.truncatingRemainder(dividingBy: 1) == 0
             ? String(format: "%.0f", w)
-            : String(format: "%.1f", w)
+            : num1(w)
     }
 
     @ViewBuilder

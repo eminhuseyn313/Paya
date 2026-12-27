@@ -103,7 +103,7 @@ struct ExerciseProgressionCard: View {
                             .foregroundColor(Pulse.textTertiary)
                             .tracking(0.5)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(String(format: "%.1f", pr.bestE1RM))
+                            Text(num1(pr.bestE1RM))
                                 .font(.pulse(size: 36, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                                 .contentTransition(.numericText())

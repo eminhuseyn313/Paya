@@ -267,19 +267,19 @@ enum ProgressReportEngine {
         var next: [String] = []
 
         if d.workouts > 0 {
-            good.append(Tr.f("You trained %lld times, about %@ a week.", d.workouts, String(format: "%.1f", d.perWeek)))
+            good.append(Tr.f("You trained %lld times, about %@ a week.", d.workouts, num1(d.perWeek)))
         }
         if d.prs > 0 {
             good.append(Tr.f("%lld new personal records.", d.prs))
         }
         if let lift = d.lifts.filter({ $0.delta > 0.5 }).max(by: { $0.delta < $1.delta }) {
-            good.append(Tr.f("%@ estimated max is up %@ kg.", lift.name, String(format: "%.1f", lift.delta)))
+            good.append(Tr.f("%@ estimated max is up %@ kg.", lift.name, num1(lift.delta)))
         }
         if d.bestStreakWeeks >= 3 {
             good.append(Tr.f("Your best streak was %lld weeks in a row.", d.bestStreakWeeks))
         }
         if let s = ProgressReportData.average(d.sleep), s >= 7 {
-            good.append(Tr.f("Sleep averaged %@ hours. A solid base.", String(format: "%.1f", s)))
+            good.append(Tr.f("Sleep averaged %@ hours. A solid base.", num1(s)))
         }
         if d.hrv.count >= 6 {
             let mid = d.hrv.count / 2
@@ -521,7 +521,7 @@ private struct ReportPage1: View {
                 PaperStat(value: "\(d.workouts)", label: Tr.t("Workouts"), color: Paper.teal)
                 PaperStat(value: paperNumber(d.volumeKg), label: Tr.t("Total volume (kg)"), color: Paper.blue)
                 PaperStat(value: "\(d.prs)", label: Tr.t("Personal records"), color: Paper.amber)
-                PaperStat(value: String(format: "%.1f", d.perWeek), label: Tr.t("Sessions per week"), color: Paper.green)
+                PaperStat(value: num1(d.perWeek), label: Tr.t("Sessions per week"), color: Paper.green)
                 PaperStat(value: "\(d.bestStreakWeeks)", label: Tr.t("Best streak (weeks)"), color: Paper.violet)
             }
             HStack(alignment: .top, spacing: 8) {
@@ -607,7 +607,7 @@ private struct ReportPage2: View {
         let diff = last.value - first.value
         if abs(diff) < 0.2 { return Tr.t("Weight trend: steady") }
         let sign = diff > 0 ? "+" : "-"
-        return Tr.f("Weight trend: %@ kg over the period", "\(sign)\(String(format: "%.1f", abs(diff)))")
+        return Tr.f("Weight trend: %@ kg over the period", "\(sign)\(num1(abs(diff)))")
     }
 
     @ViewBuilder
@@ -632,8 +632,8 @@ private struct ReportPage2: View {
                     HStack {
                         Text(Tr.exercise(lift.name)).frame(maxWidth: .infinity, alignment: .leading).lineLimit(1)
                         Text("\(lift.sessions)").frame(width: 60, alignment: .trailing)
-                        Text(String(format: "%.1f", lift.startE1RM)).frame(width: 60, alignment: .trailing)
-                        Text(String(format: "%.1f", lift.bestE1RM)).frame(width: 60, alignment: .trailing)
+                        Text(num1(lift.startE1RM)).frame(width: 60, alignment: .trailing)
+                        Text(num1(lift.bestE1RM)).frame(width: 60, alignment: .trailing)
                         Text(changeText(lift.delta))
                             .foregroundColor(lift.delta > 0.5 ? Paper.green : Paper.secondary)
                             .frame(width: 80, alignment: .trailing)
@@ -648,7 +648,7 @@ private struct ReportPage2: View {
     }
 
     private func changeText(_ delta: Double) -> String {
-        delta > 0.5 ? "+\(String(format: "%.1f", delta)) kg" : Tr.t("Holding steady")
+        delta > 0.5 ? "+\(num1(delta)) kg" : Tr.t("Holding steady")
     }
 
     @ViewBuilder

@@ -151,7 +151,7 @@ struct BodyMetricsView: View {
                         Text(p.title).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
                         Spacer()
                         if let v = latest(for: p) {
-                            Text(String(format: "%.1f", v)).font(.pulse(size: 16, weight: .semibold)).monospacedDigit().foregroundColor(Pulse.textPrimary)
+                            Text(num1(v)).font(.pulse(size: 16, weight: .semibold)).monospacedDigit().foregroundColor(Pulse.textPrimary)
                             Text(BW.t("cm")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                             if let d = delta(for: p) {
                                 DeltaChip(delta: d, unit: "", goodDirection: p.goodDirection(goal: appState.profile.goal))
@@ -417,7 +417,7 @@ struct DeltaChip: View {
         let bad = goodDirection != 0 && !tiny && !good
         let color: Color = good ? Pulse.positive : (bad ? Pulse.critical : Pulse.textSecondary)
         let sign = tiny ? "" : (delta > 0 ? "+" : "−")
-        Text("\(sign)\(String(format: "%.1f", abs(delta)))\(unit.isEmpty ? "" : " \(unit)")")
+        Text("\(sign)\(num1(abs(delta)))\(unit.isEmpty ? "" : " \(unit)")")
             .font(.pulse(size: 13, weight: .semibold)).monospacedDigit()
             .foregroundColor(color)
             .padding(.horizontal, 8).padding(.vertical, 3)
@@ -533,7 +533,7 @@ struct BodyPointTrendSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let last = series.last {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(String(format: "%.1f", last.value)).font(.pulse(size: 40, weight: .bold)).monospacedDigit()
+                        Text(num1(last.value)).font(.pulse(size: 40, weight: .bold)).monospacedDigit()
                         Text(BW.t("cm")).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
                         Spacer()
                         if let first = series.first, series.count > 1 {
@@ -552,9 +552,9 @@ struct BodyPointTrendSheet: View {
                 .frame(height: 180)
                 if let first = series.first, let last = series.last, series.count > 1 {
                     HStack {
-                        Text(verbatim: "\(first.date.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))): \(String(format: "%.1f", first.value))")
+                        Text(verbatim: "\(first.date.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))): \(num1(first.value))")
                         Spacer()
-                        Text(verbatim: "\(last.date.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))): \(String(format: "%.1f", last.value))")
+                        Text(verbatim: "\(last.date.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))): \(num1(last.value))")
                     }
                     .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                 }

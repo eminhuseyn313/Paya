@@ -341,12 +341,12 @@ enum SmartProgramEngine {
                     exerciseName: exercise.name,
                     title: isAssisted ? Tr.f("Reduce assistance: %@", exercise.name) : Tr.f("Increase: %@", exercise.name),
                     detail: isAssisted
-                        ? Tr.f("You hit the top of your rep range on every set. Try less assistance next time: %@ %@ (%@).", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta)))
-                        : Tr.f("You hit the top of your rep range on every set. Try %@ %@ (+%@) next time.", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta))),
+                        ? Tr.f("You hit the top of your rep range on every set. Try less assistance next time: %@ %@ (%@).", num1(convert(newWeight)), Tr.t(unit), num1(convert(delta)))
+                        : Tr.f("You hit the top of your rep range on every set. Try %@ %@ (+%@) next time.", num1(convert(newWeight)), Tr.t(unit), num1(convert(delta))),
                     icon: isAssisted ? "arrow.down.circle.fill" : "arrow.up.circle.fill",
                     color: Pulse.positive,
                     priority: 2,
-                    newValueText: "\(String(format: "%.1f", convert(newWeight))) \(Tr.t(unit))"
+                    newValueText: "\(num1(convert(newWeight))) \(Tr.t(unit))"
                 ))
             }
         }

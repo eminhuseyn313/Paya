@@ -87,7 +87,7 @@ enum TrainingCoachEngine {
             lines.append("\nRecent best sets:")
             for (_, data) in exerciseBests.sorted(by: { $0.value.sessionCount > $1.value.sessionCount }).prefix(8) {
                 let e1rm = LoadMath.e1RM(weight: data.weight, reps: data.reps)
-                lines.append("  \(data.name) (\(data.muscle)): \(String(format: "%.1f", data.weight)) kg × \(data.reps) reps (e1RM \(String(format: "%.0f", e1rm)) kg), done \(data.sessionCount)× in 5 weeks")
+                lines.append("  \(data.name) (\(data.muscle)): \(num1(data.weight)) kg × \(data.reps) reps (e1RM \(String(format: "%.0f", e1rm)) kg), done \(data.sessionCount)× in 5 weeks")
             }
         }
 

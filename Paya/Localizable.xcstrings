@@ -3423,7 +3423,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld qeyd"
+            "value" : "%lld rekord"
           }
         }
       }
@@ -97828,6 +97828,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bütün bədən"
+          }
+        }
+      }
+    },
+    "First time you lifted %lld kg" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk dəfə %lld kq qaldırdın"
           }
         }
       }

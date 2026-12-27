@@ -46,6 +46,16 @@ enum DailyCoachStore {
         UserDefaults.standard.set(s, forKey: key(kind))
     }
 
+    /// Today's AI answer to one follow-up question (kept for the day, per profile).
+    static func saveAnswer(_ text: String, _ question: String) {
+        UserDefaults.standard.set([dayStamp(), text], forKey: "dailyCoachAnswer_\(question)_\(pid)")
+    }
+    static func loadAnswer(_ question: String) -> String? {
+        guard let a = UserDefaults.standard.stringArray(forKey: "dailyCoachAnswer_\(question)_\(pid)"),
+              a.count == 2, a[0] == dayStamp(), !a[1].isEmpty else { return nil }
+        return a[1]
+    }
+
     // Thumbs (stored on the phone only, never sent)
     static func feedback() -> Int {
         guard let s = UserDefaults.standard.string(forKey: "dailyCoachThumb_\(pid)"),
@@ -197,6 +207,10 @@ struct DailyCoachCard: View {
         .sheet(isPresented: $showBrief) { MorningBriefView() }
         .task(id: model.isOn) { await load() }
         .onChange(of: appState.todayState.flare) { _, _ in Task { await load() } }
+        // Dec 27 (backlog "pull-to-refresh is a button"): pulling the Health screen down refreshes this card too.
+        .onReceive(NotificationCenter.default.publisher(for: .payaHealthPulledToRefresh)) { _ in
+            if aiOn || onDevice { heroTapped() } else { Task { await load() } }
+        }
     }
 
     // MARK: Header
@@ -243,8 +257,8 @@ struct DailyCoachCard: View {
         var out: [Vital] = []
         let y = s.yesterday
         func trim(_ v: Double) -> String {
-            let t = String(format: "%.1f", v)
-            return t.hasSuffix(".0") ? String(t.dropLast(2)) : t
+            let t = num1(v)
+            return (t.hasSuffix(".0") || t.hasSuffix(",0")) ? String(t.dropLast(2)) : t
         }
         if let h = y["sleepHours"] {
             out.append(Vital(id: "sleep", icon: "moon.zzz.fill", label: Tr.t("Sleep") + " · " + Tr.t("Yesterday"),
@@ -611,6 +625,8 @@ struct DailyCoachCard: View {
 
     private func ask(_ q: DailyCoachQuestion) {
         asked = q
+        // Dec 27 (backlog "follow-up AI answers are not saved"): today's AI answer comes back without a new call.
+        if let saved = DailyCoachStore.loadAnswer(q.rawValue) { answer = saved; return }
         answer = ruleAnswer(q)               // an answer is always there at once; AI may replace it
         guard onDevice, OnDeviceCoach.canWrite(OnDeviceCoach.currentLanguage) else { return }   // Dec 25 (QA): in Azerbaijani the built-in answer stays, no error box
         pending = .ask(q)
@@ -669,7 +685,7 @@ struct DailyCoachCard: View {
         defer { loading = false }
         if onDevice, let t = await OnDeviceCoach.answer(q, s),
            let a = DailyCoachMessage.answerFromServerJSON(t),
-           OnDeviceCoach.looksRight(a, language: OnDeviceCoach.currentLanguage) { answer = a; return }
+           OnDeviceCoach.looksRight(a, language: OnDeviceCoach.currentLanguage) { answer = a; DailyCoachStore.saveAnswer(a, q.rawValue); return }
         failure = AIFailure(kind: .unusable, text: OnDeviceCoach.cannotWriteMessage, code: "lang")
     }
 }
@@ -1033,4 +1049,10 @@ struct WeekLine: View {
             }
         }
     }
+}
+
+
+extension Notification.Name {
+    /// Posted when the person pulls the Health screen down (Dec 27).
+    static let payaHealthPulledToRefresh = Notification.Name("payaHealthPulledToRefresh")
 }

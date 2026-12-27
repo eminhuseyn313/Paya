@@ -56,7 +56,7 @@ struct OutlierFixCard: View {
                         .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                     ForEach(items.prefix(3)) { it in
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(verbatim: "\(Tr.exercise(it.exercise)) · \(String(format: "%.1f", it.weight)) kg")
+                            Text(verbatim: "\(Tr.exercise(it.exercise)) · \(num1(it.weight)) kg")
                                 .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                             HStack(spacing: 10) {
                                 if let fix = it.suggestion {
@@ -66,7 +66,7 @@ struct OutlierFixCard: View {
                                         appState.dataRefreshTrigger = UUID()
                                         scan()
                                     } label: {
-                                        Text(verbatim: Tr.f("Make it %@ kg", String(format: "%.1f", fix)))
+                                        Text(verbatim: Tr.f("Make it %@ kg", num1(fix)))
                                             .font(.pulse(size: 15, weight: .semibold))
                                             .foregroundColor(Pulse.onFill)
                                             .frame(maxWidth: .infinity, minHeight: 44)

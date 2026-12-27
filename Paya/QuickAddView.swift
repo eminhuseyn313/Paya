@@ -74,7 +74,27 @@ struct QuickAddView: View {
     private var catalog: [CommonFood] { QuickFoodCatalog.all }
 
     private var parsed: ParseResult { FoodTextParser.parse(trimmed, foods: catalog) }
-    private var allItems: [ParsedFoodItem] { parsed.items + aiItems }
+    private var allItems: [ParsedFoodItem] { Self.adjusted(parsed.items + aiItems, itemQty) }
+    /// Dec 27 (backlog Yemək qeydi A "per-item stepper with bin"): amounts changed with −/+ on each row.
+    @State private var itemQty: [String: Double] = [:]
+    private static func itemKey(_ i: ParsedFoodItem) -> String { i.raw + "|" + i.food.id }
+    private static func adjusted(_ items: [ParsedFoodItem], _ qty: [String: Double]) -> [ParsedFoodItem] {
+        items.compactMap { i in
+            guard let q = qty[itemKey(i)] else { return i }
+            guard q > 0 else { return nil }
+            let per = i.quantity > 0 ? i.grams / i.quantity : i.grams
+            return ParsedFoodItem(raw: i.raw, food: i.food, quantity: q, unit: i.unit, grams: per * q, approximate: i.approximate)
+        }
+    }
+    private static func step(_ i: ParsedFoodItem) -> Double {
+        (i.unit == "g" || i.unit == "ml") ? (i.quantity >= 200 ? 50 : 25) : (i.quantity < 1 ? 0.25 : 1)
+    }
+    private func change(_ i: ParsedFoodItem, up: Bool) {
+        let st = Self.step(i)
+        let q = up ? i.quantity + st : i.quantity - st
+        itemQty[Self.itemKey(i)] = q < st / 2 ? 0 : q
+        Haptics.select()
+    }
     private var total: FoodNutrients { allItems.reduce(.zero) { $0 + $1.nutrients } }
 
     /// What the person is typing right now (the last piece), used for the live list.
@@ -598,6 +618,22 @@ struct QuickAddView: View {
                     Text(verbatim: Tr.f("%lld kcal", Int(item.nutrients.kcal.rounded())))
                         .font(.pulse(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
+                    // −/+ per item; at the lowest amount the minus becomes a bin that removes it.
+                    let atLowest = item.quantity - Self.step(item) < Self.step(item) / 2
+                    Button { change(item, up: false) } label: {
+                        Image(systemName: atLowest ? "trash" : "minus")
+                            .font(.pulse(size: 15, weight: .bold))
+                            .foregroundColor(atLowest ? Pulse.critical : Pulse.textPrimary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: atLowest ? NCopy.t("Remove", "Sil") : NCopy.t("Less", "Az")))
+                    Button { change(item, up: true) } label: {
+                        Image(systemName: "plus").font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: NCopy.t("More", "Çox")))
                 }
                 .frame(minHeight: 44)
             }
@@ -674,7 +710,7 @@ struct QuickAddView: View {
                                 .foregroundColor(Pulse.textPrimary)
                                 .multilineTextAlignment(.leading)
                             let p = food.defaultPortion
-                            Text(verbatim: "1 \(p.unit) · " + Tr.f("%lld kcal", Int(food.nutrients(grams: p.grams).kcal.rounded())))
+                            Text(verbatim: "1 \(PortionUnitAz.label(p.unit)) · " + Tr.f("%lld kcal", Int(food.nutrients(grams: p.grams).kcal.rounded())))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
@@ -828,7 +864,7 @@ struct QuickAddView: View {
         case .portion(let choice):
             QuickPortionSheet(choice: choice) { food, grams, amount in
                 let id = logFood(food, grams: grams, amountText: amount)
-                showToast(Tr.f("Added %@ · %lld kcal", food.name, Int(food.nutrients(grams: grams).kcal.rounded())), ids: [id])
+                showToast(Tr.f("Added %@ · %lld kcal", food.name, Int(food.nutrients(grams: grams).kcal.rounded())) + Self.proteinTail(food.nutrients(grams: grams).protein), ids: [id])
                 text = ""
             }
         case .calories(let prefill):
@@ -854,6 +890,12 @@ struct QuickAddView: View {
 
     // MARK: Actions
 
+    /// Dec 27 (backlog Yemək qeydi A "+N q zülal" toast): protein next to the calories.
+    static func proteinTail(_ g: Double) -> String {
+        let n = Int(g.rounded())
+        return n > 0 ? NCopy.f(" · +%lld g protein", " · +%lld q zülal", n) : ""
+    }
+
     private func showToast(_ message: String, ids: [UUID?]) {
         toast = QuickToast(text: message, mealIDs: ids.compactMap { $0 })
         memory = FoodMemoryStore.ranked()
@@ -861,8 +903,10 @@ struct QuickAddView: View {
 
     @discardableResult
     private func logFood(_ food: CommonFood, grams: Double, amountText: String) -> UUID? {
+        let extra = PackagedExtras.amounts(id: food.id, grams: grams)
         let id = vm.logQuickFood(food: "\(food.name) · \(amountText)", nutrients: food.nutrients(grams: grams),
-                                 micros: FoodMicros.forFood(id: food.id, grams: grams), context: modelContext)
+                                 micros: FoodMicros.forFood(id: food.id, grams: grams),
+                                 sugarG: extra.sugarG, sodiumMg: extra.sodiumMg, context: modelContext)
         FoodMemoryStore.remember(food: food, grams: grams, amountText: amountText)
         return id
     }
@@ -887,7 +931,7 @@ struct QuickAddView: View {
         if let food = QuickFoodCatalog.food(id: entry.key) {
             FoodMemoryStore.remember(food: food, grams: entry.grams, amountText: entry.amountText)
         }
-        showToast(Tr.f("Added %@ · %lld kcal", entry.name, Int(n.kcal.rounded())), ids: [id])
+        showToast(Tr.f("Added %@ · %lld kcal", entry.name, Int(n.kcal.rounded())) + Self.proteinTail(n.protein), ids: [id])
     }
 
     private func logAllItems() {
@@ -928,7 +972,7 @@ struct QuickAddView: View {
         meal.useCount += 1
         meal.lastUsed = Date()
         try? modelContext.save()
-        showToast(Tr.f("Added %@ · %lld kcal", meal.name, Int(meal.calories.rounded())), ids: [id])
+        showToast(Tr.f("Added %@ · %lld kcal", meal.name, Int(meal.calories.rounded())) + Self.proteinTail(meal.protein), ids: [id])
     }
 
     private func reloadShortcuts() {

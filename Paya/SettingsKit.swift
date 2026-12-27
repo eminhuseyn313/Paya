@@ -482,3 +482,12 @@ enum SFormat {
         return (Locale.preferredLanguages.first ?? "en").hasPrefix("az") ? "az" : "en"
     }
 }
+
+// MARK: - One-decimal numbers in the app's language (Dec 27, backlog "decimal comma")
+/// "82.5" in English, "82,5" in Azerbaijani. For display only; input fields keep a dot.
+nonisolated func num1(_ v: Double) -> String {
+    let set = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+    let code = set == "system" ? (Locale.preferredLanguages.first ?? "en") : set
+    let s = String(format: "%.1f", v)   // preflight-ok: the one place that formats, then swaps the mark
+    return code.hasPrefix("az") ? s.replacingOccurrences(of: ".", with: ",") : s
+}

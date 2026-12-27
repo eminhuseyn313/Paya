@@ -126,7 +126,7 @@ struct HiddenProgressCard: View {
     }
 
     static func kg(_ v: Double) -> String {
-        v.rounded() == v ? String(Int(v)) : String(format: "%.1f", v)
+        v.rounded() == v ? String(Int(v)) : num1(v)
     }
 }
 
@@ -555,7 +555,7 @@ struct RunFormCard: View {
     }
 
     private func fmt(_ m: RunForm.Metric, _ v: Double) -> String {
-        m.key == "stride" ? String(format: "%.2f", v) : m.key == "bounce" ? String(format: "%.1f", v) : String(Int(v.rounded()))
+        m.key == "stride" ? String(format: "%.2f", v) : m.key == "bounce" ? num1(v) : String(Int(v.rounded()))
     }
 
     private func tile(_ m: RunForm.Metric) -> some View {

@@ -222,7 +222,7 @@ enum ChronoNutritionEngine {
         return Insight(
             category: .caffeineTiming,
             headline: Tr.t("Afternoon caffeine is cutting into your sleep"),
-            detail: Tr.f("On days with a caffeinated drink at or after 2 PM, you average %@h of sleep that night vs. %@h on days without — based on %lld late-caffeine nights and %lld early/no-caffeine nights.", String(format: "%.1f", lateAvg), String(format: "%.1f", earlyAvg), lateSleep.count, earlySleep.count),
+            detail: Tr.f("On days with a caffeinated drink at or after 2 PM, you average %@h of sleep that night vs. %@h on days without — based on %lld late-caffeine nights and %lld early/no-caffeine nights.", num1(lateAvg), num1(earlyAvg), lateSleep.count, earlySleep.count),
             metric: String(format: Tr.t("−%.1fh sleep"), diffHours),
             metricColor: .negative,
             sampleDays: totalDays,

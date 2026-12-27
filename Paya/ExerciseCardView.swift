@@ -142,7 +142,7 @@ struct ExerciseInfoSheet: View {
                         .font(.title2)
                         .foregroundColor(Pulse.warning)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("\(prW.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", prW) : String(format: "%.1f", prW))kg × \(prR) reps")
+                        Text("\(prW.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", prW) : num1(prW))kg × \(prR) reps")
                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                             .monospacedDigit()

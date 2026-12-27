@@ -891,7 +891,7 @@ class TrainViewModel {
         let v = useLbs ? kg * WeightUnit.lbPerKg : kg
         let number = abs(v - v.rounded()) < 0.05
             ? String(format: "%.0f", v)
-            : String(format: "%.1f", v)
+            : num1(v)
         return "\(number) \(WeightUnit.label(useLbs))"
     }
 

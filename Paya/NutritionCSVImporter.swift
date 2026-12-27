@@ -64,6 +64,10 @@ enum NutritionCSVParser {
     // MARK: Public entry points
 
     static func parse(data: Data, calendar: Calendar = .current) -> NutritionCSVParseResult {
+        // Dec 27: MacroFactor exports .xlsx; read its first sheet as CSV.
+        if XLSXReader.looksLikeXLSX(data) {
+            return parse(text: XLSXReader.csv(from: data) ?? "", calendar: calendar)
+        }
         let text = String(data: data, encoding: .utf8)
             ?? String(data: data, encoding: .utf16)
             ?? String(data: data, encoding: .isoLatin1)

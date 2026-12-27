@@ -64,7 +64,7 @@ enum LifestylePlanEngine {
         }
         lines.append("Diet preference: \(profile.dietPreference.displayName).")
         lines.append("Current numeric targets already computed: \(Int(profile.proteinTargetG))g protein/day, \(Int(profile.trainingDayCalories)) kcal training days, \(Int(profile.restDayCalories)) kcal rest days — work within these, don't recompute them.")
-        lines.append("Sleep target: \(String(format: "%.1f", profile.sleepTargetHours))h/night. Self-reported stress level: \(profile.stressLevel)/5.")
+        lines.append("Sleep target: \(num1(profile.sleepTargetHours))h/night. Self-reported stress level: \(profile.stressLevel)/5.")
         if profile.hasInflammatoryCondition {
             lines.append("Has an inflammatory joint condition (e.g. RA) — factor gentle, anti-inflammatory-friendly guidance into lifestyle advice, not medical treatment advice.")
         }
@@ -123,7 +123,7 @@ enum LifestylePlanEngine {
         let avgEnergy = Double(checkIns.reduce(0) { $0 + $1.energy }) / Double(checkIns.count)
         let flaggedDays = checkIns.filter { !$0.symptomTags.isEmpty }.count
 
-        var summary = "Last 7 days of morning check-ins (\(checkIns.count) logged): average soreness \(String(format: "%.1f", avgSoreness))/5, average energy \(String(format: "%.1f", avgEnergy))/3."
+        var summary = "Last 7 days of morning check-ins (\(checkIns.count) logged): average soreness \(num1(avgSoreness))/5, average energy \(num1(avgEnergy))/3."
         if flaggedDays > 0 {
             summary += " Flagged a symptom on \(flaggedDays) of those days — take this seriously in the lifestyle section."
         }

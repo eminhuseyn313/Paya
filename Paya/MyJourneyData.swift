@@ -53,6 +53,9 @@ enum MyJourneyData {
         for s in gym {
             let recent = s.date >= eightWeeksAgo
             for ex in s.exercises {
+                // Dec 27: heaviest working set ever entered (for "First time you lifted X kg").
+                let top = ex.workingSets.filter { $0.reps > 0 }.map(\.weightKg).max() ?? 0
+                if top > raw.heaviestKg, top < 600 { raw.heaviestKg = top }
                 if ex.isPersonalBest {
                     raw.prCount += 1
                     if s.date >= thirtyDaysAgo { raw.prsLast30 += 1 }

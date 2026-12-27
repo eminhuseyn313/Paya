@@ -162,12 +162,12 @@ struct CheckupFacts {
 
     func w(_ kg: Double) -> String {
         let v = useLbs ? kg * WeightUnit.lbPerKg : kg
-        let s = v.rounded() == v ? String(format: "%.0f", v) : String(format: "%.1f", v)
+        let s = v.rounded() == v ? String(format: "%.0f", v) : num1(v)
         return "\(s) \(WeightUnit.label(useLbs))"
     }
     private func wEn(_ kg: Double) -> String {
         let v = useLbs ? kg * WeightUnit.lbPerKg : kg
-        let s = v.rounded() == v ? String(format: "%.0f", v) : String(format: "%.1f", v)
+        let s = v.rounded() == v ? String(format: "%.0f", v) : num1(v)
         return "\(s) \(useLbs ? "lb" : "kg")"
     }
     private func signed(_ kg: Double) -> String { (kg >= 0 ? "+" : "−") + wEn(abs(kg)) }
@@ -248,9 +248,9 @@ struct CheckupFacts {
         var out: [String] = []
         out.append("Goal: \(goal)")
         out.append("Window: last 28 days")
-        out.append("Workouts logged: \(workouts) (\(String(format: "%.1f", perWeek)) training days per week; planned \(plannedPerWeek) per week)")
+        out.append("Workouts logged: \(workouts) (\(num1(perWeek)) training days per week; planned \(plannedPerWeek) per week)")
         if avgMinutes > 0 { out.append("Average workout length: \(avgMinutes) min") }
-        if avgEffort > 0 { out.append("Average effort of working sets: \(String(format: "%.1f", avgEffort)) out of 10") }
+        if avgEffort > 0 { out.append("Average effort of working sets: \(num1(avgEffort)) out of 10") }
         out.append("Max exercises per workout day: \(ProgramAIReview.maxExercisesPerDay)")
         if !lifts.isEmpty {
             out.append("Exercises (sessions in 4 weeks | best set | top-weight change first→last | reps at top weight first→last):")
@@ -314,13 +314,13 @@ struct CheckupFacts {
             }
         }
         if avgEffort >= 8.5 {
-            let e = String(format: "%.1f", avgEffort)
+            let e = num1(avgEffort)
             actions.append(DeepL10n.t("Sets felt hard (\(e)/10). Next week do 1 set less per exercise.",
                                       az: "Setlər ağır gəldi (\(e)/10). Gələn həftə hər hərəkətdə 1 set az et.",
                                       tr: "Setler zor geldi (\(e)/10). Gelecek hafta her harekette 1 set az yap.",
                                       ru: "Подходы шли тяжело (\(e)/10). На следующей неделе делай на 1 подход меньше."))
         }
-        let fw = String(format: "%.1f", perWeek)
+        let fw = num1(perWeek)
         if plannedPerWeek > 0, perWeek < Double(plannedPerWeek) - 0.5 {
             actions.append(DeepL10n.t("You trained \(fw) days a week, the plan is \(plannedPerWeek). Aim for \(plannedPerWeek) next week.",
                                       az: "Həftədə \(fw) gün məşq etdin, plan \(plannedPerWeek) gündür. Gələn həftə \(plannedPerWeek) gün hədəflə.",

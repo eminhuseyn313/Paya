@@ -46,7 +46,7 @@ struct WaterQuickSheet: View {
                             .rotationEffect(.degrees(-90))
                             .animation(.spring(response: 0.5), value: progress)
                         VStack(spacing: 0) {
-                            Text(String(format: "%.1f", Double(waterMl) / 1000.0))
+                            Text(num1(Double(waterMl) / 1000.0))
                                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("L")

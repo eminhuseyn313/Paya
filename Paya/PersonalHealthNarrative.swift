@@ -255,12 +255,12 @@ struct PersonalHealthNarrativeCard: View {
         """
 
         summary += "\n\nSLEEP & RECOVERY:"
-        if let sleep = avgSleep { summary += "\n- Average sleep: \(String(format: "%.1f", sleep))h" }
+        if let sleep = avgSleep { summary += "\n- Average sleep: \(num1(sleep))h" }
         if let hrv = avgHRV { summary += "\n- Average HRV: \(Int(hrv))ms" }
         if let rhr = avgRHR { summary += "\n- Average RHR: \(Int(rhr))bpm" }
 
         if let energy = avgEnergy {
-            summary += "\n- Average self-reported energy: \(String(format: "%.1f", energy))/3"
+            summary += "\n- Average self-reported energy: \(num1(energy))/3"
         }
 
         if !topBehaviors.isEmpty {

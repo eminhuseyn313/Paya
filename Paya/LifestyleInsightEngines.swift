@@ -204,7 +204,7 @@ enum LifestyleInsightsEngine {
                          expectedSign: sign, minExposed: minExposed)
     }
 
-    private static func h1(_ x: Double) -> String { String(format: "%.1f", x) }
+    private static func h1(_ x: Double) -> String { num1(x) }
     private static func r0(_ x: Double) -> Int { Int(x.rounded()) }
 
     // MARK: 1. Short-night cravings tax

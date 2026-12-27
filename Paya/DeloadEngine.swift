@@ -79,11 +79,11 @@ enum DeloadEngine {
             ?? Date()
 
         // Count distinct calendar weeks with at least one session since windowStart
-        var weeks: Set<String> = []
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-ww"
+        // Dec 27: "yyyy-ww" used the calendar year with the week number, so the last days of December
+        // landed in week 1 of the old year. Week starts (same calendar as the rest of the app) are safe.
+        var weeks: Set<Date> = []
         for session in sessions where session.date > windowStart {
-            weeks.insert(formatter.string(from: session.date))
+            weeks.insert(GymWeek.start(of: session.date))
         }
         // Exclude sessions during an active/expired deload week itself
         let weeksTrained = weeks.count

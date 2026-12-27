@@ -410,7 +410,7 @@ class DashboardViewModel {
         This week:
         - \(GymWeek.dayCount(weekSessions)) gym days completed this week of 3 planned
         - \(flareDays) flare days
-        - Avg sleep: \(String(format: "%.1f", avgSleep))h
+        - Avg sleep: \(num1(avgSleep))h
         - Avg joint pain: \(avgPain)/10
 
         What's your take?

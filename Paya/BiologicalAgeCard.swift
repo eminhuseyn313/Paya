@@ -245,7 +245,7 @@ struct BiologicalAgeCard: View {
             ageAdjustments.append(vo2Impact)
             components.append(BioAgeComponent(
                 id: "vo2", label: "VO₂ max", icon: "lungs.fill",
-                colorHex: "059669", valueText: String(format: "%.1f", vo2Data.value),
+                colorHex: "059669", valueText: num1(vo2Data.value),
                 impact: vo2Impact, weight: 0.3
             ))
         }

@@ -371,7 +371,20 @@ enum DoseStore {
 
     // MARK: Actions
 
-    static func take(_ slot: DoseSlot, context: ModelContext) {
+    /// Dec 27 (old bug 39 "whey logged as food does not tick the supplement"): logging whey or a protein
+    /// shake as food ticks today's matching supplement, without adding its protein a second time.
+    static func foodLogged(_ foodName: String, context: ModelContext) {
+        let f = foodName.lowercased()
+        let words = ["whey", "protein powder", "protein shake", "casein", "zülal tozu", "protein kokteyl"]
+        guard words.contains(where: { f.contains($0) }) else { return }
+        guard let slot = slots(context: context).first(where: { s in
+            s.kind == .supplement && s.state != .taken && s.state != .skipped &&
+            ["whey", "protein", "zülal", "casein", "kazein"].contains { s.name.lowercased().contains($0) }
+        }) else { return }
+        take(slot, context: context, addsProtein: false)
+    }
+
+    static func take(_ slot: DoseSlot, context: ModelContext, addsProtein: Bool = true) {
         var f = load()
         let m = f.meta[slot.key] ?? meta(slot.key, context: context)
         if slot.kind == .supplement {
@@ -386,7 +399,7 @@ enum DoseStore {
             } else {
                 tickChecklist(slot.name, ownProtein: m.proteinGrams > 0, context: context)
             }
-            if m.proteinGrams > 0 { addProtein(m.proteinGrams, name: slot.name, context: context) }
+            if addsProtein && m.proteinGrams > 0 { addProtein(m.proteinGrams, name: slot.name, context: context) }
         } else if let med = MedicationStore.active(context: context).first(where: { key($0) == slot.key }) {
             MedicationStore.logDose(med, context: context)
         }

@@ -459,7 +459,7 @@ struct FeltVsMeasuredCard: View {
                let obj = report.avgObjectiveIntensity {
                 HStack(spacing: 10) {
                     VStack(spacing: 2) {
-                        Text(String(format: "%.1f", subj))
+                        Text(num1(subj))
                             .font(.pulse(size: 20, weight: .bold))
                             .foregroundColor(Pulse.aiText)
                             .monospacedDigit()
@@ -476,7 +476,7 @@ struct FeltVsMeasuredCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10))
 
                     VStack(spacing: 2) {
-                        Text(String(format: "%.1f", obj))
+                        Text(num1(obj))
                             .font(.pulse(size: 20, weight: .bold))
                             .foregroundColor(Pulse.energyText)
                             .monospacedDigit()

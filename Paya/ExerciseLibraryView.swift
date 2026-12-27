@@ -27,7 +27,10 @@ struct ExerciseLibraryView: View {
             if Task.isCancelled { return }
             let filtered = db.filtered(filter)
             if Task.isCancelled { return }
-            results = filtered
+            // Dec 27: exercises starred on their page come first.
+            let favs = Set(ExerciseExtras.favourites)
+            results = favs.isEmpty ? filtered
+                : filtered.filter { favs.contains($0.name.lowercased()) } + filtered.filter { !favs.contains($0.name.lowercased()) }
         }
     }
 

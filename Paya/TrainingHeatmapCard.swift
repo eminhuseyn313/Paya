@@ -60,7 +60,7 @@ struct TrainingHeatmapCard: View {
             HStack(spacing: 16) {
                 miniStat(label: "Sessions", value: "\(totalSessions)")
                 miniStat(label: "Active days", value: "\(activeDays)")
-                miniStat(label: "Avg/week", value: String(format: "%.1f", Double(totalSessions) / Double(columns)))
+                miniStat(label: "Avg/week", value: num1(Double(totalSessions) / Double(columns)))
             }
             .font(.pulse(.caption))
         }

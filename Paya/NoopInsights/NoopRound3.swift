@@ -258,7 +258,7 @@ struct LiftImportView: View {
             }
             if let n = saved {
                 let top = LiftImport.records(result, pounds: pounds).first
-                Label(top.map { NoopL10n.f("Carry on: %@ %@ kg", $0.name, String(format: "%.1f", $0.kg)) } ?? NoopL10n.f("%d workouts saved", n),
+                Label(top.map { NoopL10n.f("Carry on: %@ %@ kg", $0.name, num1($0.kg)) } ?? NoopL10n.f("%d workouts saved", n),
                       systemImage: "checkmark.circle.fill")
                     .font(.pulse(.headline)).foregroundColor(Pulse.positive)
                 Button(NoopL10n.t("Close")) { dismiss() }.buttonStyle(.bordered)

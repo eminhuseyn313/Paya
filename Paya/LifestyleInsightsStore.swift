@@ -87,7 +87,7 @@ final class LifestyleInsightsStore {
         guard let insight, insight.isSurfaced,
               let thr = insight.extras["threshold"],
               let slept = ds.day(ds.today)?.sleepH, slept < thr else { return nil }
-        return Tr.f("Short night (%@ h). Make your first snack today protein - about 25 g - before anything else.", String(format: "%.1f", slept))
+        return Tr.f("Short night (%@ h). Make your first snack today protein - about 25 g - before anything else.", num1(slept))
     }
 
     // MARK: Card headline

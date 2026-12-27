@@ -872,7 +872,7 @@ struct VitalsStrip: View {
             vitalCell(
                 icon: "drop.fill",
                 label: Tr.t("Water"),
-                value: waterMl >= 1000 ? String(format: "%.1f", Double(waterMl) / 1000) : "\(waterMl)",
+                value: waterMl >= 1000 ? num1(Double(waterMl) / 1000) : "\(waterMl)",
                 unit: waterMl >= 1000 ? "L" : "ml",
                 progress: min(1.0, Double(waterMl) / Double(WaterStore.dailyTargetMl)),
                 color: "0891B2"
@@ -884,7 +884,7 @@ struct VitalsStrip: View {
             vitalCell(
                 icon: "scalemass.fill",
                 label: Tr.t("Weight"),
-                value: viewModel.latestWeight.map { String(format: "%.1f", $0) } ?? "—",
+                value: viewModel.latestWeight.map { num1($0) } ?? "—",
                 unit: "kg",
                 progress: nil,
                 color: "059669"

@@ -71,7 +71,7 @@ enum LiftEquivalentEngine {
     /// Localized one-line headline, shared by the finish screen and the share image.
     static func headline(for r: Result) -> String {
         if r.ratio < 1.25 { return Tr.f("You lifted %@", Tr.t(r.reference.singular)) }
-        let count = r.ratio >= 10 ? String(format: "%.0f", r.ratio) : String(format: "%.1f", r.ratio)
+        let count = r.ratio >= 10 ? String(format: "%.0f", r.ratio) : num1(r.ratio)
         return Tr.f("You lifted %@ %@", count, Tr.t(r.reference.plural))
     }
 

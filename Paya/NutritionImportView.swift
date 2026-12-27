@@ -130,7 +130,7 @@ struct NutritionImportView: View {
                     Button(Tr.t("Close")) { dismiss() }
                 }
             }
-            .fileImporter(isPresented: $showPicker, allowedContentTypes: [.commaSeparatedText, .plainText]) { picked in
+            .fileImporter(isPresented: $showPicker, allowedContentTypes: [.commaSeparatedText, .plainText, UTType("org.openxmlformats.spreadsheetml.sheet") ?? .data]) { picked in
                 handlePicked(picked)
             }
         }

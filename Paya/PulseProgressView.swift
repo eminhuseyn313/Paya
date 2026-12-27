@@ -479,7 +479,7 @@ struct PulseProgressView: View {
                     ProgressC3Tile(title: Tr.t("weeks trained"), value: "\(trainedWeeks)", icon: nil, tint: Pulse.textPrimary, center: true) {}
                 }
                 HStack(spacing: 8) {
-                    ProgressC3Tile(title: Tr.t("per week"), value: String(format: "%.1f", Double(viewModel.totalSessionCount) / Double(max(1, trainedWeeks))).replacingOccurrences(of: ".", with: ","), icon: nil, tint: Pulse.textPrimary, center: true) {}
+                    ProgressC3Tile(title: Tr.t("per week"), value: num1(Double(viewModel.totalSessionCount) / Double(max(1, trainedWeeks))).replacingOccurrences(of: ".", with: ","), icon: nil, tint: Pulse.textPrimary, center: true) {}
                     ProgressC3Tile(title: Tr.t("kg volume"), value: compactVolume(lifetimeVolume), icon: nil, tint: Pulse.textPrimary, center: true) {}
                 }
                 ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
@@ -1221,7 +1221,7 @@ struct PulseProgressView: View {
         } else {
             // Frequency only: the "is this week too much?" verdict lives in the load card below,
             // so the two can never disagree.
-            sentence = Tr.f("You trained about %@ times a week in this period.", String(format: "%.1f", perWeek))
+            sentence = Tr.f("You trained about %@ times a week in this period.", num1(perWeek))
         }
         return VStack(alignment: .leading, spacing: 12) {
             Text(sentence)
@@ -1230,7 +1230,7 @@ struct PulseProgressView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 0) {
                 journeyStat(value: "\(ss.count)", label: Tr.t("Workouts"), delta: nil, color: Pulse.energy)
-                journeyStat(value: String(format: "%.1f", perWeek), label: Tr.t("Per week"), delta: nil, color: Pulse.positive)
+                journeyStat(value: num1(perWeek), label: Tr.t("Per week"), delta: nil, color: Pulse.positive)
                 journeyStat(value: compactVolume(vol), label: Tr.t("Volume (kg)"), delta: nil, color: Pulse.nutrition)
             }
         }

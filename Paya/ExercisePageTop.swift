@@ -18,6 +18,11 @@ struct ExercisePageTop: View {
     @State private var showLibrary = false
     @State private var showMap = false
     @State private var skipRefused = false
+    // Dec 27 (backlog Hərəkət A leftovers): favourite star, own note, why it stalled.
+    @State private var isFavourite = false
+    @State private var note = ""
+    @State private var editingNote = false
+    @State private var showStall = false
 
     struct Point: Identifiable {
         let id = UUID()
@@ -32,11 +37,27 @@ struct ExercisePageTop: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Tr.exercise(exercise.name))
-                    .font(.pulse(size: 24, weight: .heavy, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                Text(verbatim: MuscleNames.display(exercise.muscleGroup) + (exercise.isUnilateral ? " · \(Tr.t("one arm"))" : ""))
-                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: Tr.exercise(exercise.name))
+                        .font(.pulse(size: 24, weight: .heavy, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: MuscleNames.display(exercise.muscleGroup) + (exercise.isUnilateral ? " · \(Tr.t("one arm"))" : ""))
+                        .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                }
+                Spacer()
+                Button {
+                    isFavourite.toggle()
+                    ExerciseExtras.setFavourite(exercise.name, isFavourite)
+                    Haptics.select()
+                } label: {
+                    Image(systemName: isFavourite ? "star.fill" : "star")
+                        .font(.pulse(size: 20, weight: .semibold))
+                        .foregroundColor(isFavourite ? Pulse.warning : Pulse.textSecondary)
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: isFavourite ? NCopy.t("Remove from favourites", "Seçilmişlərdən çıxar")
+                                                               : NCopy.t("Add to favourites", "Seçilmişlərə əlavə et")))
             }
 
             // His render: main muscle bright, helpers lighter. Tap → full front/back view.
@@ -64,8 +85,15 @@ struct ExercisePageTop: View {
                                  alternatives: exercise.alternatives) { alt in vm.swapExerciseForToday(exerciseId: exercise.id, to: alt) }
             if history.count >= 2 { chartCard }
             if !history.isEmpty { recordsCard; lastSessions }
+            noteCard
+            infoCard
         }
-        .onAppear(perform: load)
+        .onAppear {
+            load()
+            isFavourite = ExerciseExtras.isFavourite(exercise.name)
+            note = ExerciseExtras.note(exercise.name)
+        }
+        .sheet(isPresented: $showStall) { StallReasonsSheet(exerciseName: exercise.name).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $showLibrary) { ExerciseLibraryView() }
         .sheet(isPresented: $showMap) { TrainMuscleSheet(exercises: [exercise], color: color) }
         .alert(Tr.t("Sets are already logged for this exercise"), isPresented: $skipRefused) { Button(Tr.t("OK")) {} }
@@ -113,12 +141,73 @@ struct ExercisePageTop: View {
                 }
             }
             if stalledSessions >= 4 {
-                Label(Tr.f("Stalled · %lld workouts", stalledSessions), systemImage: "pause.circle.fill")
-                    .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.warning)
+                // Dec 27: tap for the usual reasons and what to try.
+                Button { showStall = true; Haptics.select() } label: {
+                    HStack(spacing: 6) {
+                        Label(Tr.f("Stalled · %lld workouts", stalledSessions), systemImage: "pause.circle.fill")
+                            .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.warning)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                    }
+                    .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+    }
+
+    // MARK: Qeyd (own note) and Məlumat (Dec 27)
+
+    private var noteCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(verbatim: NCopy.t("My note", "Qeydim")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Spacer()
+                Button(editingNote ? NCopy.t("Save", "Saxla") : (note.isEmpty ? NCopy.t("Add", "Əlavə et") : NCopy.t("Edit", "Dəyiş"))) {
+                    if editingNote { ExerciseExtras.setNote(exercise.name, note) }
+                    editingNote.toggle()
+                }
+                .font(.pulse(size: 15, weight: .semibold))
+                .frame(minHeight: 44)
+            }
+            if editingNote {
+                TextField(NCopy.t("Seat height 4, grip wide…", "Oturacaq 4, geniş tutuş…"), text: $note, axis: .vertical)
+                    .font(.pulse(size: 15)).lineLimit(2...5)
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Pulse.ink.opacity(0.05)))
+            } else if !note.isEmpty {
+                Text(verbatim: note).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+    }
+
+    private var infoCard: some View {
+        let helpers = regions.dropFirst().map { Tr.t($0.displayName) }
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: NCopy.t("Info", "Məlumat")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            infoRow(NCopy.t("Main muscle", "Əsas əzələ"), MuscleNames.display(exercise.muscleGroup))
+            if !helpers.isEmpty { infoRow(NCopy.t("Helpers", "Köməkçi"), helpers.joined(separator: ", ")) }
+            infoRow(NCopy.t("Range", "Təkrar"), "\(exercise.sets) × \(exercise.repRange.display)")
+            Text(verbatim: NCopy.t("Source: Paya exercise library", "Mənbə: Paya hərəkət kitabxanası"))
+                .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+    }
+
+    private func infoRow(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(verbatim: label).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            Spacer(minLength: 12)
+            Text(verbatim: value).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                .multilineTextAlignment(.trailing)
+        }
     }
 
     /// Sessions in a row (newest back) without a new best estimated max.
@@ -192,8 +281,8 @@ struct ExercisePageTop: View {
         let h = history.max { $0.heaviest < $1.heaviest }
         let v = history.max { $0.volume < $1.volume }
         return HStack(spacing: 8) {
-            record(Tr.t("1RM"), e.map { String(format: "%.1f", $0.e1rm) }, e?.date)
-            record(Tr.t("Heaviest"), h.map { String(format: "%.1f", $0.heaviest) }, h?.date)
+            record(Tr.t("1RM"), e.map { num1($0.e1rm) }, e?.date)
+            record(Tr.t("Heaviest"), h.map { num1($0.heaviest) }, h?.date)
             record(Tr.t("Most volume"), v.map { String(Int($0.volume)) }, v?.date)
         }
     }
@@ -252,5 +341,67 @@ struct ExercisePageTop: View {
             if heavy > 0 { out.append(Point(date: s.date, e1rm: e, heaviest: heavy, volume: vol, topReps: topReps)) }
         }
         history = out
+    }
+}
+
+
+// MARK: - Favourite exercises and own notes (Dec 27, stored on the phone)
+
+nonisolated enum ExerciseExtras {
+    private static let favKey = "paya_fav_exercises"
+    private static func key(_ name: String) -> String { name.lowercased().trimmingCharacters(in: .whitespaces) }
+    static func isFavourite(_ name: String) -> Bool {
+        (UserDefaults.standard.stringArray(forKey: favKey) ?? []).contains(key(name))
+    }
+    static func setFavourite(_ name: String, _ on: Bool) {
+        var list = UserDefaults.standard.stringArray(forKey: favKey) ?? []
+        list.removeAll { $0 == key(name) }
+        if on { list.append(key(name)) }
+        UserDefaults.standard.set(list, forKey: favKey)
+    }
+    static var favourites: [String] { UserDefaults.standard.stringArray(forKey: favKey) ?? [] }
+    static func note(_ name: String) -> String { UserDefaults.standard.string(forKey: "paya_ex_note_" + key(name)) ?? "" }
+    static func setNote(_ name: String, _ text: String) {
+        let t = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(400))
+        UserDefaults.standard.set(t.isEmpty ? nil : t, forKey: "paya_ex_note_" + key(name))
+    }
+}
+
+// MARK: - Why a lift stalls (Dec 27): short, plain reasons and one thing to try each.
+
+struct StallReasonsSheet: View {
+    let exerciseName: String
+    @Environment(\.dismiss) private var dismiss
+
+    private var rows: [(String, String, String)] {
+        [
+            ("bed.double.fill", NCopy.t("Short sleep", "Az yuxu"), NCopy.t("Aim for 7+ hours before this day.", "Bu gündən əvvəl 7+ saat yat.")),
+            ("fork.knife", NCopy.t("Too little food", "Az yemək"), NCopy.t("Hit your protein and eat enough on training days.", "Zülal hədəfini tut, məşq günü yaxşı ye.")),
+            ("timer", NCopy.t("Rest too short", "Qısa fasilə"), NCopy.t("Rest 2–3 minutes between heavy sets.", "Ağır setlər arası 2–3 dəq dincəl.")),
+            ("arrow.down.circle", NCopy.t("Tired, not weak", "Yorğunluq"), NCopy.t("One lighter week (about 10% less), then build again.", "Bir həftə 10% yüngül, sonra yenə artır.")),
+            ("arrow.triangle.2.circlepath", NCopy.t("Same reps every time", "Hər dəfə eyni"), NCopy.t("Add one rep before adding weight.", "Çəki artırmadan əvvəl 1 təkrar artır.")),
+            ("arrow.left.arrow.right", NCopy.t("Needs a change", "Dəyişiklik lazımdır"), NCopy.t("Swap to a close variation for 3–4 weeks.", "3–4 həftə yaxın variantla əvəz et.")),
+        ]
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: r.0).font(.pulse(size: 18, weight: .semibold)).foregroundColor(Pulse.warning).frame(width: 28)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: r.1).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            Text(verbatim: r.2).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            .navigationTitle(NCopy.t("Why it stalls", "Niyə dayanıb"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(NCopy.t("Done", "Hazır")) { dismiss() } } }
+        }
     }
 }

@@ -262,7 +262,7 @@ struct LifestylePlanView: View {
                     Text(Tr.f("Protein: %lldg/day", Int(profile.proteinTargetG)))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
-                    Text(Tr.f("%@g per kg body weight — Morton et al. 2018", String(format: "%.1f", profile.proteinTargetG / max(1, profile.currentWeightKg))))
+                    Text(Tr.f("%@g per kg body weight — Morton et al. 2018", num1(profile.proteinTargetG / max(1, profile.currentWeightKg))))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }

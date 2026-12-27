@@ -75,7 +75,7 @@ struct BodyCompositionCard: View {
                                         .frame(width: 60, height: 60)
                                         .rotationEffect(.degrees(-90))
                                     VStack(spacing: 0) {
-                                        Text(String(format: "%.1f", bf))
+                                        Text(num1(bf))
                                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                         Text("%")
                                             .font(.pulse(.caption))

@@ -42,14 +42,20 @@ enum PeriodizationEngine {
         let sessions = (try? context.fetch(descriptor)) ?? []
         guard let blockStart = sessions.map(\.lastEditedAt).min() else { return nil }
 
-        let weeks = max(0, Calendar.current.dateComponents([.weekOfYear], from: blockStart, to: .now).weekOfYear ?? 0)
+        // Dec 27 (backlog "roadmap 3/8 vs 4/8"): count calendar weeks the same way everywhere, starting at Week 1
+        // (the old count started at 0 and cut partial weeks, so two screens disagreed by one).
+        let cal = GymWeek.calendar
+        let from = GymWeek.start(of: blockStart), to = GymWeek.start(of: .now)
+        let weeks = max(1, (cal.dateComponents([.day], from: from, to: to).day ?? 0) / 7 + 1)
         let goal = profile.goal
         let nextGoal = complementaryGoal(for: goal)
         let due = weeks >= suggestedBlockWeeks
 
         let rationale = due
-            ? "You've been on a \(goal.displayName) block for \(weeks) weeks. A single goal's rate of progress flattens over time — rotating into a \(nextGoal.displayName) block for a few weeks is a well-supported way to keep adapting before that happens."
-            : "Week \(weeks) of a typical 8-12 week \(goal.displayName) block."
+            ? NCopy.f("%lld weeks on %@. Progress slows on one goal over time; a few weeks of %@ keeps you adapting.",
+                      "%lld həftədir %@ blokundasan. Bir hədəfdə irəliləyiş zamanla yavaşlayır; bir neçə həftə %@ yenə irəli aparır.",
+                      weeks, goal.displayName, nextGoal.displayName)
+            : NCopy.f("Week %lld of about %lld.", "Həftə %lld / təxminən %lld.", weeks, Self.suggestedBlockWeeks)
 
         return BlockStatus(
             weeksInBlock: weeks,

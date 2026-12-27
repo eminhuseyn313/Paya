@@ -404,6 +404,9 @@ struct LiveDock: View {
                 .frame(height: 5)
             }
 
+            // Dec 27 (backlog D+F "Z1–Z5 zone bar"): where your heart rate is, only when a watch or strap sends it.
+            LiveZoneBar()
+
             HStack(spacing: 8) {
                 if let preview = nextPreview {
                     Text(verbatim: preview)
@@ -618,6 +621,32 @@ struct LiveHeartRateLabel: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(hr.currentBPM.map { Tr.f("Heart rate %d bpm", $0) } ?? Tr.t("Heart rate unavailable"))
+    }
+}
+
+/// Five small blocks Z1…Z5, the current one lit, with "♥ 128" next to it. Hidden without a heart-rate signal.
+struct LiveZoneBar: View {
+    var hr: LiveHRManager = .shared
+
+    var body: some View {
+        if let bpm = hr.currentBPM, let zone = hr.currentZone {
+            HStack(spacing: 6) {
+                HStack(spacing: 3) {
+                    ForEach(LiveHRManager.HRZone.allCases, id: \.rawValue) { z in
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(z == zone ? z.color : z.color.opacity(0.22))
+                            .frame(height: z == zone ? 10 : 6)
+                    }
+                }
+                Text(verbatim: "♥ \(bpm) · \(zone.shortName)")
+                    .font(.pulse(size: 13, weight: .semibold)).monospacedDigit()
+                    .foregroundColor(Pulse.textSecondary)
+                    .fixedSize()
+            }
+            .frame(height: 14)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: zone.displayName + ", \(bpm)"))
+        }
     }
 }
 

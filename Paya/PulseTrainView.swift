@@ -504,7 +504,7 @@ struct PulseTrainView: View {
                                         set: { if !$0 { vm?.outlierPrompt = nil } }),
                    presenting: vm?.outlierPrompt) { p in
                 if let fix = p.finding.suggestionKg {
-                    Button(Tr.f("Use %@ kg", String(format: "%.1f", fix))) { vm?.applyOutlierFix() }
+                    Button(Tr.f("Use %@ kg", num1(fix))) { vm?.applyOutlierFix() }
                 }
                 Button(Tr.t("Keep it as typed")) { vm?.keepOutlierWeight() }
             } message: { p in
@@ -615,6 +615,27 @@ struct PulseTrainView: View {
                             .padding(16)
                         }
                         .background(Pulse.canvasFallback.ignoresSafeArea())
+                        // Dec 27 (backlog Hərəkət A "Bu hərəkətlə başla"): one sticky button at the bottom.
+                        .safeAreaInset(edge: .bottom) {
+                            Button {
+                                if !vm.isSessionActive {
+                                    vm.isSimpleMode = false
+                                    vm.startSession(appState: appState)
+                                }
+                                vm.focusExercise(exerciseId: ex.id)
+                                detailExerciseId = nil
+                                Haptics.medium()
+                            } label: {
+                                Text(verbatim: vm.isSessionActive ? NCopy.t("Go to this exercise", "Bu hərəkətə keç")
+                                                                  : NCopy.t("Start with this exercise", "Bu hərəkətlə başla"))
+                                    .font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.onFill)
+                                    .frame(maxWidth: .infinity, minHeight: 52)
+                                    .background(RoundedRectangle(cornerRadius: 16).fill(vm.selectedDay.color))
+                            }
+                            .buttonStyle(PulsePress())
+                            .padding(.horizontal, 16).padding(.bottom, 8)
+                            .background(Pulse.canvasFallback.opacity(0.95))
+                        }
                         .navigationTitle(Tr.exercise(ex.name))
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { detailExerciseId = nil } } }

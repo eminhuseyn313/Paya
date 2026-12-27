@@ -217,7 +217,7 @@ class HealthViewModel {
         let userMessage = """
         Today's status:
         - Joint pain: \(painLevel)/10
-        - Sleep last night: \(String(format: "%.1f", sleepHours))h
+        - Sleep last night: \(num1(sleepHours))h
         - Energy: \(["Low", "OK", "High"][energyLevel - 1])
         - Flare day: \(isFlare ? "Yes" : "No")
 

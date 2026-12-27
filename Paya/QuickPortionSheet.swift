@@ -70,7 +70,7 @@ struct QuickPortionSheet: View {
             } else {
                 Text(verbatim: choice.food.emoji).font(.pulse(size: 56))
             }
-            Text(verbatim: choice.food.name)
+            Text(verbatim: Tr.t(choice.food.name))   // Dec 27: the name in the app's language
                 .font(.pulse(.headline))
                 .foregroundColor(Pulse.textPrimary)
                 .multilineTextAlignment(.center)
@@ -116,18 +116,51 @@ struct QuickPortionSheet: View {
             .background(color.opacity(0.18), in: Capsule())
     }
 
+    @State private var typing = false
+    @State private var typed = ""
+    @FocusState private var typeFocus: Bool
+
+    private func applyTyped() {
+        let v = Double(typed.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
+        if let v, v > 0, v <= 5000 { picker.setQuantity(v) }
+        typing = false
+    }
+
     private var stepper: some View {
         HStack(spacing: 16) {
             roundButton(symbol: "minus", label: Tr.t("Less")) {
                 picker.decrease(); Haptics.select()
             }
-            VStack(spacing: 2) {
-                Text(verbatim: picker.amountText)
-                    .font(.pulse(size: 22, weight: .bold, design: .rounded))
-                    .foregroundColor(Pulse.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(2)
+            // Dec 27 (backlog "free-number box on portion sheet"): tap the amount to type any number.
+            Group {
+                if typing {
+                    TextField("", text: $typed)
+                        .keyboardType(.decimalPad)
+                        .focused($typeFocus)
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
+                        .multilineTextAlignment(.center)
+                        .onSubmit(applyTyped)
+                        .onChange(of: typeFocus) { _, on in if !on { applyTyped() } }
+                } else {
+                    Button {
+                        let q = picker.quantity
+                        typed = q == q.rounded() ? String(Int(q)) : String(q)
+                        typing = true
+                        typeFocus = true
+                    } label: {
+                        VStack(spacing: 2) {
+                            Text(verbatim: picker.amountText)
+                                .font(.pulse(size: 22, weight: .bold, design: .rounded))
+                                .foregroundColor(Pulse.textPrimary)
+                                .multilineTextAlignment(.center)
+                                .minimumScaleFactor(0.7)
+                                .lineLimit(2)
+                            Image(systemName: "pencil").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text(verbatim: NCopy.t("Type an amount", "Miqdarı yaz")))
+                }
             }
             .frame(maxWidth: .infinity, minHeight: 56)
             roundButton(symbol: "plus", label: Tr.t("More")) {
@@ -154,7 +187,7 @@ struct QuickPortionSheet: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(Array(choice.food.portions.enumerated()), id: \.offset) { index, portion in
-                    unitChip(title: Tr.f("1 %@ · %lld g", portion.unit, Int(portion.grams.rounded())),
+                    unitChip(title: Tr.f("1 %@ · %lld g", PortionUnitAz.label(portion.unit), Int(portion.grams.rounded())),
                              selected: picker.mode == .portion(index)) {
                         picker.select(portion: index)
                     }

@@ -398,7 +398,7 @@ struct ProgressStatsRow: View {
             ProgressStatChip(
                 value: vm.weightLogs.isEmpty
                     ? "--"
-                    : String(format: "%.1f", useLbs ? vm.totalWeightChange * WeightUnit.lbPerKg : vm.totalWeightChange),
+                    : num1(useLbs ? vm.totalWeightChange * WeightUnit.lbPerKg : vm.totalWeightChange),
                 label: useLbs ? Tr.t("lbs Change") : Tr.t("kg Change"),
                 icon: "arrow.up.arrow.down",
                 color: Pulse.hydration,

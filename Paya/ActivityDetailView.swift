@@ -638,7 +638,7 @@ struct ActivitySplitsTab: View {
 
     private func formatted(_ v: Double) -> String {
         switch metric {
-        case .pace: return detail.kind.usesSpeed ? String(format: "%.1f", v) : ActivityUnits.clock(v)
+        case .pace: return detail.kind.usesSpeed ? num1(v) : ActivityUnits.clock(v)
         case .heart: return "\(Int(v.rounded()))"
         case .elevation: return "\(Int(v.rounded()))"
         }

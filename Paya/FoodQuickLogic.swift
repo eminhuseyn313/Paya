@@ -471,9 +471,14 @@ enum FoodTextParser {
 
     /// "2 slices (56 g)", "150 g", "1 cup (158 g)"
     static func amountText(quantity: Double, unit: String, grams: Double, liquid: Bool) -> String {
-        let suffix = liquid ? "ml" : "g"
+        let suffix = liquid ? "ml" : (PortionUnitAz.isOn ? "q" : "g")
         let gramsInt = Int(grams.rounded())
         if unit == "g" || unit == "ml" { return "\(gramsInt) \(suffix)" }
+        // Dec 27 (backlog "localise portion unit words"): Azerbaijani words, no plural after a number.
+        if PortionUnitAz.isOn, let az = PortionUnitAz.word[unit] {
+            if noPlural.contains(unit) && unit != "serving" { return "\(numberText(quantity)) \(az)" }
+            return "\(numberText(quantity)) \(az) (\(gramsInt) \(suffix))"
+        }
         let u = (quantity > 1 && !noPlural.contains(unit) && !unit.hasSuffix("s")) ? unit + "s" : unit
         if noPlural.contains(unit) && unit != "serving" { return "\(numberText(quantity)) \(u)" }
         return "\(numberText(quantity)) \(u) (\(gramsInt) \(suffix))"
@@ -687,4 +692,41 @@ struct SearchCache<Value> {
         order.removeAll { $0 == k }; order.append(k)
         while order.count > capacity { let old = order.removeFirst(); store[old] = nil }
     }
+}
+
+
+// MARK: - Portion unit words in Azerbaijani (Dec 27)
+// Kept here (not in the strings file) so the Linux food test still compiles this file alone.
+enum PortionUnitAz {
+    static var isOn: Bool {
+        let set = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let code = set == "system" ? (Locale.preferredLanguages.first ?? "en") : set
+        return code.hasPrefix("az")
+    }
+    /// Shown label for a unit ("slice" -> "dilim"); English when not listed.
+    static func label(_ unit: String) -> String { isOn ? (word[unit] ?? unit) : unit }
+
+    static let word: [String: String] = [
+        "serving": "porsiya", "piece": "ədəd", "slice": "dilim", "cup": "stəkan", "glass": "stəkan", "mug": "fincan",
+        "tbsp": "xörək qaşığı", "tsp": "çay qaşığı", "spoon": "qaşıq", "scoop": "ölçü qaşığı", "handful": "ovuc",
+        "bowl": "kasa", "plate": "boşqab", "small": "kiçik", "medium": "orta", "large": "böyük", "half": "yarım",
+        "egg": "yumurta", "2 eggs": "2 yumurta", "white": "ağ hissə", "yolk": "sarı", "breast": "döş", "thigh": "bud",
+        "drumstick": "baldır", "wing": "qanad", "fillet": "fileto", "steak": "steyk", "chop": "kotlet", "patty": "kotlet",
+        "link": "sosiska", "sausage": "kolbasa", "skewer": "şiş", "nugget": "naget", "heart": "ürək", "palm": "ovuc boyda",
+        "bar": "batonçik", "block": "blok", "bottle": "butulka", "can": "banka", "bag": "paket", "pot": "qazan",
+        "pint": "pint", "shot": "qədəh", "stick": "çubuq", "cube": "kub", "square": "kvadrat", "sheet": "vərəq",
+        "pat": "parça", "ball": "kürəcik", "clove": "diş", "bunch": "dəstə", "stalk": "saplaq", "spear": "zoğ", "ear": "qıça",
+        "apple": "alma", "apricot": "ərik", "avocado": "avokado", "banana": "banan", "cherry": "albalı", "date": "xurma",
+        "feijoa": "feyxoa", "fig": "əncir", "kiwi": "kivi", "lemon": "limon", "lime": "laym", "lychee": "liçi",
+        "mandarin": "naringi", "mango": "manqo", "nectarine": "nektarin", "orange": "portağal", "peach": "şaftalı",
+        "pear": "armud", "persimmon": "xurma", "plum": "gavalı", "pomelo": "pomelo", "prune": "qara gavalı qurusu",
+        "quince": "heyva", "strawberry": "çiyələk", "almond": "badam", "cashew": "keşyu", "hazelnut": "fındıq",
+        "peanut": "araxis", "pistachio": "püstə", "walnut": "qoz", "olive": "zeytun", "artichoke": "artişok",
+        "carrot": "yerkökü", "cucumber": "xiyar", "kohlrabi": "kələm turpu", "leek": "pırasa", "onion": "soğan",
+        "pepper": "bibər", "pickle": "duzlu xiyar", "potato": "kartof", "radish": "turp", "tomato": "pomidor",
+        "zucchini": "balqabaq", "bagel": "beyql", "burger": "burger", "cake": "tort dilimi", "cookie": "peçenye",
+        "cracker": "kraker", "croissant": "kruassan", "donut": "ponçik", "dumpling": "düşbərə", "hot dog": "hot-doq",
+        "muffin": "keks", "pancake": "blin", "pita": "pita", "sandwich": "sendviç", "tortilla": "tortilla", "wrap": "dürmək",
+        "qutab": "qutab", "armudu": "armudu stəkan", "armudu glass": "armudu stəkan",
+    ]
 }

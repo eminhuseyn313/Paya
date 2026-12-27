@@ -149,7 +149,7 @@ extension DeepSummary {
         }
         let total = Int(weeks.reduce(0, +))
         guard total > 0 else { return nil }
-        let avg = String(format: "%.1f", Double(total) / Double(columns))
+        let avg = num1(Double(total) / Double(columns))
         return DeepTileData(
             value: "\(total)",
             unit: sessionsWord(total),
@@ -313,7 +313,7 @@ extension DeepSummary {
         // Card: trainingDays / max(1, 7 / 7), shown with one decimal.
         let perWeek = Double(trainingDays) / max(1, Double(7) / 7)
         return DeepTileData(
-            value: String(format: "%.1f", perWeek),
+            value: num1(perWeek),
             unit: Tr.t("per week"),
             spark: (1...7).map { wd -> Double in dayMuscles[wd] != nil ? 1.0 : 0.0 },
             kind: .dots,

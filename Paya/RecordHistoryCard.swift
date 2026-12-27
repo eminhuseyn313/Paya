@@ -48,7 +48,7 @@ struct RecordHistoryCard: View {
 
     private func num(_ kg: Double) -> String {
         let v = appState.profile.prefersLbs ? kg * 2.20462 : kg
-        return (v - v.rounded()).magnitude < 0.05 ? "\(Int(v.rounded()))" : String(format: "%.1f", v)
+        return (v - v.rounded()).magnitude < 0.05 ? "\(Int(v.rounded()))" : num1(v)
     }
     private var unit: String { appState.profile.prefersLbs ? "lb" : Tr.t("kg") }
     private func kg(_ v: Double) -> String { num(v) + " " + unit }

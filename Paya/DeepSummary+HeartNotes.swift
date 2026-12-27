@@ -250,7 +250,7 @@ extension DeepSummary {
         }
 
         return DeepTileData(
-            value: String(format: "%.1f", avg),
+            value: num1(avg),
             unit: ofTenUnit(),
             spark: Array(values.suffix(10)),
             kind: .bars,
@@ -452,7 +452,7 @@ extension DeepSummary {
 
         let perSession = SessionTrendsCalculator.perSessionFeltVsMeasured(sessions: sessions)
         return DeepTileData(
-            value: String(format: "%.1f", subj),
+            value: num1(subj),
             unit: ofTenUnit(),
             spark: perSession.reversed().map { Double($0.subjectiveRPE) },
             kind: .bars,

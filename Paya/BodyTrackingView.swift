@@ -208,7 +208,7 @@ struct MeasurementSummaryGrid: View {
                     if let prior = row.prior, let current = row.current {
                         let delta = current - prior
                         if abs(delta) >= 0.1 {
-                            Text(delta > 0 ? "+\(String(format: "%.1f", delta))" : String(format: "%.1f", delta))
+                            Text(delta > 0 ? "+\(num1(delta))" : num1(delta))
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(delta > 0 ? Pulse.positive : Pulse.warning)
                         }

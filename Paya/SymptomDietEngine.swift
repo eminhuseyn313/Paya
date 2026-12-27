@@ -138,7 +138,7 @@ enum SymptomDietEngine {
         let sorted = tagCounts.sorted { $0.value.count > $1.value.count }
         let descriptions = sorted.map { tag, data in
             let label = symptomOptions.first(where: { $0.id == tag })?.label ?? tag
-            return "\(label) ×\(data.count) (avg severity \(String(format: "%.1f", data.avgSeverity))/3)"
+            return "\(label) ×\(data.count) (avg severity \(num1(data.avgSeverity))/3)"
         }
 
         return "Symptom logs (last 14 days, \(logs.count) total entries): \(descriptions.joined(separator: ", "))."
@@ -174,7 +174,7 @@ enum SymptomDietEngine {
         let avgPain = Double(painLogs.reduce(0) { $0 + $1.jointPainLevel }) / Double(painLogs.count)
         let maxPain = painLogs.map { $0.jointPainLevel }.max() ?? 0
 
-        return "Joint pain (last 14 days): avg \(String(format: "%.1f", avgPain))/10, peak \(maxPain)/10 across \(painLogs.count) days with pain logged."
+        return "Joint pain (last 14 days): avg \(num1(avgPain))/10, peak \(maxPain)/10 across \(painLogs.count) days with pain logged."
     }
 
     /// Symptom tags from morning check-ins.
@@ -201,7 +201,7 @@ enum SymptomDietEngine {
         let avgSoreness = Double(checkIns.reduce(0) { $0 + $1.soreness }) / Double(checkIns.count)
         let avgEnergy = Double(checkIns.reduce(0) { $0 + $1.energy }) / Double(checkIns.count)
 
-        return "Morning check-in trends (14d): \(checkIns.count) check-ins, \(withSymptoms.count) had symptoms (\(tagList)). Avg soreness \(String(format: "%.1f", avgSoreness))/5, avg energy \(String(format: "%.1f", avgEnergy))/3."
+        return "Morning check-in trends (14d): \(checkIns.count) check-ins, \(withSymptoms.count) had symptoms (\(tagList)). Avg soreness \(num1(avgSoreness))/5, avg energy \(num1(avgEnergy))/3."
     }
 
     /// What they've actually been eating — so diet advice doesn't ignore reality.
@@ -242,7 +242,7 @@ enum SymptomDietEngine {
         let looseDays = bristolScales.filter { $0 >= 6 }.count
         let constipatedDays = bristolScales.filter { $0 <= 2 }.count
 
-        var summary = "Digestive pattern (7d): \(poopLogs.count) bowel movements, avg Bristol \(String(format: "%.1f", avgBristol))/7."
+        var summary = "Digestive pattern (7d): \(poopLogs.count) bowel movements, avg Bristol \(num1(avgBristol))/7."
         if looseDays > 0 { summary += " \(looseDays) loose stool events." }
         if constipatedDays > 0 { summary += " \(constipatedDays) constipation events." }
         if looseDays > 0 || constipatedDays > 0 {

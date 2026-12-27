@@ -431,7 +431,7 @@ struct PulseDashboardView: View {
                   value: "\(Int(protein))", progress: protein / proteinTarget,
                   tint: Pulse.nutrition, action: { ringKind = HomeRingKind(id: "protein") }),
             .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
-                  value: String(format: "%.1f", water / 1000), progress: water / 2500,
+                  value: num1(water / 1000), progress: water / 2500,
                   tint: Pulse.hydration,
                   // Owner (22 Dec): one tap adds 250 ml again; the water details stay on long press.
                   action: {
@@ -472,7 +472,7 @@ struct PulseDashboardView: View {
                             actionTitle: Tr.t("Add food"), action: { showFoodQuickPicker = true })
         case "water":
             RingDetailSheet(title: Tr.t("Water"), icon: "drop.fill", tint: Pulse.hydration,
-                            value: String(format: "%.1f", water / 1000), unit: Tr.t("litres"), progress: water / 2500,
+                            value: num1(water / 1000), unit: Tr.t("litres"), progress: water / 2500,
                             line: Tr.t("About 2.5 litres a day keeps energy steady."),
                             actionTitle: Tr.t("Add 250 ml"), action: {
                                 waterTodayMl = WaterStore.addWater(250, context: modelContext)
@@ -838,7 +838,7 @@ struct PulseDashboardView: View {
         let calorieTarget = viewModel.todaysNutrition?.calorieTarget
             ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
         let left: Int? = calorieTarget > 0 ? Int(Double(calorieTarget) - calories) : nil
-        let h = viewModel.appleHealthSleep ?? 0
+        let h = SleepSource.lastNight(fallback: viewModel.appleHealthSleep) ?? 0
         let past = BiometricStore.shared.history.filter { !Calendar.current.isDateInToday($0.date) }.sorted { $0.date > $1.date }.prefix(14)
         let sl = past.compactMap { $0.sleepHours }.filter { $0 > 0 }
         let usualSleep: Double? = sl.count >= 4 ? sl.reduce(0, +) / Double(sl.count) : nil
@@ -868,7 +868,7 @@ struct PulseDashboardView: View {
                                  title: left.map { $0 >= 0 ? Tr.f("%lld kcal left", $0) : Tr.t("Calorie goal reached") } ?? Tr.t("Tap to log a meal"),
                                  sub: Tr.f("Target %lld kcal", Int(calorieTarget)), action: { selectedTab = 2 }),
             weight: PStatusRow(icon: "scalemass.fill", tint: Pulse.recovery,
-                               title: lastWeight.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? Tr.t("No weight yet"),
+                               title: lastWeight.map { Tr.f("%@ kg", num1($0)) } ?? Tr.t("No weight yet"),
                                sub: Tr.t("Tap to log your weight"), action: { showWeightEntry = true })
         )
     }
@@ -891,7 +891,7 @@ struct PulseDashboardView: View {
         let sleepUsual: Double? = sleeps.count >= 4 ? sleeps.reduce(0, +) / Double(sleeps.count) : nil
         let stepsUsual: Int? = stepsList.count >= 4 ? stepsList.reduce(0, +) / stepsList.count : nil
         return HomeStatusRows(
-            sleepHours: viewModel.appleHealthSleep,
+            sleepHours: SleepSource.lastNight(fallback: viewModel.appleHealthSleep),
             sleepNormalHours: sleepUsual,
             protein: protein,
             proteinTarget: Double(proteinTarget),
@@ -926,13 +926,13 @@ struct PulseDashboardView: View {
                                progress: calorieTarget > 0 ? calories / calorieTarget : 0,
                                action: { showFoodQuickPicker = true })
                 PulseVitalTile(title: Tr.t("Water"), icon: "drop.fill",
-                               value: waterMl >= 1000 ? String(format: "%.1f", Double(waterMl) / 1000) : "\(waterMl)",
+                               value: waterMl >= 1000 ? num1(Double(waterMl) / 1000) : "\(waterMl)",
                                unit: waterMl >= 1000 ? "L" : "ml",
                                detail: Tr.f("of %lld ml", Int(waterTarget)), tint: Pulse.hydration,
                                progress: waterTarget > 0 ? Double(waterMl) / waterTarget : 0,
                                action: { showWaterSheet = true })
                 PulseVitalTile(title: Tr.t("Weight"), icon: "scalemass.fill",
-                               value: viewModel.latestWeight.map { String(format: "%.1f", $0) } ?? "–",
+                               value: viewModel.latestWeight.map { num1($0) } ?? "–",
                                unit: "kg", detail: Tr.t("Tap to log"), tint: Pulse.recovery,
                                action: { showWeightEntry = true })
             }
@@ -1213,7 +1213,7 @@ struct PulseDashboardView: View {
                 forecast: viewModel.flareForecast,
                 flareEnabled: appState.flareEngineEnabled,
                 weightKg: viewModel.latestWeight,
-                sleepHours: viewModel.appleHealthSleep,
+                sleepHours: SleepSource.lastNight(fallback: viewModel.appleHealthSleep),
                 hrvMs: viewModel.appleHealthHRV,
                 restingHR: viewModel.appleHealthHRIsResting ? viewModel.appleHealthHR : nil
             )
@@ -1436,7 +1436,7 @@ extension PulseDashboardView {
         let record = memo.record
         let flare = viewModel.flareForecast?.level ?? viewModel.flareAssessment?.level
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
+            tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", num1($0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
             tile(Tr.t("Record"), recordValue(record), record.map { ($0.components(separatedBy: ":").first ?? $0) + (adaptiveProfile.level == .advanced ? " · " + Tr.t("est. max") : "") },
                  Color(hex: "F5B544")) { selectedTab = 4 }
             tile(Tr.t("Flare"), flare.map { l in viewModel.flareAssessment.map { "\(l.displayName) · \($0.score)" } ?? l.displayName } ?? "–", nil,

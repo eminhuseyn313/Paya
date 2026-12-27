@@ -66,7 +66,7 @@ struct DrinkManagementView: View {
                     .animation(.spring(response: 0.5), value: progress)
                 VStack(spacing: 2) {
                     HeroNumberText(
-                        value: String(format: "%.1f", Double(waterMl) / 1000.0),
+                        value: num1(Double(waterMl) / 1000.0),
                         size: 28,
                         color: Pulse.recovery
                     )

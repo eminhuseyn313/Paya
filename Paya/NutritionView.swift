@@ -444,7 +444,7 @@ struct MealNutrientDetailView: View {
     }
 
     private func formatted(_ value: Double) -> String {
-        value < 10 ? String(format: "%.1f", value) : String(format: "%.0f", value)
+        value < 10 ? num1(value) : String(format: "%.0f", value)
     }
 }
 

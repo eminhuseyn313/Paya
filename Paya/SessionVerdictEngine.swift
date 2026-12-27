@@ -503,11 +503,11 @@ enum SessionVerdictEngine {
         return t == key ? group.lowercased() : t
     }
 
-    private static func one(_ v: Double) -> String { String(format: "%.1f", v) }
+    private static func one(_ v: Double) -> String { num1(v) }
 
     private static func weight(_ kg: Double, _ c: Context) -> String {
         let v = c.useLbs ? kg * WeightUnit.lbPerKg : kg
-        let n = v >= 100 ? String(Int(v.rounded())) : String(format: "%.1f", v)
+        let n = v >= 100 ? String(Int(v.rounded())) : num1(v)
         return "\(n) \(WeightUnit.label(c.useLbs))"
     }
 }

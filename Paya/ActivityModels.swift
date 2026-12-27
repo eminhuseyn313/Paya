@@ -118,7 +118,7 @@ enum ActivityUnits {
     static func speed(metersPerSecond: Double) -> String {
         guard metersPerSecond.isFinite, metersPerSecond > 0 else { return "—" }
         let perHour = metersPerSecond * 3600 / unitLength
-        return String(format: "%.1f", perHour)
+        return num1(perHour)
     }
 
     static var paceUnit: String { "/" + distanceUnit }

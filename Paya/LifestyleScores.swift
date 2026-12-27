@@ -104,7 +104,7 @@ enum LifestyleScores {
         var parts: [LifestyleScore.Part] = []
         if let need = insight.extras["need"], let debt = insight.extras["debtNow"] {
             parts.append(.init(name: Tr.t("Sleep debt, last 5 nights"),
-                               detail: Tr.f("%@ h short of your %@ h need", String(format: "%.1f", debt), String(format: "%.1f", need)),
+                               detail: Tr.f("%@ h short of your %@ h need", num1(debt), num1(need)),
                                fraction: clamp(1 - debt / 8), weightPct: 0))
         }
         s.parts = parts
@@ -177,7 +177,7 @@ enum LifestyleScores {
         }
         let avg = runs.isEmpty ? 1.0 : Double(runs.reduce(0, +)) / Double(runs.count)
         parts.append((.init(name: Tr.t("Bounce-back after a miss"),
-                            detail: runs.isEmpty ? Tr.t("no gaps in 60 days") : Tr.f("gaps last %@ days on average", String(format: "%.1f", avg)),
+                            detail: runs.isEmpty ? Tr.t("no gaps in 60 days") : Tr.f("gaps last %@ days on average", num1(avg)),
                             fraction: clamp(1 - (avg - 1) / 4), weightPct: 15), 15))
 
         var s = combine(parts, minParts: 2)

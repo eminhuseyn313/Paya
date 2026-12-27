@@ -73,9 +73,12 @@
 			<string>com.paya.auth</string>
 		</dict>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Paya saves your share card to Photos when you tap Save.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>instagram-stories</string>
+		<string>whatsapp</string>
 	</array>
 	<key>PayaFacebookAppID</key>
 	<string></string>

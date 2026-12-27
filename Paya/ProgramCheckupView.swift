@@ -160,7 +160,7 @@ struct ProgramCheckupView: View {
                     .font(.system(size: 17, weight: .semibold))
                 Spacer(minLength: 8)
                 HStack(spacing: 3) {
-                    Text(verbatim: ProgressC3L10n.decimal(String(format: "%.1f", perWeek)))
+                    Text(verbatim: ProgressC3L10n.decimal(num1(perWeek)))
                         .font(.system(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
                     if plan > 0 {
                         Text(verbatim: DeepL10n.t("/ plan \(plan)", az: "/ plan \(plan)", tr: "/ plan \(plan)", ru: "/ план \(plan)"))

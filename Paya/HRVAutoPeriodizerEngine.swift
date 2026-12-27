@@ -248,7 +248,7 @@ enum HRVAutoPeriodizerEngine {
                 swapExplosiveForTempo: false,
                 intensityPushAvailable: false,
                 explanation: Tr.t("Your HRV trend is low but variable — modest reduction applied. Wear your watch more consistently for better guidance."),
-                reasoning: mod.reasoning + " " + Tr.f("CV=%@%% exceeds 10%% — high noise, capping adjustment.", String(format: "%.1f", cv)),
+                reasoning: mod.reasoning + " " + Tr.f("CV=%@%% exceeds 10%% — high noise, capping adjustment.", num1(cv)),
                 dataPoints: mod.dataPoints
             )
         }

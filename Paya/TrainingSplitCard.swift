@@ -56,7 +56,7 @@ struct TrainingSplitCard: View {
 
                     HStack(spacing: 16) {
                         splitStat(label: "Avg rest between", value: Tr.f("%.1f days", avgRestDays))
-                        splitStat(label: "Sessions/week", value: String(format: "%.1f", Double(splitDays.filter { !$0.isRest }.count) / max(1, Double(splitDays.count) / 7)))
+                        splitStat(label: "Sessions/week", value: num1(Double(splitDays.filter { !$0.isRest }.count) / max(1, Double(splitDays.count) / 7)))
                         splitStat(label: "Pattern", value: detectedSplit)
                     }
 

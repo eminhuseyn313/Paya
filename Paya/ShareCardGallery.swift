@@ -39,6 +39,61 @@ struct ShareCardGallery: View {
 
     private var spec: ShareCardSpec? { specs.first { $0.id == selected } }
 
+    // Dec 27 (backlog S1 leftovers): group chips with counts over the cards.
+    @State private var group: ShareGroup = .all
+    enum ShareGroup: String, CaseIterable, Identifiable {
+        case all, training, health, food, week
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .all: return NCopy.t("All", "Hamısı")
+            case .training: return NCopy.t("Training", "Məşq")
+            case .health: return NCopy.t("Health", "Sağlamlıq")
+            case .food: return NCopy.t("Food", "Qida")
+            case .week: return NCopy.t("Week", "Həftə")
+            }
+        }
+        func contains(_ s: ShareCardSpec) -> Bool {
+            let n = Set(s.needs)
+            switch self {
+            case .all: return true
+            case .training: return !n.isDisjoint(with: [.workout, .hr, .lifetime, .stats, .duel])
+            case .health: return !n.isDisjoint(with: [.sleep, .steps, .readiness, .flights, .starSign, .doseStreak])
+            case .food: return !n.isDisjoint(with: [.food, .drinks, .lateFood])
+            case .week: return n.contains(.week)
+            }
+        }
+    }
+    private var shown: [ShareCardSpec] {
+        let f = specs.filter { group.contains($0) }
+        return f.isEmpty ? specs : f
+    }
+
+    private var groupChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ShareGroup.allCases) { g in
+                    let n = specs.filter { g.contains($0) }.count
+                    if g == .all || n > 0 {
+                        Button {
+                            group = g
+                            if !shown.contains(where: { $0.id == selected }) { selected = shown.first?.id ?? selected }
+                            Haptics.select()
+                        } label: {
+                            Text(verbatim: "\(g.title) \(n)")
+                                .font(.pulse(size: 14, weight: .semibold))
+                                .foregroundColor(group == g ? Pulse.onFill : Pulse.textPrimary)
+                                .padding(.horizontal, 14).frame(minHeight: 36)
+                                .background(Capsule().fill(group == g ? Pulse.ai : Pulse.surfaceFallback))
+                        }
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
+                    }
+                }
+            }
+        }
+    }
+
     // S1 · Tam ekran: one big swipeable card, "n / total", shuffle, grid; one options row; destinations row.
     @State private var cache: [String: UIImage] = [:]
     @State private var showGrid = false
@@ -53,9 +108,10 @@ struct ShareCardGallery: View {
             } else if specs.isEmpty {
                 Text("Cards appear here when Paya has the numbers for them.").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             } else {
+                if specs.count > 4 { groupChips }
                 topRow
                 TabView(selection: $selected) {
-                    ForEach(specs) { s in
+                    ForEach(shown) { s in
                         cardPage(s).tag(s.id)
                     }
                 }
@@ -75,15 +131,15 @@ struct ShareCardGallery: View {
         .sheet(isPresented: $showGrid) { gridSheet }
     }
 
-    private var position: Int { (specs.firstIndex { $0.id == selected } ?? 0) + 1 }
+    private var position: Int { (shown.firstIndex { $0.id == selected } ?? 0) + 1 }
 
     private var topRow: some View {
         HStack(spacing: 8) {
-            Text(verbatim: "\(position) / \(specs.count)").font(.pulse(size: 15, weight: .bold)).monospacedDigit()
+            Text(verbatim: "\(position) / \(shown.count)").font(.pulse(size: 15, weight: .bold)).monospacedDigit()
                 .foregroundColor(Pulse.textPrimary)
             Spacer()
             Button {
-                selected = specs.randomElement()?.id ?? selected
+                selected = shown.randomElement()?.id ?? selected
                 style = ShareCardStyle.allCases.randomElement() ?? style
                 cache = [:]
                 Haptics.select()
@@ -93,7 +149,7 @@ struct ShareCardGallery: View {
                     .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.08)))
             }
             .accessibilityLabel(Text("Surprise me"))
-            if specs.count > 4 {
+            if shown.count > 4 {
                 Button { showGrid = true } label: {
                     Image(systemName: "square.grid.3x3").font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                         .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.08)))
@@ -165,6 +221,11 @@ struct ShareCardGallery: View {
                     Button { InstagramStories.share(image, asSticker: false) } label: { destination("camera.circle.fill", Tr.t("Instagram Story")) }
                 }
                 Button { InstagramStories.copy(image); Haptics.success() } label: { destination("doc.on.doc", Tr.t("Copy")) }
+                // Dec 27 (backlog S1): WhatsApp and Save as their own buttons (the Share sheet still has the rest).
+                if ShareToApps.canWhatsApp {
+                    Button { ShareToApps.whatsApp(image) } label: { destination("message.fill", "WhatsApp") }
+                }
+                Button { ShareToApps.saveToPhotos(image); Haptics.success() } label: { destination("square.and.arrow.down", NCopy.t("Save", "Saxla")) }
                 ShareLink(item: ShareCardPNG(image: image), preview: SharePreview(Tr.t("My Paya card"), image: Image(uiImage: image))) {
                     destination("square.and.arrow.up", Tr.t("Share"))
                 }
@@ -205,7 +266,7 @@ struct ShareCardGallery: View {
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
-                    ForEach(specs) { s in
+                    ForEach(shown) { s in
                         Button { selected = s.id; showGrid = false } label: {
                             VStack(spacing: 4) {
                                 Group {
@@ -306,5 +367,36 @@ struct ShareCardsRow: View {
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $show) { ShareCardsSheet() }
+    }
+}
+
+
+// MARK: - WhatsApp and Photos (Dec 27)
+
+@MainActor
+enum ShareToApps {
+    private static var docController: UIDocumentInteractionController?
+
+    static var canWhatsApp: Bool {
+        guard let u = URL(string: "whatsapp://") else { return false }
+        return UIApplication.shared.canOpenURL(u)
+    }
+
+    /// WhatsApp takes a picture only as a ".wai" file through the "Open in" panel.
+    static func whatsApp(_ image: UIImage) {
+        guard let data = image.jpegData(compressionQuality: 0.92) else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("paya-card.wai")
+        do { try data.write(to: url, options: .atomic) } catch { return }   // small file in tmp
+        let dc = UIDocumentInteractionController(url: url)
+        dc.uti = "net.whatsapp.image"
+        docController = dc
+        guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first?.rootViewController else { return }
+        var top = root
+        while let p = top.presentedViewController { top = p }
+        dc.presentOpenInMenu(from: CGRect(x: top.view.bounds.midX, y: top.view.bounds.maxY - 80, width: 1, height: 1), in: top.view, animated: true)
+    }
+
+    static func saveToPhotos(_ image: UIImage) {
+        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
     }
 }

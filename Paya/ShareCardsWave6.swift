@@ -59,7 +59,7 @@ enum ShareCardsWave6 {
                             value: { $0.v($0.restingHR ?? 0) }, unit: "bpm", progress: { 1 - min(1, max(0, (($0.restingHR ?? 60) - 40) / 60)) }, tint: SC.z5),
                  layout: 1, need: .sleep, extra: { ($0.restingHR ?? 0) > 0 }),
             spec("31", Stat(key: "water", title: Tr.t("Water"), emoji: "💧", need: .food,
-                            value: { $0.n(String(format: "%.1f", Double($0.waterMl ?? 0) / 1000)) }, unit: Tr.t("litres"),
+                            value: { $0.n(num1(Double($0.waterMl ?? 0) / 1000)) }, unit: Tr.t("litres"),
                             progress: { min(1, Double($0.waterMl ?? 0) / Double(max(1, $0.waterTargetMl ?? 2500))) }, tint: SC.z12),
                  layout: 2, need: .food, extra: { ($0.waterMl ?? 0) > 0 }),
             spec("40", Stat(key: "weeksteps", title: Tr.t("Steps this week"), emoji: "👟", need: .steps,

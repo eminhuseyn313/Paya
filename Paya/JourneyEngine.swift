@@ -44,6 +44,8 @@ struct JourneyRaw {
     var weightWeekly: [Double] = []
     var prCount = 0
     var prsLast30 = 0
+    /// Heaviest working set ever entered, in kg (Dec 27). 0 when unknown.
+    var heaviestKg = 0.0
 }
 
 // MARK: Output
@@ -101,7 +103,7 @@ struct JourneyBodyWeight: Equatable {
     var points: [Double]
 }
 
-enum JourneyMilestoneKind: String, Equatable { case sessions, weeks, records }
+enum JourneyMilestoneKind: String, Equatable { case sessions, weeks, records, heaviest }   // heaviest: Dec 27 "first time you lifted X kg"
 
 struct JourneyMilestone: Equatable {
     var kind: JourneyMilestoneKind
@@ -131,6 +133,7 @@ enum JourneyEngine {
     static let sessionSteps = [1, 10, 25, 50, 100, 250, 500]
     static let weekSteps = [2, 4, 8, 12, 26, 52]
     static let recordSteps = [1, 5, 10, 25, 50]
+    static let heaviestSteps = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 250]
 
     static func build(_ raw: JourneyRaw) -> JourneySummary {
         let lifts = buildLifts(raw.lifts)
@@ -148,6 +151,7 @@ enum JourneyEngine {
             (.sessions, raw.totalSessions, sessionSteps),
             (.weeks, runWeeks, weekSteps),
             (.records, raw.prCount, recordSteps),
+            (.heaviest, Int(raw.heaviestKg.rounded(.down)), heaviestSteps),
         ]
         var reached: [JourneyMilestone] = []
         var candidates: [JourneyMilestone] = []
@@ -305,6 +309,7 @@ enum JourneyCopy {
         case .sessions: return m.target == 1 ? tr("Your first workout") : fmt(tr("%lld workouts"), m.target)
         case .weeks: return fmt(tr("%lld weeks in a row"), m.target)
         case .records: return m.target == 1 ? tr("Your first record") : fmt(tr("%lld records"), m.target)
+        case .heaviest: return fmt(tr("First time you lifted %lld kg"), m.target)
         }
     }
 
@@ -346,7 +351,7 @@ enum JourneyCopy {
         }
         for z in [JourneyZone.roomToAdd, .building, .inRange, .aLot] { out.append(zoneWords(z, tr)) }
         for r in [JourneyRun.running(weeks: 3), .open(weeks: 3), .restart, .fresh] { out.append(runWords(r, tr)) }
-        for k in [(JourneyMilestoneKind.sessions, 1), (.sessions, 10), (.weeks, 4), (.records, 1), (.records, 5)] {
+        for k in [(JourneyMilestoneKind.sessions, 1), (.sessions, 10), (.weeks, 4), (.records, 1), (.records, 5), (.heaviest, 100)] {
             out.append(milestoneTitle(JourneyMilestone(kind: k.0, target: k.1, value: 0), tr))
         }
         for t in [JourneyWeightTrend.up, .down, .steady] {

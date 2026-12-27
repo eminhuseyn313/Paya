@@ -172,7 +172,7 @@ struct AskPayaView: View {
                 appState: appState
             )
             isThinking = false
-            messages.append(.init(isUser: false, text: answer ?? "Couldn't get an answer just now — try again in a moment."))
+            messages.append(.init(isUser: false, text: answer ?? NCopy.t("Couldn't get an answer just now. Try again in a moment.", "İndi cavab ala bilmədim. Bir azdan yenə yoxla.")))
         }
     }
 }

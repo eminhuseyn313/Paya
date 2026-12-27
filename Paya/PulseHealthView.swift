@@ -69,7 +69,7 @@ struct PulseHealthView: View {
             parts.append((CGFloat(recovery), 0.6))
         }
 
-        if let sleep = vm.applHealthSleepHours {
+        if let sleep = SleepSource.lastNight(fallback: vm.applHealthSleepHours) {
             let sleepScore: CGFloat = switch sleep {
                 case 7...9:  100
                 case 6..<7:  75 + CGFloat(sleep - 6) * 25
@@ -196,6 +196,13 @@ struct PulseHealthView: View {
 .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
                 .scrollDismissesKeyboard(.interactively)
                 .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
+                // Dec 27 (backlog): pull down to refresh Health data and the health feedback card.
+                .refreshable {
+                    await vm.loadHealthKitData()
+                    readinessReport = ReadinessEngine.compute(store: BiometricStore.shared, context: modelContext)
+                    publishReadiness()
+                    NotificationCenter.default.post(name: .payaHealthPulledToRefresh, object: nil)
+                }
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -320,7 +327,7 @@ struct PulseHealthView: View {
 
     private func checkInHero(proxy: ScrollViewProxy) -> some View {
         let sleepLine: String = {
-            if let h = vm.applHealthSleepHours {
+            if let h = SleepSource.lastNight(fallback: vm.applHealthSleepHours) {
                 return Tr.f("You slept %@ last night", DurationText.hm(h))
             }
             return Tr.t("Add last night's sleep to see your score")
@@ -441,7 +448,7 @@ struct PulseHealthView: View {
         if let recovery = readinessReport?.score ?? vm.recoveryScore {
             rows.append((Tr.t("Recovery"), Tr.f("%lld / 100 from heart rate variability, resting heart rate and sleep", recovery)))
         }
-        if let sleep = vm.applHealthSleepHours {
+        if let sleep = SleepSource.lastNight(fallback: vm.applHealthSleepHours) {
             rows.append((Tr.t("Sleep"), Tr.f("%@ last night", DurationText.hm(sleep))))
         }
         if hasManualWellnessInput, let log = vm.todaysLog {

@@ -124,7 +124,7 @@ enum WellnessCorrelationEngine {
                         : ""
                     insights.append(Insight(
                         icon: "drop.circle.fill", colorHex: "0891B2",
-                        text: Tr.f("You went %@h without logging water this %@, and heart rate ran higher than your average over that stretch.", String(format: "%.1f", gap.hours), Tr.t(partOfDay(gap.start))) + recurrenceNote
+                        text: Tr.f("You went %@h without logging water this %@, and heart rate ran higher than your average over that stretch.", num1(gap.hours), Tr.t(partOfDay(gap.start))) + recurrenceNote
                     ))
                 }
             }

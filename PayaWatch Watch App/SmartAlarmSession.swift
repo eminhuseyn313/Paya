@@ -69,6 +69,8 @@ final class SmartAlarmSession: NSObject {
     nonisolated private static let enabledKey = "paya_smartalarm_enabled"
     nonisolated private static let wakeKey = "paya_smartalarm_wake_minutes"
     nonisolated private static let windowKey = "paya_smartalarm_window_min"
+    /// Dec 27: the phone's "use watch" switch. Off = the phone rings at the window start, the watch stays out.
+    nonisolated private static let assistKey = "paya_smartalarm_watch_assist"
 
     private override init() {
         super.init()
@@ -83,11 +85,14 @@ final class SmartAlarmSession: NSObject {
         if let on = info["enabled"] as? Bool { d.set(on, forKey: enabledKey) }
         if let w = info["wakeMinutes"] as? Int { d.set(w, forKey: wakeKey) }
         if let m = info["windowMinutes"] as? Int { d.set(m, forKey: windowKey) }
+        if let a = info["watchAssist"] as? Bool { d.set(a, forKey: assistKey) }
     }
 
     func reloadSettings() {
         let d = UserDefaults.standard
-        isEnabled = d.bool(forKey: Self.enabledKey)
+        // Dec 27: the watch only listens when the phone asked it to (was ignored before).
+        let assist = d.object(forKey: Self.assistKey) as? Bool ?? true
+        isEnabled = d.bool(forKey: Self.enabledKey) && assist
         wakeMinutes = d.object(forKey: Self.wakeKey) as? Int ?? 7 * 60
         let w = d.object(forKey: Self.windowKey) as? Int ?? 20
         windowMinutes = min(30, max(5, w))

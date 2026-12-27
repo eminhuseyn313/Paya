@@ -97,7 +97,7 @@ enum MesqPHFormat {
         f.numberStyle = .decimal
         f.minimumFractionDigits = 0
         f.maximumFractionDigits = digits
-        return f.string(from: NSNumber(value: v)) ?? String(format: "%.1f", v)
+        return f.string(from: NSNumber(value: v)) ?? num1(v)
     }
     static func whole(_ v: Double) -> String { decimal(v.rounded(), digits: 0) }
     /// "19 dek"

@@ -264,7 +264,7 @@ enum ShareCardsWave7 {
         // Baku landmarks: Maiden Tower 29.5 m, Flame Towers 182 m.
         let m = metres(d)
         let line = m >= 182 ? NCopy.f("Higher than the Flame Towers (%@ m).", "Alov Qüllələrindən hündür (%@ m).", d.n("\(m)"))
-            : NCopy.f("%@ times the Maiden Tower.", "Qız Qalası %@ dəfə.", d.n(String(format: "%.1f", Double(m) / 29.5)))
+            : NCopy.f("%@ times the Maiden Tower.", "Qız Qalası %@ dəfə.", d.n(num1(Double(m) / 29.5)))
         return scCard(NCopy.t("Floors climbed", "Qalxılan mərtəbələr"), dark: false, bg: scBG(SC.paper)) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(d.n("\(m) m")).font(SC.big(80))

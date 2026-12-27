@@ -118,8 +118,8 @@ struct IllnessWatchCard: View {
         switch s.kind {
         case .restingHR: return "\(sign)\(Int(abs(c).rounded())) " + NoopL10n.t("bpm")
         case .hrv: return "\(sign)\(Int(abs(c).rounded()))%"
-        case .wristTemp: return "\(sign)\(String(format: "%.1f", abs(c))) °C"
-        case .breathing: return "\(sign)\(String(format: "%.1f", abs(c)))" + NoopL10n.t("/min")
+        case .wristTemp: return "\(sign)\(num1(abs(c))) °C"
+        case .breathing: return "\(sign)\(num1(abs(c)))" + NoopL10n.t("/min")
         }
     }
 
