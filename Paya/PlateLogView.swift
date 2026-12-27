@@ -23,10 +23,14 @@ struct PlateLogView: View {
     @State private var foods: [PlateFood] = []
     @State private var onPlate: [String] = []
     @State private var logged = false
+    // Dec 27 (Emin: "boşqabda search yoxdu, limitli yemək sayı var"): search the whole food list (~600 foods).
+    @State private var query = ""
     @State private var loggedKcal = 0
 
     private static let starters = ["egg_boiled", "chicken_breast", "rice_white", "avocado",
-                                   "broccoli", "tomato", "feta", "banana", "cucumber", "apple"]
+                                   "broccoli", "tomato", "feta", "banana", "cucumber", "apple",
+                                   "bread_white", "yogurt_greek", "oats_dry", "potato_boiled", "salmon", "beef_steak",
+                                   "pasta", "cheddar"]
 
     private var hour: Int { Calendar.current.component(.hour, from: Date()) }
 
@@ -62,7 +66,7 @@ struct PlateLogView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    if logged { doneView } else { plateCard; foodGrid }
+                    if logged { doneView } else { plateCard; searchField; if query.isEmpty { foodGrid } else { searchResults } }
                 }
                 .padding(20)
             }
@@ -136,6 +140,84 @@ struct PlateLogView: View {
         let k = ring == 0 ? i - 1 : i - 7
         let a = Double(k) / Double(n) * 2 * .pi - .pi / 2
         return CGSize(width: cos(a) * r, height: sin(a) * r)
+    }
+
+    // MARK: Search (Dec 27)
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundColor(Pulse.textSecondary)
+            TextField(NCopy.t("Search all foods", "Bütün yeməklərdə axtar"), text: $query)
+                .font(.pulse(size: 16))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundColor(Pulse.textTertiary).frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: NCopy.t("Clear", "Təmizlə")))
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 48)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Pulse.surfaceFallback))
+    }
+
+    private var matches: [CommonFood] {
+        let q = TextFold.fold(query.trimmingCharacters(in: .whitespaces))
+        guard q.count >= 2 else { return [] }
+        let hits = QuickFoodCatalog.all.filter { f in
+            TextFold.fold(Tr.t(f.name)).contains(q) || TextFold.fold(f.name).contains(q)
+                || f.aliases.contains { TextFold.fold($0).contains(q) }
+        }
+        // Names that start with the words come first.
+        return hits.sorted { a, b in
+            let sa = TextFold.fold(Tr.t(a.name)).hasPrefix(q), sb = TextFold.fold(Tr.t(b.name)).hasPrefix(q)
+            return sa != sb ? sa : a.order < b.order
+        }.prefix(40).map { $0 }
+    }
+
+    @ViewBuilder private var searchResults: some View {
+        let list = matches
+        if list.isEmpty {
+            Text(verbatim: query.count < 2 ? NCopy.t("Type at least 2 letters", "Ən azı 2 hərf yaz")
+                                           : NCopy.t("Nothing found", "Heç nə tapılmadı"))
+                .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary).frame(maxWidth: .infinity, minHeight: 60)
+        } else {
+            VStack(spacing: 6) {
+                ForEach(list) { f in
+                    let p = f.defaultPortion
+                    let text = FoodTextParser.amountText(quantity: 1, unit: p.unit, grams: p.grams, liquid: f.isLiquid)
+                    let n = f.nutrients(grams: p.grams)
+                    let on = onPlate.contains(f.id)
+                    Button { addFromSearch(f, grams: p.grams, text: text, nutrients: n) } label: {
+                        HStack(spacing: 12) {
+                            Text(verbatim: f.emoji).font(.system(size: 24))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: Tr.t(f.name)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                Text(verbatim: "\(text) · " + NCopy.f("%lld kcal", "%lld kkal", Int(n.kcal.rounded())))
+                                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            }
+                            Spacer()
+                            Image(systemName: on ? "checkmark.circle.fill" : "plus.circle")
+                                .font(.pulse(size: 22)).foregroundColor(on ? Pulse.positive : Pulse.textSecondary)
+                        }
+                        .padding(.horizontal, 12).frame(minHeight: 56)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(Pulse.surfaceFallback))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func addFromSearch(_ f: CommonFood, grams: Double, text: String, nutrients: FoodNutrients) {
+        if !foods.contains(where: { $0.id == f.id }) {
+            foods.insert(PlateFood(id: f.id, name: f.name, emoji: f.emoji, grams: grams, amountText: text, nutrients: nutrients), at: 0)
+        }
+        toggle(f.id)
     }
 
     // MARK: Foods
@@ -213,11 +295,11 @@ struct PlateLogView: View {
 
     private func loadFoods() {
         guard foods.isEmpty else { return }
-        var list: [PlateFood] = FoodMemoryStore.ranked(limit: 12).map {
+        var list: [PlateFood] = FoodMemoryStore.ranked(limit: 18).map {
             PlateFood(id: $0.key, name: $0.name, emoji: $0.emoji, grams: $0.grams,
                       amountText: $0.amountText, nutrients: $0.nutrients)
         }
-        for id in Self.starters where list.count < 12 && !list.contains(where: { $0.id == id }) {
+        for id in Self.starters where list.count < 18 && !list.contains(where: { $0.id == id }) {
             guard let f = QuickFoodCatalog.food(id: id) else { continue }
             let p = f.defaultPortion
             let text = FoodTextParser.amountText(quantity: 1, unit: p.unit, grams: p.grams, liquid: f.isLiquid)

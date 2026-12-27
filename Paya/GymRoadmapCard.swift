@@ -602,21 +602,27 @@ struct GymRoadmapCard: View {
         numbers = s
         undoAvailable = RoadmapApply.hasUndo
         appliedKey = UserDefaults.standard.string(forKey: Self.appliedKeyStore)
-        if aiOn, var cached = GymRoadmapStore.load() {
+        // Dec 27 (Emin: "eng issue, it should be aze"): Apple's on-device model can't write Azerbaijani, so its
+        // roadmap came out in English ("Add 1 set to Goblet Squat"). In a language it can't write, the roadmap
+        // stays on Paya's own built-in text (same numbers, same priorities, in the app's language).
+        if aiOn, aiWritesAppLanguage, var cached = GymRoadmapStore.load() {
             // "Harada olduğunuz" counts (days a week, lifts going up) always come from today's data, so the
             // cached weekly AI text never shows an older 4/8 next to Məşq's fresh 3/8.
             cached.whereYouAre = r.whereYouAre
             message = cached
         } else { message = r }
         // Once a week, on its own: only when the automatic switch is on, for Pro people, signed in.
-        if message?.source != "ai", aiOn, model.autoDaily, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
+        if message?.source != "ai", aiOn, aiWritesAppLanguage, model.autoDaily, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
             GymRoadmapStore.markAutoTried()
             await fetchAI()
         }
     }
 
+    private var aiWritesAppLanguage: Bool { OnDeviceCoach.canWrite(OnDeviceCoach.currentLanguage) }
+
     private func fetchAI() async {
         guard aiOn else { return }          // switch off or AI withdrawn: no call
+        guard aiWritesAppLanguage else { message = rules; return }   // Dec 27: no English roadmap in Azerbaijani
         let s = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
         numbers = s
         guard !s.isEmpty else { failure = AIFailureMapper.map(status: 400, detail: "", tr: Tr.t); return }

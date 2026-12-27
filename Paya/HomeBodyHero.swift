@@ -595,6 +595,7 @@ struct HomeMuscleSheet: View {
     let high: Double
     /// Hours until fully recovered (0 = recovered, nil = no recent workout).
     var hoursLeft: Int? = nil
+    @State private var showPicker = false
 
     private var name: String { Tr.t(region.displayName) }
     private var setsInt: Int { Int(sets.rounded()) }
@@ -712,7 +713,21 @@ struct HomeMuscleSheet: View {
 
     // MARK: Bar 2 · recovery
 
-    private var recoveryBand: some View {
+    @ViewBuilder private var recoveryBand: some View {
+        if recovery == nil && last == nil {
+            // Dec 27 (Emin's screenshot: "Bərpa — · —", "Son məşq —"): say it in words instead of dashes.
+            HStack(spacing: 8) {
+                Image(systemName: "moon.zzz").foregroundColor(Pulse.textSecondary)
+                Text(verbatim: NCopy.t("Not trained recently, fully rested", "Son vaxtlar işlənməyib, tam dincdir"))
+                    .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+            }
+            .frame(minHeight: 44)
+        } else {
+            recoveryBars
+        }
+    }
+
+    private var recoveryBars: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(Tr.t("Recovery")).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
@@ -732,14 +747,14 @@ struct HomeMuscleSheet: View {
             .frame(height: 10)
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(Tr.t("Last trained")).font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    Text(Tr.t("Last trained")).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                     Text(verbatim: last.map { when($0) } ?? "—").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 }
                 Spacer(minLength: 8)
                 if let at = recoveredAt {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(verbatim: DeepL10n.t("Recovered by", az: "Bərpa olunacaq", tr: "Toparlanma", ru: "Восстановится"))
-                            .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                         Text(verbatim: when(at)).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     }
                 }
@@ -760,8 +775,9 @@ struct HomeMuscleSheet: View {
         } else {
             Button {
                 Haptics.select()
-                MorningBrief.openTrainTab()   // same route the Morning Brief sheet uses to open the Train tab
-                dismiss()
+                // Dec 27 (Emin): open the exercise list filtered to this muscle and add from there,
+                // instead of jumping to the Məşq tab.
+                showPicker = true
             } label: {
                 HStack(spacing: 6) {
                     Text(verbatim: actionText).lineLimit(2).multilineTextAlignment(.center)
@@ -774,6 +790,7 @@ struct HomeMuscleSheet: View {
                 .overlay(Capsule().stroke(Pulse.aiText.opacity(0.35), lineWidth: 1))
             }
             .buttonStyle(.plain)
+            .sheet(isPresented: $showPicker) { MuscleExercisePickerSheet(region: region) }
         }
     }
 }

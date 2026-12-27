@@ -52,9 +52,9 @@ struct MobilityCheckInBanner: View {
                         .foregroundColor(Pulse.recovery)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Quick mobility check")
-                        .font(.pulse(size: 13, weight: .semibold))
-                    Text("10 seconds — shoulders, hips, ankles, before you load them today")
+                    Text(verbatim: NCopy.t("Quick mobility check", "Sürətli hərəkətlilik yoxlaması"))
+                        .font(.pulse(size: 15, weight: .semibold))
+                    Text(verbatim: NCopy.t("10 seconds: shoulders, hips, ankles", "10 saniyə: çiyin, omba, topuq"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -85,29 +85,35 @@ struct MobilityCheckInSheet: View {
     @State private var hip: Int? = nil
     @State private var ankle: Int? = nil
 
-    private let labels = ["Tight", "OK", "Great"]
+    // Dec 27 (Emin: English on this sheet, "it should be aze"): every word in the app's language.
+    private var labels: [String] { [NCopy.t("Stiff", "Gərgin"), NCopy.t("OK", "Normal"), NCopy.t("Great", "Əla")] }
 
-    private let tests: [(area: String, icon: String, test: String)] = [
-        ("Shoulders", "figure.arms.open", "Raise both arms overhead — can you fully extend without arching your back?"),
-        ("Hips", "figure.walk", "Stand on one leg for 5s, then squat halfway — any pinching or stiffness?"),
-        ("Ankles", "figure.step.training", "Rock forward on your toes, then back on heels — smooth or restricted?"),
-    ]
+    private var tests: [(area: String, icon: String, test: String)] {
+        [
+            (NCopy.t("Shoulders", "Çiyinlər"), "figure.arms.open",
+             NCopy.t("Raise both arms overhead. Do they go straight up without arching your back?",
+                     "İki qolunu başının üstünə qaldır. Belini əymədən düz qalxır?")),
+            (NCopy.t("Hips", "Omba"), "figure.walk",
+             NCopy.t("Stand on one leg for 5 seconds, then squat halfway. Any pinching or stiffness?",
+                     "5 saniyə bir ayaq üstə dur, sonra yarım çömbəl. Sıxılma və ya gərginlik var?")),
+            (NCopy.t("Ankles", "Topuqlar"), "figure.step.training",
+             NCopy.t("Rock onto your toes, then onto your heels. Smooth or stiff?",
+                     "Ayaq barmaqlarına, sonra dabanlarına yırğalan. Rahatdır, yoxsa gərgin?")),
+        ]
+    }
 
     var body: some View {
         NavigationStack {
+            // Dec 27: the medium sheet cut the first line and put "Keç" over the title; now it scrolls at full height.
+            ScrollView {
             VStack(spacing: 24) {
-                Text("Try each quick test, then rate how it felt.")
-                    .font(.pulse(.bodySm))
-                    .foregroundColor(Pulse.textTertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-
                 ratingRow(title: tests[0].area, icon: tests[0].icon, test: tests[0].test, selection: $shoulder)
                 ratingRow(title: tests[1].area, icon: tests[1].icon, test: tests[1].test, selection: $hip)
                 ratingRow(title: tests[2].area, icon: tests[2].icon, test: tests[2].test, selection: $ankle)
-
-                Spacer()
+            }
+            .padding(.top, 12)
+            }
+            .safeAreaInset(edge: .bottom) {
 
                 Button {
                     MobilityStore.save(
@@ -119,8 +125,8 @@ struct MobilityCheckInSheet: View {
                     onSaved()
                     dismiss()
                 } label: {
-                    Text("Save")
-                        .font(.pulse(size: 15, weight: .semibold))
+                    Text(verbatim: NCopy.t("Save", "Saxla"))
+                        .font(.pulse(size: 17, weight: .bold))
                         .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -128,28 +134,29 @@ struct MobilityCheckInSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .disabled(shoulder == nil || hip == nil || ankle == nil)
+                .opacity(shoulder == nil || hip == nil || ankle == nil ? 0.5 : 1)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
             }
-            .navigationTitle("Mobility Check")
+            .navigationTitle(NCopy.t("Mobility check", "Hərəkətlilik yoxlaması"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Skip") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(NCopy.t("Skip", "Keç")) { dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.large])
     }
 
     private func ratingRow(title: String, icon: String, test: String, selection: Binding<Int?>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: icon).foregroundColor(Pulse.textTertiary)
-                Text(title).font(.pulse(size: 15, weight: .semibold))
+                Text(verbatim: title).font(.pulse(size: 17, weight: .semibold))
             }
-            Text(test)
-                .font(.pulse(.caption))
+            Text(verbatim: test)
+                .font(.pulse(size: 15))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
@@ -158,8 +165,8 @@ struct MobilityCheckInSheet: View {
                         selection.wrappedValue = score
                         Haptics.light()
                     } label: {
-                        Text(labels[score - 1])
-                            .font(.pulse(size: 13, weight: .semibold))
+                        Text(verbatim: labels[score - 1])
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(selection.wrappedValue == score ? Pulse.onFill : .primary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)

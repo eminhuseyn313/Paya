@@ -273,13 +273,14 @@ struct PulseTrainView: View {
             ToolbarItem(placement: .principal) {
                 let list = visibleExercises(vm)
                 let doneCount = list.filter { vm.exerciseStates[$0.id]?.allSetsCompleted ?? false }.count
+                // Dec 27 (Emin: "sessiya başlayanda vaxtı görmürəm"): the workout time sat in the leading corner,
+                // which iOS 26 squeezes out next to the other buttons. It is now the centre line, big.
                 VStack(spacing: 0) {
-                    Text(verbatim: Tr.f("%lld / %lld exercises done", doneCount, list.count))
-                        .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                    Text(verbatim: Tr.f("%lld sets done", vm.totalCompletedSets))
-                        .font(.pulse(size: 12))
+                    LiveElapsedLabel(vm: vm)
+                    Text(verbatim: Tr.f("%lld / %lld exercises done", doneCount, list.count) + " · " + Tr.f("%lld sets done", vm.totalCompletedSets))
+                        .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -297,7 +298,6 @@ struct PulseTrainView: View {
                             .clipShape(Circle())
                     }
                     .accessibilityLabel(vm.isSessionPaused ? "Resume" : "Pause")
-                    LiveElapsedLabel(vm: vm)
                 }
             }
             if !allVisibleDone(vm, visibleExercises(vm)) {
@@ -667,6 +667,10 @@ struct PulseTrainView: View {
                      ? Tr.t("Flare day is on: today's suggested weights are 25% lower. Turning it off restores your normal weights. Your logged sets are never changed.")
                      : Tr.t("Turning on flare day lowers today's suggested weights by 25%. You can turn it off any time to restore them."))
             }
+        }
+        // Dec 27: an exercise added from the muscle sheet on Home shows here without a restart.
+        .onReceive(NotificationCenter.default.publisher(for: .payaPlanChanged)) { _ in
+            if let vm, !vm.isSessionActive { vm.reloadDays(context: modelContext) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .payaLogNextSetFromActivity)) { _ in
             vm?.logNextSetFromActivity(profile: appState.profile)

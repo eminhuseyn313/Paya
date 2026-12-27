@@ -609,17 +609,24 @@ struct PulseDashboardView: View {
                 Text(verbatim: appState.todayState.planLine)
                     .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                HomeLinkButton(title: Tr.t("Train anyway")) { showAdHocPicker = true }
-            }
-        }
-        .confirmationDialog(NCopy.t("Which workout?", "Hansı məşq?"), isPresented: $showAdHocPicker, titleVisibility: .visible) {
-            let days = TrainingDayStore.allSnapshots(context: modelContext)
-            ForEach(days, id: \.code) { d in
-                Button(DayText.name(d.name) + (d.focus.isEmpty ? "" : " · " + DayText.focus(d.focus))) {
-                    // Dec 26: open the day that was picked (it only switched tabs before).
-                    UserDefaults.standard.set(d.code, forKey: TrainViewModel.openDayKey)
-                    NotificationCenter.default.post(name: .payaOpenTrainDay, object: nil)
-                    selectedTab = 1
+                // Dec 27 (Emin: iOS 26 draws a confirmation dialog as a big pill popover): a native menu instead.
+                Menu {
+                    Section(NCopy.t("Which workout?", "Hansı məşq?")) {
+                        ForEach(TrainingDayStore.allSnapshots(context: modelContext), id: \.code) { d in
+                            Button(DayText.name(d.name) + (d.focus.isEmpty ? "" : " · " + DayText.focus(d.focus))) {
+                                // Dec 26: open the day that was picked (it only switched tabs before).
+                                UserDefaults.standard.set(d.code, forKey: TrainViewModel.openDayKey)
+                                NotificationCenter.default.post(name: .payaOpenTrainDay, object: nil)
+                                selectedTab = 1
+                            }
+                        }
+                    }
+                } label: {
+                    Text(verbatim: Tr.t("Train anyway"))
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.text(on: Pulse.energy))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
             }
         }

@@ -49,6 +49,28 @@ struct MesqPHLabel: View {
 }
 
 /// Mock `.row`: title, optional value line, chevron, 56 pt.
+/// Dec 27 (Emin: "Ui very bad"): the two Proqram rows opened a confirmation dialog, which iOS 26 draws as a
+/// big popover of pill buttons over the screen and tab bar. A native menu (small list with icons, next to
+/// the row) replaces it; the same actions, nothing removed.
+struct MesqPHMenuRow<Items: View>: View {
+    let title: String
+    @ViewBuilder let items: () -> Items
+
+    var body: some View {
+        Menu { items() } label: {
+            HStack(spacing: 12) {
+                Text(verbatim: title).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    .lineLimit(2).multilineTextAlignment(.leading)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.up.chevron.down").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+            }
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .simultaneousGesture(TapGesture().onEnded { Haptics.select() })
+    }
+}
+
 struct MesqPHRow: View {
     let title: String
     var sub: String? = nil
@@ -167,18 +189,6 @@ struct TrainProgramPaneC: View {
                 MesqPHRow(title: Tr.t("Exercise library"),
                           trailing: libraryCount > 0 ? libraryCount.formatted() : nil, action: onLibrary)
             }
-        }
-        .confirmationDialog(NCopy.t("Program", "Proqram"), isPresented: $showProgramMenu, titleVisibility: .hidden) {
-            Button(Tr.t("Choose a Program")) { onTool(.chooseProgram) }
-            Button(NoopL10n.t("Import a program")) { onTool(.importProgram) }   // Noop D18
-            Button(Tr.t("Program Check-up")) { onTool(.checkup) }
-        }
-        .confirmationDialog(NCopy.t("Days and exercises", "Günlər və hərəkətlər"), isPresented: $showDaysMenu, titleVisibility: .hidden) {
-            Button(Tr.t("Manage Training Days")) { onTool(.manageDays) }
-            Button(Tr.t("Customize Exercises")) { onTool(.customize) }
-            Button(Tr.t("Tidy my days")) { onTool(.tidyDays) }
-            if TidyDaysStore.hasBackup { Button(Tr.t("Undo tidy")) { onTool(.undoTidy) } }
-            Button(Tr.t("Log Past Workout")) { onTool(.logPast) }
         }
         .sheet(item: $prepSheet) { which in prepSheetView(which) }
         .sheet(isPresented: $showShares) { DailyCoachSharesSheet() }
@@ -442,9 +452,21 @@ struct TrainProgramPaneC: View {
     private var programCard: some View {
         MesqPHCard(rows: true) {
             MesqPHLabel(text: Tr.t("Program"))
-            MesqPHRow(title: NCopy.t("Choose · import · check", "Seç · gətir · yoxla")) { showProgramMenu = true }
+            MesqPHMenuRow(title: NCopy.t("Choose · import · check", "Seç · gətir · yoxla")) {
+                Button { onTool(.chooseProgram) } label: { Label(Tr.t("Choose a Program"), systemImage: "list.bullet.rectangle") }
+                Button { onTool(.importProgram) } label: { Label(NoopL10n.t("Import a program"), systemImage: "square.and.arrow.down") }
+                Button { onTool(.checkup) } label: { Label(Tr.t("Program Check-up"), systemImage: "stethoscope") }
+            }
             MesqPHDivider()
-            MesqPHRow(title: NCopy.t("Days · exercises · past workout", "Günlər · hərəkətlər · keçmiş məşq")) { showDaysMenu = true }
+            MesqPHMenuRow(title: NCopy.t("Days · exercises · past workout", "Günlər · hərəkətlər · keçmiş məşq")) {
+                Button { onTool(.manageDays) } label: { Label(Tr.t("Manage Training Days"), systemImage: "calendar") }
+                Button { onTool(.customize) } label: { Label(Tr.t("Customize Exercises"), systemImage: "slider.horizontal.3") }
+                Button { onTool(.tidyDays) } label: { Label(Tr.t("Tidy my days"), systemImage: "wand.and.stars") }
+                if TidyDaysStore.hasBackup {
+                    Button { onTool(.undoTidy) } label: { Label(Tr.t("Undo tidy"), systemImage: "arrow.uturn.backward") }
+                }
+                Button { onTool(.logPast) } label: { Label(Tr.t("Log Past Workout"), systemImage: "clock.arrow.circlepath") }
+            }
             if roadmapOn {
                 MesqPHDivider()
                 MesqPHRow(title: Tr.t("Your roadmap"), action: onRoadmapOpen)
@@ -463,9 +485,11 @@ struct TrainProgramPaneC: View {
         summary = s
         let r = GymRoadmapTemplates.build(s, tr: Tr.t)
         rules = r
-        if aiOn, let cached = GymRoadmapStore.load() { message = cached } else { message = r }
+        // Dec 27: in a language Apple's model can't write (Azerbaijani), the built-in text, never English AI text.
+        let aiLang = OnDeviceCoach.canWrite(OnDeviceCoach.currentLanguage)
+        if aiOn, aiLang, let cached = GymRoadmapStore.load() { message = cached } else { message = r }
         // Same weekly automatic AI run the full roadmap card does (switch on, Pro, signed in).
-        if message?.source != "ai", aiOn, model.autoDaily, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
+        if message?.source != "ai", aiOn, aiLang, model.autoDaily, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
             GymRoadmapStore.markAutoTried()
             await fetchAI()
         }
@@ -473,6 +497,7 @@ struct TrainProgramPaneC: View {
 
     private func fetchAI() async {
         guard aiOn else { return }
+        guard OnDeviceCoach.canWrite(OnDeviceCoach.currentLanguage) else { message = rules; return }   // Dec 27: no English in az
         let s = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
         summary = s
         guard !s.isEmpty else { failure = AIFailureMapper.map(status: 400, detail: "", tr: Tr.t); return }
