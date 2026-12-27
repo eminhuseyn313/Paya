@@ -1236,43 +1236,70 @@ extension DashboardView {
 
     // MARK: - Weight Entry Sheet
 
+    /// Dec 27 (Emin #4 "weight add screen needs to be improved", his pick A): big number with −/+ (0.1 kg),
+    /// prefilled with the last weight, "last time" line and a small 30-day trend. Same inputs as before,
+    /// so every place that opens it keeps working. The number is kept with a dot ("83.2") for the callers.
     struct WeightEntrySheet: View {
         @Binding var weightInput: String
         var onSave: () -> Void
         var onCancel: () -> Void
+        @Environment(\.modelContext) private var modelContext
+        @State private var history: [BodyWeightLog] = []
+        @FocusState private var typing: Bool
+
+        private var value: Double? { Double(weightInput.replacingOccurrences(of: ",", with: ".")) }
+        private var last: BodyWeightLog? { history.first }
+
+        private func shown(_ kg: Double) -> String { kg.formatted(.number.precision(.fractionLength(1))) }
+
+        private func step(_ d: Double) {
+            let base = value ?? last?.weightKg ?? 70
+            let next = min(400, max(20, ((base + d) * 10).rounded() / 10))
+            weightInput = String(format: "%.1f", next)
+            Haptics.select()
+        }
 
         var body: some View {
             NavigationStack {
-                VStack(spacing: 20) {
-                    Text("Log body weight")
-                        .font(.pulse(.headline))
-                        .padding(.top, 20)
-                    HStack {
-                        TextField("Weight", text: $weightInput)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.center)
-                            .font(.pulse(size: 44, weight: .bold))
-                            .padding()
-                            .background(Pulse.surfaceElevatedFallback)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                        Text("kg")
-                            .font(.title.bold())
-                            .foregroundColor(Pulse.textTertiary)
+                VStack(spacing: 14) {
+                    HStack(spacing: 16) {
+                        stepButton("minus", -0.1, NCopy.t("Less", "Az"))
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            TextField("", text: $weightInput)
+                                .keyboardType(.decimalPad)
+                                .focused($typing)
+                                .multilineTextAlignment(.center)
+                                .font(.pulse(size: 48, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .frame(minWidth: 110)
+                                .fixedSize()
+                                .onChange(of: weightInput) { _, v in
+                                    let clean = v.replacingOccurrences(of: ",", with: ".")
+                                    if clean != v { weightInput = clean }
+                                }
+                            Text(NCopy.t("kg", "kq")).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        }
+                        stepButton("plus", 0.1, NCopy.t("More", "Çox"))
                     }
-                    .padding(.horizontal, 40)
+                    if let last {
+                        Text(verbatim: NCopy.f("Last time %@ · %@", "Son dəfə %@ · %@", shown(last.weightKg),
+                                               last.date.formatted(.relative(presentation: .named))))
+                            .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    }
+                    if history.count >= 2 { trend.frame(height: 44).padding(.horizontal, 8) }
                     Button(action: onSave) {
-                        Text("Save")
+                        Text(NCopy.t("Save", "Saxla"))
                             .font(.pulse(size: 17, weight: .bold))
                             .foregroundColor(Pulse.onFill)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(weightInput.isEmpty ? Color.secondary.opacity(0.5) : Pulse.positive)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(RoundedRectangle(cornerRadius: 14).fill(value == nil ? Color.secondary.opacity(0.5) : Pulse.positive))
                     }
-                    .padding(.horizontal, 20)
-                    .disabled(weightInput.isEmpty)
-                    Spacer()
+                    .disabled(value == nil)
+                    Spacer(minLength: 0)
                 }
+                .padding(.horizontal, 20).padding(.top, 8)
+                .navigationTitle(Tr.t("Log body weight"))
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Cancel", action: onCancel)
@@ -1280,6 +1307,50 @@ extension DashboardView {
                 }
             }
             .presentationDetents([.medium])
+            .task { load() }
+        }
+
+        private func stepButton(_ icon: String, _ d: Double, _ label: String) -> some View {
+            Button { step(d) } label: {
+                Image(systemName: icon).font(.pulse(size: 22, weight: .bold))
+                    .foregroundColor(Pulse.textPrimary)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(Pulse.surfaceElevatedFallback))
+            }
+            .buttonStyle(PulsePress())
+            .accessibilityLabel(label)
+        }
+
+        /// Last 30 days, oldest left. No axis, no numbers: just the direction.
+        private var trend: some View {
+            let pts = history.prefix(30).reversed().map(\.weightKg)
+            let lo = (pts.min() ?? 0) - 0.3, hi = (pts.max() ?? 1) + 0.3
+            return Canvas { ctx, size in
+                guard pts.count >= 2 else { return }
+                var path = Path()
+                for (i, v) in pts.enumerated() {
+                    let x = size.width * CGFloat(i) / CGFloat(pts.count - 1)
+                    let y = size.height * (1 - CGFloat((v - lo) / max(0.1, hi - lo)))
+                    if i == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
+                }
+                ctx.stroke(path, with: .color(Pulse.ai), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            }
+            .accessibilityHidden(true)
+        }
+
+        private func load() {
+            let pid = ActiveProfile.id
+            let from = Calendar.current.date(byAdding: .day, value: -60, to: .now) ?? .distantPast
+            var d = FetchDescriptor<BodyWeightLog>(predicate: #Predicate { $0.profileId == pid && $0.date >= from },
+                                                   sortBy: [SortDescriptor(\.date, order: .reverse)])
+            d.fetchLimit = 30
+            history = (try? modelContext.fetch(d)) ?? []
+            if pid == nil && history.isEmpty {
+                var all = FetchDescriptor<BodyWeightLog>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+                all.fetchLimit = 30
+                history = (try? modelContext.fetch(all)) ?? []
+            }
+            if weightInput.isEmpty, let w = history.first?.weightKg { weightInput = String(format: "%.1f", w) }
         }
     }
 }

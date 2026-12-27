@@ -83,11 +83,14 @@ struct BehaviorTagPicker: View {
             }
         }
 
-        if inline {
-            content
-        } else {
-            content.payaCard(padding: 14)
+        Group {
+            if inline {
+                content
+            } else {
+                content.payaCard(padding: 14)
+            }
         }
+        .onAppear { loadExisting() }   // Dec 27: today's tags were never read back, so they looked untagged
     }
 
     func loadExisting() {
@@ -113,6 +116,9 @@ struct BehaviorRecoveryCard: View {
     @State private var insights: [BehaviorRecoveryEngine.BehaviorInsight] = []
     @State private var isLoading = true
     @State private var showAllInsights = false
+    /// Dec 27 (Emin #6, pick A): days with at least one habit logged (the engine needs about 14).
+    @State private var taggedDays = 0
+    @State private var showTags = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -120,7 +126,8 @@ struct BehaviorRecoveryCard: View {
                 Image(systemName: "arrow.triangle.branch")
                     .foregroundColor(Pulse.ai)
                     .font(.pulse(.caption))
-                Text("Behavior ↔ Recovery")
+                // Dec 27: plain name instead of "Davranış ↔ Bərpa".
+                Text(verbatim: NCopy.t("Habits and recovery", "Vərdişlər və bərpa"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if !insights.isEmpty {
@@ -145,19 +152,36 @@ struct BehaviorRecoveryCard: View {
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, 8)
             } else if insights.isEmpty {
-                VStack(spacing: 6) {
-                    Image(systemName: "chart.line.text.clipboard")
-                        .font(.pulse(size: 20))
-                        .foregroundColor(Pulse.textTertiary)
-                    Text("Not enough data yet")
-                        .font(.pulse(size: 13, weight: .semibold))
-                    Text("Tag your daily behaviors for 2+ weeks to see how they affect your recovery.")
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
-                        .multilineTextAlignment(.center)
+                // Dec 27 (Emin #6 "too bad for UI", pick A): a ring that fills toward 14 logged days and
+                // one button to log today, instead of a paragraph.
+                let goal = 14
+                let done = min(goal, taggedDays)
+                VStack(spacing: 8) {
+                    ZStack {
+                        Circle().stroke(Pulse.track, lineWidth: 8)
+                        Circle().trim(from: 0, to: CGFloat(done) / CGFloat(goal))
+                            .stroke(Pulse.ai, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text(verbatim: "\(done)/\(goal)")
+                            .font(.pulse(size: 17, weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                    }
+                    .frame(width: 76, height: 76)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(NCopy.f("%lld of %lld days logged", "%lld/%lld gün qeyd edildi", done, goal))
+                    Text(verbatim: NCopy.t("days logged", "gün qeyd edildi"))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    Button { showTags = true; Haptics.select() } label: {
+                        Text(verbatim: NCopy.t("Log today", "Bu günü qeyd et"))
+                            .font(.pulse(size: 16, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(RoundedRectangle(cornerRadius: 14).fill(Pulse.ai))
+                    }
+                    .buttonStyle(PulsePress())
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .padding(.vertical, 4)
             } else {
                 let displayInsights = showAllInsights ? insights : Array(insights.prefix(3))
                 ForEach(displayInsights) { insight in
@@ -190,9 +214,27 @@ struct BehaviorRecoveryCard: View {
         }
         .payaCard(padding: 14)
         .task {
+            countTaggedDays()
             insights = await BehaviorRecoveryEngine.computeInsights(context: modelContext)
             isLoading = false
         }
+        .sheet(isPresented: $showTags, onDismiss: countTaggedDays) {
+            NavigationStack {
+                ScrollView { BehaviorTagPicker(inline: true).padding(16) }
+                    .background(Pulse.canvasFallback.ignoresSafeArea())
+                    .navigationTitle(NCopy.t("Today's habits", "Bu günün vərdişləri"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(NCopy.t("Done", "Hazır")) { showTags = false } } }
+            }
+            .presentationDetents([.large])
+        }
+    }
+
+    private func countTaggedDays() {
+        let pid = ActiveProfile.id
+        let from = Calendar.current.date(byAdding: .day, value: -60, to: .now) ?? .distantPast
+        let d = FetchDescriptor<BehaviorLog>(predicate: #Predicate { $0.profileId == pid && $0.date >= from })
+        taggedDays = ((try? modelContext.fetch(d)) ?? []).filter { !$0.tagIds.isEmpty }.count
     }
 
     @ViewBuilder

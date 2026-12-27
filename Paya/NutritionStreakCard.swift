@@ -25,98 +25,75 @@ struct NutritionStreakCard: View {
     var body: some View {
         Group {
             if !didAppearOnce { Color.clear.frame(height: 0) } else if !dayDots.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                // Dec 27 (Emin #5 "Qidalanma seriyası screen is chaotic", his pick A): two numbers in words,
+                // two labelled rows of the last 7 days with clear day names, one short line. No P/C letters,
+                // no unlabelled dot rows, no long sentence. The 14-day protein rate stays as that one line.
+                VStack(alignment: .leading, spacing: 12) {
                     HStack {
-                        Image(systemName: "flame.circle.fill")
-                            .foregroundColor(Pulse.positive)
-                        Text("Nutrition Streaks")
-                            .font(.pulse(size: 15, weight: .semibold))
+                        Image(systemName: "flame.circle.fill").foregroundColor(Pulse.positive)
+                        Text("Nutrition Streaks").font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
-
                     HStack(spacing: 12) {
-                        streakStat(
-                            value: "\(proteinStreak)",
-                            label: Tr.t("Protein streak"),
-                            sublabel: Tr.t("days"),
-                            color: Pulse.hydration,
-                            icon: "p.circle.fill"
-                        )
-                        streakStat(
-                            value: "\(calorieStreak)",
-                            label: Tr.t("Calorie streak"),
-                            sublabel: Tr.t("days"),
-                            color: Pulse.nutrition,
-                            icon: "c.circle.fill"
-                        )
-                        streakStat(
-                            value: "\(proteinHitRate)%",
-                            label: Tr.t("Protein hit"),
-                            sublabel: Tr.t("14d rate"),
-                            color: Pulse.positive,
-                            icon: "target"
-                        )
+                        streakNumber(proteinStreak, NCopy.t("days of protein", "gün zülal"))
+                        streakNumber(calorieStreak, NCopy.t("days of calories", "gün kalori"))
                     }
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Last 14 days")
-                            .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(Pulse.textTertiary)
-
-                        HStack(spacing: 3) {
-                            ForEach(dayDots) { dot in
-                                VStack(spacing: 2) {
-                                    // Protein dot
-                                    Circle()
-                                        .fill(dot.proteinColor)
-                                        .frame(width: 14, height: 14)
-                                    // Calorie dot
-                                    Circle()
-                                        .fill(dot.calorieColor)
-                                        .frame(width: 14, height: 14)
-                                    Text(dot.dayLabel)
-                                        .font(.pulse(size: 13))
-                                        .foregroundColor(Pulse.textTertiary)
-                                }
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel(dot.accessibilitySummary)
+                    let week = Array(dayDots.suffix(7))
+                    Grid(horizontalSpacing: 6, verticalSpacing: 8) {
+                        GridRow {
+                            Color.clear.frame(width: 1, height: 1).gridCellUnsizedAxes([.horizontal, .vertical])
+                            ForEach(week) { d in
+                                Text(verbatim: Self.dayName(d.date)).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                    .lineLimit(1).minimumScaleFactor(0.8)
                             }
                         }
-
-                        HStack(spacing: 12) {
-                            HStack(spacing: 3) {
-                                Circle().fill(Pulse.hydration).frame(width: 5, height: 5)
-                                Text("Protein").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
-                            }
-                            HStack(spacing: 3) {
-                                Circle().fill(Pulse.nutrition).frame(width: 5, height: 5)
-                                Text("Calories").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
-                            }
-                            HStack(spacing: 3) {
-                                Circle().fill(Pulse.positive).frame(width: 5, height: 5)
-                                Text("Hit").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
-                            }
-                            HStack(spacing: 3) {
-                                Circle().fill(Pulse.textDisabled).frame(width: 5, height: 5)
-                                Text("Not hit").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
-                            }
+                        GridRow {
+                            Text(Tr.t("Protein")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                                .gridColumnAlignment(.leading)
+                            ForEach(week) { d in dot(d.proteinHit) }
+                        }
+                        GridRow {
+                            Text(Tr.t("Calories")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                            ForEach(week) { d in dot(d.calorieHit) }
                         }
                     }
-
-                    if loggedDays < 7 {
-                        Text("Early estimate · \(loggedDays) day\(loggedDays == 1 ? "" : "s") logged — rates firm up after a week")
-                            .font(.pulse(.caption))
-                            .foregroundColor(Pulse.textTertiary)
-                    }
-
-                    Text("Green = within 90% of target. Keep the streak alive — consistency matters more than perfection.")
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(week.map(\.accessibilitySummary).joined(separator: ". "))
+                    Text(verbatim: NCopy.f("Protein target met on %lld%% of logged days (14 days)",
+                                           "14 gündə zülal hədəfi: %lld%% gün", proteinHitRate))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
         }
         .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; compute(); didAppearOnce = true }
+    }
+
+    private func streakNumber(_ n: Int, _ label: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(verbatim: "\(n)").font(.pulse(size: 28, weight: .bold, design: .rounded)).monospacedDigit()
+                .foregroundColor(Pulse.textPrimary)
+            Text(verbatim: label).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Green = hit, grey = logged but not hit, light = nothing logged.
+    private func dot(_ hit: Bool?) -> some View {
+        Circle()
+            .fill(hit == true ? Pulse.positive : hit == false ? Pulse.textDisabled : Pulse.surfaceElevatedFallback)
+            .frame(width: 18, height: 18)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// B.e, Ç.a, Ç, C.a, C, Ş, B in Azerbaijani (the one-letter forms repeated); short names in English.
+    static func dayName(_ d: Date) -> String {
+        let wd = Calendar.current.component(.weekday, from: d)   // 1 = Sunday
+        if NCopy.isAzerbaijani {
+            return ["B", "B.e", "Ç.a", "Ç", "C.a", "C", "Ş"][max(0, min(6, wd - 1))]
+        }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "EEE"
+        return f.string(from: d)
     }
 
     private func streakStat(value: String, label: String, sublabel: String, color: Color, icon: String) -> some View {
@@ -212,10 +189,20 @@ struct NutritionStreakCard: View {
             }
         }
 
+        // Dec 27: the streak used to be counted from 14 days ago forward, so a green run at the end showed 0.
+        // Now: from today backward; today still in progress doesn't break it.
+        func runBack(_ hit: (DayDot) -> Bool?) -> Int {
+            var n = 0
+            for (i, d) in dots.reversed().enumerated() {
+                if hit(d) == true { n += 1 } else if i == 0 { continue } else { break }
+            }
+            return n
+        }
+        _ = (pStreak, cStreak)
         dayDots = dots
         loggedDays = logged
-        proteinStreak = pStreak
-        calorieStreak = cStreak
+        proteinStreak = runBack { $0.proteinHit }
+        calorieStreak = runBack { $0.calorieHit }
         proteinHitRate = logged > 0 ? Int(Double(pHits) / Double(logged) * 100) : 0
         calorieHitRate = logged > 0 ? Int(Double(cHits) / Double(logged) * 100) : 0
     }

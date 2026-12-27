@@ -9,7 +9,7 @@ import UserNotifications
 nonisolated enum NCopy {
     /// Same rule as Tr / DeepL10n (paya_language, else the phone). Callable from any thread,
     /// because notifications are built off the main actor too.
-    private static var isAzerbaijani: Bool {
+    static var isAzerbaijani: Bool {
         let set = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
         let code = set == "system" ? (Locale.preferredLanguages.first ?? "en") : set
         return code.hasPrefix("az")
