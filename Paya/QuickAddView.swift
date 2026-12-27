@@ -610,14 +610,13 @@ struct QuickAddView: View {
                         Text(verbatim: Tr.t(item.food.name))
                             .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
-                        Text(verbatim: (item.approximate ? "≈ " : "") + item.amountText)
-                            .font(.pulse(.caption))
+                        // Dec 27 expert pass: amount and kcal on one line, so the name keeps the width next to − / +.
+                        Text(verbatim: (item.approximate ? "≈ " : "") + item.amountText + " · " + Tr.f("%lld kcal", Int(item.nutrients.kcal.rounded())))
+                            .font(.pulse(size: 13))
                             .foregroundColor(Pulse.textSecondary)
+                            .lineLimit(2)
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: Tr.f("%lld kcal", Int(item.nutrients.kcal.rounded())))
-                        .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
                     // −/+ per item; at the lowest amount the minus becomes a bin that removes it.
                     let atLowest = item.quantity - Self.step(item) < Self.step(item) / 2
                     Button { change(item, up: false) } label: {

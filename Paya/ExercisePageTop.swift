@@ -90,6 +90,7 @@ struct ExercisePageTop: View {
         }
         .onAppear {
             load()
+            ExerciseDatabase.shared.loadIfNeeded()   // loads off the main thread; Məlumat shows once it is in
             isFavourite = ExerciseExtras.isFavourite(exercise.name)
             note = ExerciseExtras.note(exercise.name)
         }
@@ -186,19 +187,27 @@ struct ExercisePageTop: View {
         .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
     }
 
+    /// Dec 27 expert pass: the first Məlumat block repeated the muscle line and the set range shown just above.
+    /// It now shows only what the page doesn't: equipment, level and how-to steps from the library entry,
+    /// and hides when the library has no entry for this move.
+    @ViewBuilder
     private var infoCard: some View {
-        let helpers = regions.dropFirst().map { Tr.t($0.displayName) }
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: NCopy.t("Info", "Məlumat")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-            infoRow(NCopy.t("Main muscle", "Əsas əzələ"), MuscleNames.display(exercise.muscleGroup))
-            if !helpers.isEmpty { infoRow(NCopy.t("Helpers", "Köməkçi"), helpers.joined(separator: ", ")) }
-            infoRow(NCopy.t("Range", "Təkrar"), "\(exercise.sets) × \(exercise.repRange.display)")
-            Text(verbatim: NCopy.t("Source: Paya exercise library", "Mənbə: Paya hərəkət kitabxanası"))
-                .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+        let key = exercise.name.lowercased()
+        if let lib = ExerciseDatabase.shared.exercises.first(where: { $0.name.lowercased() == key }) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: NCopy.t("Info", "Məlumat")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                if lib.equipment != nil { infoRow(NCopy.t("Equipment", "Avadanlıq"), lib.equipmentLabel) }
+                infoRow(NCopy.t("Level", "Səviyyə"), lib.levelLabel)
+                if !lib.instructions.isEmpty {
+                    infoRow(NCopy.t("How to", "Necə edilir"), NCopy.f("%lld steps", "%lld addım", lib.instructions.count))
+                }
+                Text(verbatim: NCopy.t("Source: Paya exercise library", "Mənbə: Paya hərəkət kitabxanası"))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
     }
 
     private func infoRow(_ label: String, _ value: String) -> some View {

@@ -568,7 +568,7 @@ struct AdaptiveWhyLine: View {
     let text: String
     var body: some View {
         Text(verbatim: Tr.t("Why am I seeing this?") + " " + rt(text))
-            .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+            .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)   // Dec 27 expert pass: 13 pt minimum
             .lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)

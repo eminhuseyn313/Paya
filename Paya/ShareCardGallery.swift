@@ -216,7 +216,10 @@ struct ShareCardGallery: View {
     @ViewBuilder
     private var destinationsRow: some View {
         if let image {
-            HStack(spacing: 8) {
+            // Dec 27 expert pass: six square buttons in one row crushed their labels at 390 pt.
+            // Round icons with a label under each, in a row that scrolls (like the iOS share row).
+            ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 14) {
                 if InstagramStories.canShare {
                     Button { InstagramStories.share(image, asSticker: false) } label: { destination("camera.circle.fill", Tr.t("Instagram Story")) }
                 }
@@ -245,6 +248,8 @@ struct ShareCardGallery: View {
                     .disabled(makingVideo)
                 }
             }
+            .padding(.horizontal, 4)
+            }
             .sheet(isPresented: Binding(get: { videoURL != nil }, set: { if !$0 { videoURL = nil } })) {
                 if let u = videoURL { ShareVideoSheet(url: u) }
             }
@@ -252,13 +257,14 @@ struct ShareCardGallery: View {
     }
 
     private func destination(_ icon: String, _ title: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon).font(.pulse(size: 20, weight: .semibold))
-            Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        VStack(spacing: 6) {
+            Image(systemName: icon).font(.pulse(size: 22, weight: .semibold))
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(Pulse.surfaceFallback))
+            Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).lineLimit(1)
         }
         .foregroundColor(Pulse.textPrimary)
-        .frame(maxWidth: .infinity, minHeight: 60)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceFallback))
+        .frame(minWidth: 64)
     }
 
     /// All cards in a 3-column grid; tap one to go back to it as the big card.
