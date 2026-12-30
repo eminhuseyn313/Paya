@@ -331,7 +331,7 @@ struct Exercise3DThumbnail<Fallback: View>: View {
         }
         if cache.hasFailed(key) { return }
         // Wait until the card rests on screen: no work for cards flicked past.
-        try? await Task.sleep(for: .milliseconds(600))
+        try? await Task.sleep(for: .milliseconds(350))   // Dec 30: was 600; clips now download ahead (library prefetch)
         if Task.isCancelled { return }
         let store = Exercise3DStore.shared
         if !store.isReady(match) {

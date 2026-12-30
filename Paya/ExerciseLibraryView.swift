@@ -38,7 +38,8 @@ struct ExerciseLibraryView: View {
     /// (big cards: both photos at card size; compact rows: one 60 pt thumbnail).
     /// The old code fetched 60 pt thumbnails even in big-card mode, which the cards never use.
     private func prefetch(after index: Int) {
-        let ahead = bigCards ? 4 : 10
+        // Dec 30 (Emin: "loading is very slow"): look further ahead, and fetch 3D clips early too.
+        let ahead = bigCards ? 8 : 12
         let size = bigCards ? ExerciseBigCard.photoSize : CGSize(width: 60, height: 60)
         if memo.requested.count > 1_500 { memo.requested.removeAll() }
         for offset in 1...ahead {
@@ -56,6 +57,14 @@ struct ExerciseLibraryView: View {
             for url in urls {
                 guard memo.requested.insert("\(url.absoluteString)|\(Int(size.width))").inserted else { continue }
                 Task { _ = await ImageCache.shared.load(from: url, targetSize: size) }
+            }
+            // A card with no photo or drawing shows its 3D picture. Its clip downloads here, a few cards
+            // before it scrolls in, so the card only has to take the picture (one at a time, on screen).
+            if urls.isEmpty, ex.localIllustrationAssetName == nil, offset <= 4,
+               memo.requested.insert("3d|" + ex.name).inserted,
+               let clip = Exercise3DStore.shared.exercise(for: ex.name),
+               !Exercise3DStore.shared.isReady(clip) {
+                Task(priority: .utility) { _ = await Exercise3DStore.shared.download(clip) }
             }
         }
     }

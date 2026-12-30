@@ -198,7 +198,8 @@ struct PulseHealthView: View {
                 }
 .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
                 .scrollDismissesKeyboard(.interactively)
-                .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
+                // Dec 30 (Emin: empty area at the bottom of Sağlamlıq): the tab bar already reserves its space, so this
+                // extra 124 pt left a big hole under the last card. Same 28 pt as Əsas, Məşq and Qidalanma now.
                 // Dec 27 (backlog): pull down to refresh Health data and the health feedback card.
                 .refreshable {
                     await vm.loadHealthKitData()

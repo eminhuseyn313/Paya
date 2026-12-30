@@ -190,7 +190,8 @@ struct PulseProgressView: View {
                     .padding(.top, 8)
                 }
 .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
-                .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
+                // Dec 30 (Emin: empty area at the bottom of Sağlamlıq): the tab bar already reserves its space, so this
+                // extra 124 pt left a big hole under the last card. Same 28 pt as Əsas, Məşq and Qidalanma now.
             }
             .toolbar(.hidden, for: .navigationBar)
         }
