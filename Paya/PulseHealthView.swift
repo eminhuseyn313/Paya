@@ -1215,7 +1215,7 @@ struct PulseHealthView: View {
             HSDivider()
             NavigationLink { FocusModeSettingsView() } label: {
                 HSRow(icon: "moon.fill", tint: Pulse.aiText, title: Tr.t("Focus mode during workouts"),
-                      sub: FocusModeManager.shared.isEnabled ? Tr.t("On") : Tr.t("Off"))
+                      sub: (FocusModeManager.shared.isEnabled || UserDefaults.standard.bool(forKey: "paya_fitness_focus_set")) ? Tr.t("On") : Tr.t("Off"))
             }
             .buttonStyle(.plain)
         }

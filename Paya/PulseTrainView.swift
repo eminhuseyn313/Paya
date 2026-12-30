@@ -52,6 +52,9 @@ struct PulseTrainView: View {
     @State private var addAfterListCloses = false
     @State private var showEmptyWorkoutPicker = false   // Dec 30: "Boş məşq başla"
     @State private var showWarmupSheet = false          // Dec 30: one Qızınma sheet
+    @State private var showFocusSettings = false        // Dec 30: app lock (B Fitness Focus, A Screen Time)
+    @AppStorage("paya_fitness_focus_set") private var fitnessFocusSet = false
+    private var focusSetUp: Bool { fitnessFocusSet || FocusModeManager.shared.isEnabled }
     @AppStorage("paya_live_music_bar") private var showMusicBar = false
     @State private var showMobilityCheckIn = false
     @State private var hasTodaysMobilityCheckIn = false
@@ -686,6 +689,7 @@ struct PulseTrainView: View {
                     Haptics.success()
                 }
             }
+            .sheet(isPresented: $showFocusSettings) { FocusModeSettingsView() }
             .sheet(isPresented: $showWarmupSheet) {
                 if let vm { TrainWarmupSheet(vm: vm) }
             }
@@ -892,6 +896,11 @@ struct PulseTrainView: View {
                           title: NCopy.t("Mobility check", "Hərəkətlilik yoxlaması"),
                           value: hasTodaysMobilityCheckIn ? NCopy.t("Done", "Edildi") : NCopy.t("10 sec", "10 san"),
                           dot: !hasTodaysMobilityCheckIn) { showMobilityCheckIn = true }
+            // Dec 30 (Emin: "Yol: B", "İkisi də: Bəli"): quiet other apps during a workout.
+            TrainShortRow(icon: "moon.fill", tint: Pulse.aiText,
+                          title: NCopy.t("Quiet apps in workouts", "Məşqdə tətbiqləri sustur"),
+                          value: focusSetUp ? NCopy.t("On", "Açıq") : NCopy.t("3 steps", "3 addım"),
+                          dot: !focusSetUp) { showFocusSettings = true }
             TrainNotesCard(onDeloadChanged: {
                 Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
             })
