@@ -1265,10 +1265,13 @@ struct PulseDashboardView: View {
                 let effortSessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
                     predicate: #Predicate { $0.date >= effortSince }))) ?? []
                 let watchEffort = StrainEngine.today(sessions: effortSessions, readiness: readiness.score).score
+                // Dec 30 (Watch audit): the watch shows the SAME Hazırlıq number and advice as the phone
+                // (it used to get the engine's raw score and its own sentence, so the two could disagree).
+                let fresh = appState.hasFreshToday
                 WatchSessionManager.shared.pushReadiness(
-                    score: readiness.score,
+                    score: fresh ? appState.todayState.score : readiness.score,
                     band: readiness.band.rawValue,
-                    recommendation: readiness.recommendation,
+                    recommendation: fresh ? appState.todayState.call.sentence : readiness.recommendation,
                     sleepScore: watchSleepScore,
                     effortScore: watchEffort
                 )

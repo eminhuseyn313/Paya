@@ -82,6 +82,7 @@ final class WatchConnectivityManager: NSObject {
     // ReadinessEngine — preferred over local absolute-threshold guesswork.
     var phoneReadinessScore: Int? = nil
     var phoneReadinessBand: String? = nil
+    nonisolated static var appliedLanguage: String? { UserDefaults.standard.string(forKey: "paya_watch_lang") }
     var phoneReadinessRecommendation: String? = nil
     var phoneReadinessTimestamp: Date? = nil
     // Sleep + Effort scores (0...100) from the phone, for the 3-ring glance.
@@ -565,6 +566,12 @@ final class WatchConnectivityManager: NSObject {
            Date().timeIntervalSince(nudge) < 30 {
             lastRestNudgeHandled = nudge
             WKInterfaceDevice.current().play(.directionUp)
+        }
+
+        // Dec 30: follow the iPhone app's language from any context (it used to come only with a workout).
+        if let lang = context["lang"] as? String, lang != Self.appliedLanguage {
+            UserDefaults.standard.set([lang], forKey: "AppleLanguages")
+            UserDefaults.standard.set(lang, forKey: "paya_watch_lang")
         }
 
         // Readiness from the phone's ReadinessEngine (baseline-relative)

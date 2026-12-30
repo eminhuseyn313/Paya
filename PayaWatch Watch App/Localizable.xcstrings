@@ -1988,18 +1988,11 @@
       }
     },
     "READINESS" : {
-      "extractionState" : "manual",
       "localizations" : {
         "az" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HAZIRLIQ"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "READINESS"
           }
         }
       }
@@ -3891,6 +3884,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Work · rest · rounds"
+          }
+        }
+      }
+    },
+    "Readiness" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazırlıq"
+          }
+        }
+      }
+    },
+    "Careful" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diqqətli"
+          }
+        }
+      }
+    },
+    "Recovery day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bərpa günü"
           }
         }
       }

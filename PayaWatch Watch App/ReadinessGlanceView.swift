@@ -44,7 +44,7 @@ struct ReadinessGlanceView: View {
 
     private func scoreView(_ score: Int) -> some View {
         VStack(spacing: 6) {
-            Text("RECOVERY")
+            Text("READINESS")
                 .font(.pulse(size: 13, weight: .black, design: .rounded))
                 .foregroundColor(WatchPulse.textSecondary)
                 .tracking(1)

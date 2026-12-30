@@ -35,7 +35,8 @@ enum WatchHealthPush {
         restingHR: Int? = nil
     ) {
         var v: [String: Any] = [:]
-        if flareEnabled, let assessment {
+        // Dec 30: same flare rule as the phone's verdict (a body signal needed; weather/air alone is no flare).
+        if flareEnabled, let assessment, TodayState.isFlare(assessment: assessment, forecast: forecast, enabled: true) {
             v["flareLevel"] = assessment.level.rawValue
             let worsening = forecast?.trajectory == .worsening
             v["flareWorsening"] = worsening

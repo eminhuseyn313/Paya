@@ -93,16 +93,16 @@ struct WatchState {
     let sentence: String?
 
     /// Recovery 0-100. 80+ Ready, 60-79 Good, 40-59 Take it easier, 0-39 Low.
+    /// Dec 30 (Watch audit): the phone's Hazırlıq zones and words, so 76 reads "Ready" on both
+    /// (the watch used 80/60/40 and its own labels). 75+ ready, 50-74 careful, below recovery day.
     static func recovery(_ value: Double) -> WatchState {
         switch value {
-        case 80...:
+        case 75...:
             return WatchState(label: String(localized: "Ready"), color: WatchPulse.positive, textColor: WatchPulse.positive, icon: "checkmark.circle.fill", sentence: String(localized: "Ready to train. Go with your plan."))
-        case 60..<80:
-            return WatchState(label: String(localized: "Good"), color: WatchPulse.recovery, textColor: WatchPulse.recovery, icon: "checkmark.circle", sentence: String(localized: "Good to go. Train as planned."))
-        case 40..<60:
-            return WatchState(label: String(localized: "Take it easier"), color: WatchPulse.warning, textColor: WatchPulse.warning, icon: "arrow.down.right.circle", sentence: String(localized: "Take it a bit easier today."))
+        case 50..<75:
+            return WatchState(label: String(localized: "Careful"), color: WatchPulse.warning, textColor: WatchPulse.warning, icon: "arrow.down.right.circle", sentence: String(localized: "Take it a bit easier today."))
         default:
-            return WatchState(label: String(localized: "Low"), color: WatchPulse.hydration, textColor: WatchPulse.hydrationText, icon: "moon.zzz", sentence: String(localized: "Easy day suggested. Rest is part of training."))
+            return WatchState(label: String(localized: "Recovery day"), color: WatchPulse.hydration, textColor: WatchPulse.hydrationText, icon: "moon.zzz", sentence: String(localized: "Easy day suggested. Rest is part of training."))
         }
     }
 

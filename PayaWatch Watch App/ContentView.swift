@@ -153,7 +153,7 @@ struct TodayView: View {
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)
 
-                if let score = wc.phoneReadinessScore {
+                if let score = freshPhoneScore {
                     recoveryCard(score)
                 }
                 if wc.sleepHours > 0 || wc.hrvMs > 0 || wc.restingHR > 0 {
@@ -178,8 +178,12 @@ struct TodayView: View {
                 if offline.hasPlan {
                     planCard
                 }
-                if let score = wc.phoneReadinessScore, let sentence = WatchState.recovery(Double(score)).sentence {
+                // Dec 30: the phone's own advice (same verdict as the phone), and nothing from a stale score.
+                if let score = freshPhoneScore,
+                   let sentence = (wc.phoneReadinessRecommendation?.isEmpty == false ? wc.phoneReadinessRecommendation : nil)
+                                  ?? WatchState.recovery(Double(score)).sentence {
                     Text(sentence)
+                        .lineLimit(3)
                         .font(.pulse(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(WatchPulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -193,6 +197,13 @@ struct TodayView: View {
 
     /// "9h ago" once the score pushed from the iPhone is more than 6 hours old,
     /// so an old number is never presented as today's.
+    /// The phone's Hazırlıq only while it is from the last 24 hours (Emin saw "73 · 125h ago" beside 34).
+    private var freshPhoneScore: Int? {
+        guard let score = wc.phoneReadinessScore, let ts = wc.phoneReadinessTimestamp,
+              Date().timeIntervalSince(ts) < 24 * 3600 else { return nil }
+        return score
+    }
+
     private var readinessAgeText: String? {
         guard let ts = wc.phoneReadinessTimestamp else { return nil }
         let hours = Int(Date().timeIntervalSince(ts) / 3600)
@@ -203,7 +214,7 @@ struct TodayView: View {
         let st = WatchState.recovery(Double(score))
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                Text("Recovery")
+                Text("Readiness")
                     .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(WatchPulse.textSecondary)
                     .lineLimit(1)

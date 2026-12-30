@@ -331,7 +331,7 @@ final class WatchSessionManager: NSObject {
             context["volumeKg"] = snapshot.volumeKg
             context["prefersLbs"] = prefersLbs
             context["liveSetCues"] = LiveSetCueSettings.isEnabled
-            context["lang"] = Tr.bundle.preferredLocalizations.first ?? "en"
+            context["lang"] = Self.watchLanguage
             context["repOffset"] = WatchTelemetryStore.repOffset
             context["maxHR"] = LiveHRManager.shared.maxHR
             // WCSession application context is plist-serialized — Date
@@ -365,7 +365,7 @@ final class WatchSessionManager: NSObject {
         var context = currentApplicationContext()
         context["prefersLbs"] = prefersLbs
         context["liveSetCues"] = LiveSetCueSettings.isEnabled
-            context["lang"] = Tr.bundle.preferredLocalizations.first ?? "en"
+            context["lang"] = Self.watchLanguage
         context["maxHR"] = LiveHRManager.shared.maxHR
         context["repOffset"] = WatchTelemetryStore.repOffset
         sendContext(context, tag: "context")
@@ -375,7 +375,7 @@ final class WatchSessionManager: NSObject {
     func pushPlan(dayName: String, colorHex: String, exercises: [[String: Any]]) {
         guard isFullyConnected, WCSession.default.activationState == .activated else { return }
         var context = currentApplicationContext()
-        context["planDayName"] = dayName
+        context["planDayName"] = DayText.name(dayName)   // Dec 30: in the app language ("Bütün bədən B")
         context["planColorHex"] = colorHex
         context["planExercises"] = exercises
         sendContext(context, tag: "context")
@@ -418,6 +418,7 @@ final class WatchSessionManager: NSObject {
         }
         pendingReadiness = nil
         var context: [String: Any] = currentApplicationContext()
+        context["lang"] = Self.watchLanguage   // Dec 30: sent with every readiness push, not only during a workout
         context["readinessScore"] = score
         context["readinessBand"] = band
         context["readinessRecommendation"] = recommendation ?? ""
@@ -479,6 +480,15 @@ final class WatchSessionManager: NSObject {
             pushReadiness(score: r.score, band: r.band, recommendation: r.recommendation,
                           sleepScore: r.sleepScore, effortScore: r.effortScore)
         }
+    }
+
+    /// The language the iPhone app shows, for the watch (Dec 30, Emin's Watch screenshots were in English).
+    /// `Tr.bundle.preferredLocalizations` of an .lproj bundle doesn't reliably name its language.
+    static var watchLanguage: String {
+        let pick = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        if pick != "system" { return pick }
+        let sys = String((Locale.preferredLanguages.first ?? "en").prefix(2))
+        return sys == "az" ? "az" : "en"
     }
 
     private func currentApplicationContext() -> [String: Any] {
