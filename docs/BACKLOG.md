@@ -1358,3 +1358,15 @@ Dec 26 (8 items), Dec 27 morning (9 items), Dec 27 picks (4), Dec 27 "Gym Duo sl
 - Fixed in code now (working branch, not built): "4 eggs (200 g)" shows in Azerbaijani ("4 yumurta (200 q)"), old saved portions too; meal timeline uses the food's own picture (boiled egg showed a black oval); Sağlamlıq "Bugünkü məsləhət" row has the same card look as its neighbours (looked stuck to the card above).
 - Food list today: 463 foods (375 world + 31 AZ + 29 TR + 28 RU). Expansion (~150 Azerbaijani dishes and products) and a full icon check wait on his order.
 - "just give me for the cases you're expecting me to pick": pick list sent (duel bar, 3 cards, App Store screenshots, Home ring page 2 picks, Sağlamlıq footer). Morning check was already picked (B) and built.
+
+## Dec 30, 17:53 picks (Emin) — status
+- Duel zolağı: B — already built Dec 25 (each person's own bar to their own goal). Nothing new.
+- 4 Çəki qeyd et A, 5 Qidalanma seriyası A, 6 Davranış ↔ Bərpa A — already built Dec 27 (his screenshot shows "Vərdişlər və bərpa 2/14"). Nothing new.
+- App Store şəkilləri A · AZ+EN — image maker built Dec 25 ("7 Make App Store Images"). HIS STEP: fresh screenshots from the new build in AZ and EN, then double-click.
+- Hədəf kartı B — CODED (not compiled): "Bugünkü yük" is one row: small ring with %, "hədəf X–100%", one line; on a rest call the walk is a green "15 dəq" pill at the end of the row and "Yenə də məşq" is the link under it. Other days keep the big Start button.
+- Hazırlıq təkrarı: Bir yerdə — CODED: the "Hədəf Hazırlıq N-a görədir" line left the load card (kept for VoiceOver); "Məşq bərpası" was already in "Daha çox kart". Hazırlıq shows on the hero only.
+- Zal yoldaşı: Birləşdir — CODED: while a group challenge runs, the "Dostunun qoşulmasını gözləyirik" card becomes one row under the challenge card with "Yenidən dəvət et". Without a group challenge the card shows as before.
+- 5- yes (Sağlamlıq footer) — CODED: footer removed from the screen; the same line is in the Niyə info sheet and Settings.
+- Qida siyahısı: Əvvəl ikonlar — CODED: all 461 foods checked. 15 fixed: coloured dots replaced (Plum 🍑, Prunes 🍑, Fig 🍐, Dried figs 🍐, Persimmon 🍊, Dates 🌴, Pomegranate 🍎, Beetroot 🍠), organ meats 🥩 (chicken liver, heart, gizzard), Beef jerky 🥩, Goose 🦆, Okra 🫛, Corn starch 🌽, RU vegetable plate 🥗. Apple has no emoji for plum, fig, pomegranate, persimmon, dates or beetroot, so those are the closest look. Meals of two foods ("Yumurta + Bal") now take the first food's icon in the day timeline. Food list expansion (~150 AZ foods) is next, not started.
+- Qidalanma üst hissə B, sürüşən kartlar B, məşqdən sonra B, Məşq üst hissə A, Əsas 4 kiçik kart B: waiting — the 7-screen before/after design moved to a separate design session.
+- Nothing pushed to the build branch. All on claude/project-thread-bfpb42, waiting for his go.

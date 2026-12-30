@@ -23,11 +23,22 @@ enum NutritionE2 {
         let name = (food.components(separatedBy: " ·").first ?? food).trimmingCharacters(in: .whitespaces).lowercased()
         guard !name.isEmpty else { return nil }
         if let hit = emojiMemo[name] { return hit.isEmpty ? nil : hit }
-        let match = QuickFoodCatalog.all.first { $0.name.lowercased() == name }
-            ?? QuickFoodCatalog.all.first { f in f.aliases.contains { $0.lowercased() == name } }
-            ?? QuickFoodCatalog.all.first { FoodLabel.name($0.name).lowercased() == name }
-        emojiMemo[name] = match?.emoji ?? ""
-        return match?.emoji
+        func find(_ n: String) -> String? {
+            (QuickFoodCatalog.all.first { $0.name.lowercased() == n }
+                ?? QuickFoodCatalog.all.first { f in f.aliases.contains { $0.lowercased() == n } }
+                ?? QuickFoodCatalog.all.first { FoodLabel.name($0.name).lowercased() == n })?.emoji
+        }
+        // Dec 30 (Emin: icons not matching): a meal of two foods ("Yumurta, qaynadılmış + Bal") takes the first
+        // food's picture; a name with a note ("Toyuq, qızardılmış (ev)") is tried without it.
+        var hit = find(name)
+        if hit == nil, let first = name.components(separatedBy: " + ").first, first != name {
+            hit = find(first.trimmingCharacters(in: .whitespaces))
+        }
+        if hit == nil, let cut = name.firstIndex(of: "(") {
+            hit = find(String(name[..<cut]).trimmingCharacters(in: .whitespaces))
+        }
+        emojiMemo[name] = hit ?? ""
+        return hit
     }
     @MainActor private static var emojiMemo: [String: String] = [:]
 

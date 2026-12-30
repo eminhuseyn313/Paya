@@ -76,6 +76,10 @@ struct CrewHomeCard: View {
                 loadingCard
             } else if service.crew == nil {
                 emptyCard(text: BW.t("30 days, who trains more"), button: BW.t("Invite a friend")) { showStart = true }
+            } else if service.people.count < 2 && !ChallengeService.shared.sorted.isEmpty {
+                // Dec 30 (Emin, "Zal yoldaşı: Birləşdir"): while a group challenge runs, the waiting invite is a
+                // small line inside the challenge card (ChallengeCarousel), not a second card. Nothing is lost.
+                Color.clear.frame(height: 0)
             } else if service.people.count < 2 {
                 emptyCard(text: BW.t("Waiting for your friend to join"), button: BW.t("Send the invite again")) { showInvite = true }
             } else if service.people.count == 2 {

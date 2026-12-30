@@ -28,7 +28,7 @@ chicken_breast|Chicken breast, cooked|🍗|Protein|165|31|0|3.6|0|||breast=120;p
 chicken_breast_raw|Chicken breast, raw|🍗|Protein|120|22.5|0|2.6|0|||breast=170|raw chicken,raw chicken breast
 chicken_thigh|Chicken thigh, cooked|🍗|Protein|209|26|0|10.9|0|||thigh=100|chicken thigh,chicken legs,chicken leg,drumstick
 chicken_roast_skin|Chicken, roasted with skin|🍗|Protein|239|27.3|0|13.6|0|||serving=120|roast chicken,roasted chicken,fried chicken
-chicken_liver|Chicken liver, cooked|🍗|Protein|167|24.5|0.9|6.5|0|||serving=85|liver,chicken liver,ciyer
+chicken_liver|Chicken liver, cooked|🥩|Protein|167|24.5|0.9|6.5|0|||serving=85|liver,chicken liver,ciyer
 turkey_breast|Turkey breast, cooked|🦃|Protein|135|30.1|0|0.7|0|||serving=100|turkey,hindi
 beef_ground|Ground beef 85%, cooked|🥩|Protein|250|26|0|15|0|||patty=85;serving=100|ground beef,minced beef,beef mince,mince,qiyma,kıyma,фарш,beef patty
 beef_steak|Beef steak, cooked|🥩|Protein|200|29|0|9|0|||steak=150;serving=100|steak,beef,beef steak,sirloin,mal eti,dana eti,говядина
@@ -39,7 +39,7 @@ ham|Ham, sliced|🍖|Protein|145|20.9|1.5|5.5|0|28||slice=28|ham,deli ham,vetchi
 sausage|Sausage, pork, cooked|🌭|Protein|330|18|2|27|0|25||link=25;sausage=60|sausage,sausages,sosis,колбаса
 salami|Salami|🍖|Protein|336|21.7|2.4|26|0|23||slice=23|salami,sucuk,kielbasa
 hotdog|Hot dog|🌭|Protein|290|10.4|4.2|26|0|45||hot dog=45|hot dog,hotdog,frankfurter
-jerky|Beef jerky|🥓|Protein|410|33.2|11|25.6|0|20||piece=20|jerky,beef jerky
+jerky|Beef jerky|🥩|Protein|410|33.2|11|25.6|0|20||piece=20|jerky,beef jerky
 tuna_water|Tuna, canned in water|🐟|Protein|116|25.5|0|0.8|0|||can=110;serving=85|tuna,canned tuna,ton baligi,ton balik,тунец
 tuna_oil|Tuna, canned in oil|🐟|Protein|198|29|0|8.2|0|||can=110|tuna in oil
 salmon|Salmon, cooked|🐟|Protein|206|22.1|0|12.4|0|||fillet=150;serving=100|salmon,som,somon,лосось,baked salmon
@@ -175,21 +175,21 @@ pear|Pear|🍐|Fruit|57|0.4|15.2|0.1|3.1|178||pear=178|pear,pears,armud,груш
 peach|Peach|🍑|Fruit|39|0.9|9.5|0.3|1.5|150||peach=150|peach,peaches,seftali,şeftali,персик
 nectarine|Nectarine|🍑|Fruit|44|1.1|10.6|0.3|1.7|140||nectarine=140|nectarine
 apricot|Apricot|🍑|Fruit|48|1.4|11.1|0.4|2|35||apricot=35;handful=105|apricot,apricots,erik,kayısı,абрикос
-plum|Plum|🟣|Fruit|46|0.7|11.4|0.3|1.4|66||plum=66|plum,plums,alca,alça,erik,слива
-pomegranate|Pomegranate seeds|🔴|Fruit|83|1.7|18.7|1.2|4|||cup=174;handful=60|pomegranate,pomegranate seeds,nar,нар,anar
+plum|Plum|🍑|Fruit|46|0.7|11.4|0.3|1.4|66||plum=66|plum,plums,alca,alça,erik,слива
+pomegranate|Pomegranate seeds|🍎|Fruit|83|1.7|18.7|1.2|4|||cup=174;handful=60|pomegranate,pomegranate seeds,nar,нар,anar
 kiwi|Kiwi|🥝|Fruit|61|1.1|14.7|0.5|3|69||kiwi=69|kiwi,kivi
 mango|Mango|🥭|Fruit|60|0.8|15|0.4|1.6|||cup=165;mango=336|mango
 pineapple|Pineapple|🍍|Fruit|50|0.5|13.1|0.1|1.4|||cup=165;slice=84|pineapple,ananas,ананас
 papaya|Papaya|🥭|Fruit|43|0.5|11|0.3|1.7|||cup=145|papaya
-fig|Fig|🟣|Fruit|74|0.8|19.2|0.3|2.9|50||fig=50|fig,figs,encir,incir,инжир
-persimmon|Persimmon|🟠|Fruit|70|0.6|18.6|0.2|3.6|168||persimmon=168|persimmon,xurma,hurma,хурма
+fig|Fig|🍐|Fruit|74|0.8|19.2|0.3|2.9|50||fig=50|fig,figs,encir,incir,инжир
+persimmon|Persimmon|🍊|Fruit|70|0.6|18.6|0.2|3.6|168||persimmon=168|persimmon,xurma,hurma,хурма
 avocado|Avocado|🥑|Fruit|160|2|8.5|14.7|6.7|||avocado=170;half=85|avocado,avokado
 coconut|Coconut, raw|🥥|Fruit|354|3.3|15.2|33.5|9|||piece=45|coconut
-dates|Dates, medjool|🟤|Fruit|277|1.8|75|0.2|6.7|24||date=24;handful=60|dates,date,khurma,xurma dates,hurma date,финики
+dates|Dates, medjool|🌴|Fruit|277|1.8|75|0.2|6.7|24||date=24;handful=60|dates,date,khurma,xurma dates,hurma date,финики
 raisins|Raisins|🍇|Fruit|299|3.1|79.2|0.5|3.7|||handful=30;tbsp=10|raisins,kishmish,kişmiş,изюм,sultanas
 dried_apricots|Dried apricots|🍑|Fruit|241|3.4|62.6|0.5|7.3|8||piece=8;handful=40|dried apricots,kuraga,kuru kayısı,курага
-prunes|Prunes|🟣|Fruit|240|2.2|63.9|0.4|7.1|9.5||prune=9.5|prunes,dried plums,чернослив
-dried_figs|Dried figs|🟤|Fruit|249|3.3|63.9|0.9|9.8|19||fig=19|dried figs
+prunes|Prunes|🍑|Fruit|240|2.2|63.9|0.4|7.1|9.5||prune=9.5|prunes,dried plums,чернослив
+dried_figs|Dried figs|🍐|Fruit|249|3.3|63.9|0.9|9.8|19||fig=19|dried figs
 tomato|Tomato|🍅|Veg|18|0.9|3.9|0.2|1.2|123||tomato=123;cup=180|tomato,tomatoes,pomidor,domates,помидор,томат
 cucumber|Cucumber|🥒|Veg|15|0.7|3.6|0.1|0.5|200||cucumber=200;slice=7|cucumber,cucumbers,xiyar,salatalik,огурец
 lettuce|Lettuce, romaine|🥬|Veg|17|1.2|3.3|0.3|2.1|||cup=47;serving=50|lettuce,salad,green salad,salad greens,romaine,kahı,салат
@@ -208,14 +208,14 @@ eggplant|Eggplant, cooked|🍆|Veg|35|0.8|8.7|0.2|2.5|||cup=99;serving=100|eggpl
 mushrooms|Mushrooms|🍄|Veg|22|3.1|3.3|0.3|1|||cup=70;serving=70|mushroom,mushrooms,champignon,göbələk,mantar,грибы
 green_beans|Green beans, cooked|🫛|Veg|35|1.9|7.9|0.3|3.2|||cup=125|green beans,string beans,lobya yashil,fasulye
 corn|Sweet corn, cooked|🌽|Veg|96|3.4|21|1.5|2.4|||ear=90;cup=164|corn,sweet corn,qarqidali,misir,mısır,кукуруза
-beetroot|Beetroot, cooked|🟣|Veg|44|1.7|10|0.2|2|||cup=170;serving=100|beetroot,beet,beets,chugundur,pancar,свекла
+beetroot|Beetroot, cooked|🍠|Veg|44|1.7|10|0.2|2|||cup=170;serving=100|beetroot,beet,beets,chugundur,pancar,свекла
 celery|Celery|🥬|Veg|16|0.7|3|0.2|1.6|40||stalk=40|celery,kereviz,сельдерей
 garlic|Garlic|🧄|Veg|149|6.4|33|0.5|2.1|3||clove=3|garlic,sarimsaq,sarımsak,чеснок
 pumpkin|Pumpkin, cooked|🎃|Veg|20|0.7|4.9|0.1|1.1|||cup=245|pumpkin,qabaq,balkabağı,тыква
 asparagus|Asparagus, cooked|🥬|Veg|22|2.4|4.1|0.2|2|||cup=180;spear=16|asparagus
 radish|Radish|🥬|Veg|16|0.7|3.4|0.1|1.6|4.5||radish=4.5|radish,turp,редис
 leek|Leek|🥬|Veg|61|1.5|14.2|0.3|1.8|89||leek=89|leek
-okra|Okra, cooked|🥬|Veg|33|1.9|7.5|0.2|3.2|||cup=160|okra,bamya
+okra|Okra, cooked|🫛|Veg|33|1.9|7.5|0.2|3.2|||cup=160|okra,bamya
 brussels|Brussels sprouts, cooked|🥦|Veg|36|2.6|7.1|0.5|2.6|||cup=156|brussels sprouts
 artichoke|Artichoke, cooked|🥬|Veg|53|2.9|11.9|0.4|5.7|||artichoke=120|artichoke
 spinach_cooked|Spinach, cooked|🥬|Veg|23|3|3.8|0.3|2.4|||cup=180|cooked spinach

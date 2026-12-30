@@ -234,8 +234,11 @@ struct PulseDashboardView: View {
                     .homeSlot()
                     // Same Hazırlıq number as the hero (it printed the raw engine score: "Hazırlıq 80" next to the hero's 40).
                     // Dec 30: the walk / start button belongs to the load card above it (12 pt), not a floating item.
+                    // Dec 30 (Emin, Hədəf kartı B · "Bir sətir, kiçik halqa"): on a rest call the walk is a small pill
+                    // at the end of the load row and "Train anyway" is the link under it; other days keep the big button.
                     VStack(spacing: HomeSpace.attached) {
-                        ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D8
+                        ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil,
+                                          accessory: isRestCall ? AnyView(walkPill) : nil)   // Noop D8
                         primaryAction
                     }
                     .homeSlot()
@@ -629,6 +632,24 @@ struct PulseDashboardView: View {
 
     // MARK: - ONE main action
 
+    /// Rest call with a session planned: the walk shows as a pill in the load row (Hədəf kartı B).
+    private var isRestCall: Bool {
+        !appState.isSessionActive && appState.todayState.call == .rest
+            && (todayTrainingDay != nil || appState.isTrainingDay)
+    }
+
+    private var walkPill: some View {
+        Button { Haptics.light(); selectedTab = 1 } label: {
+            Label(NCopy.t("15 min", "15 dəq"), systemImage: "figure.walk")
+                .font(.pulse(size: 15, weight: .bold)).lineLimit(1)
+                .foregroundColor(Pulse.onFill)
+                .padding(.horizontal, 14).frame(minHeight: 44)
+                .background(Capsule().fill(Pulse.positive))
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(Tr.t("15 min walk"))
+    }
+
     private var primaryAction: some View {
         let running = appState.isSessionActive
         let day = todayTrainingDay
@@ -642,10 +663,8 @@ struct PulseDashboardView: View {
                     icon: "play.fill", tint: Pulse.energy
                 ) { selectedTab = 1 }
             } else if appState.todayState.call == .rest && (day != nil || isTrainingToday) {
-                // One call everywhere: under 50 the hero is a short walk; the planned session stays one tap away.
-                HomePrimaryButton(title: Tr.t("15 min walk"), icon: "figure.walk", tint: Pulse.positive) {
-                    selectedTab = 1
-                }
+                // One call everywhere: under 50 the hero is a short walk (now the pill in the load row above);
+                // the planned session stays one tap away.
                 HomeLinkButton(title: day.map { Tr.f("Train anyway: %@", Tr.t($0.name)) } ?? Tr.t("Train anyway")) {
                     selectedTab = 1
                 }

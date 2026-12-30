@@ -187,9 +187,8 @@ struct PulseHealthView: View {
 
                         HealthReturnedCards()   // Dec 24 "everything": habits, sleep stages (+ fold-out)
 
-                        Text(Tr.t("Estimate, not medical advice."))
-                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                            .frame(maxWidth: .infinity)
+                        // Dec 30 (Emin, "5- yes"): "Təxmindir, tibbi məsləhət deyil" lives in the Niyə info sheet
+                        // (TodayWhySheet) and in Settings, not as a footer under the last card.
                                             }
                         .homeSlot()
                     }

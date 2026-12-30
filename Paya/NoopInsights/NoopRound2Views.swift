@@ -174,6 +174,8 @@ struct ReadinessBandsCard: View {
 struct ReadinessLoadRing: View {
     /// Today's readiness score from ReadinessEngine; nil shows a grey outer ring.
     let readiness: Int?
+    /// Dec 30 (Emin, "Hədəf kartı: B · Bir sətir, kiçik halqa"): the day's action sits at the end of the row.
+    var accessory: AnyView? = nil
     @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
     @State private var load: Double = 0
 
@@ -182,52 +184,48 @@ struct ReadinessLoadRing: View {
         let loadColor = load < target.lowerBound ? Pulse.hydration : load <= target.upperBound ? Pulse.positive : Pulse.warning
         let pct = target.upperBound > 0 ? Int((load / target.upperBound * 100).rounded()) : 0
         let lowPct = target.upperBound > 0 ? Int((target.lowerBound / target.upperBound * 100).rounded()) : 0
-        // Dec 30 (Emin: the ring "doesn't give me any insight", picked Dəyiş · bar): one bar, today's load against
-        // today's target zone, and one line that says what it means. The target still comes from Hazırlıq.
-        let scaleTop = 120.0
-        let shown = min(Double(pct), scaleTop)
+        // Dec 30 (Emin picked B): one row: small ring with today's load, the target under the title,
+        // the action at the end. The target still comes from Hazırlıq; Hazırlıq itself shows once, on the hero
+        // ("Hazırlıq təkrarı: Bir yerdə"), so the "Target set by Readiness" line moved into the voice-over label.
         let left = max(0, lowPct - pct)
         let line: String = pct < lowPct
             ? NCopy.f("%lld%% to go to reach today's target", "Hədəfə %lld%% qalıb", left)
             : pct <= 100 ? NCopy.t("You're in today's target", "Bu günün hədəfindəsən")
             : NCopy.t("Above today's target: go easy now", "Hədəfdən çoxdur: indi yüngül keç")
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: NCopy.t("Today's load", "Bugünkü yük"))
-                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                Spacer()
+        let fill = min(1, max(0, Double(pct) / 100))
+        let why: String = readiness.map { NCopy.f("Target set by Readiness %lld", "Hədəf Hazırlıq %lld-a görədir", $0) } ?? ""
+        let a11y: String = NCopy.t("Today's load", "Bugünkü yük") + " \(pct)%, " + line + (why.isEmpty ? "" : ". " + why)
+        HStack(spacing: 12) {
+            ZStack {
+                Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 6)
+                // target zone on the track (lowPct…100 %)
+                Circle().trim(from: Double(lowPct) / 100, to: 1)
+                    .stroke(Pulse.positive.opacity(0.25), style: StrokeStyle(lineWidth: 6))
+                    .rotationEffect(.degrees(-90))
+                Circle().trim(from: 0, to: max(0.02, fill))
+                    .stroke(loadColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
                 Text(verbatim: "\(pct)%")
-                    .font(.pulse(size: 24, weight: .bold, design: .rounded)).monospacedDigit().foregroundColor(Pulse.textPrimary)
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary).minimumScaleFactor(0.7).lineLimit(1)
             }
-            GeometryReader { g in
-                let w = g.size.width
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Pulse.ink.opacity(0.08))
-                    // target zone (lowPct…100 %)
-                    Rectangle().fill(Pulse.positive.opacity(0.22))
-                        .frame(width: max(0, w * (100 - Double(lowPct)) / scaleTop))
-                        .offset(x: w * Double(lowPct) / scaleTop)
-                    Capsule().fill(loadColor)
-                        .frame(width: max(8, w * shown / scaleTop))
-                }
-                .clipShape(Capsule())
-            }
-            .frame(height: 14)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: NCopy.t("Today's load", "Bugünkü yük") + " \(pct)%, " + line))
-            HStack {
-                Text(verbatim: line).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                Spacer(minLength: 8)
+            .frame(width: 60, height: 60)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: NCopy.t("Today's load", "Bugünkü yük"))
+                    .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Text(verbatim: NCopy.f("target %lld–100%%", "hədəf %lld–100%%", lowPct))
                     .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                Text(verbatim: line)
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(loadColor)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
-            if let r = readiness {
-                Text(verbatim: NCopy.f("Target set by Readiness %lld", "Hədəf Hazırlıq %lld-a görədir", r))
-                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
-            }
+            Spacer(minLength: 8)
+            if let accessory { accessory }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 60)
         .payaCard(padding: 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: a11y))
         .task {
             let today = sessions.filter { $0.isCompleted && Calendar.current.isDateInToday($0.date) }
             let steps = (await HealthKitManager.shared.fetchHourlySteps(for: Date())).values.reduce(0, +)

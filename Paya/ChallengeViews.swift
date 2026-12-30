@@ -58,6 +58,8 @@ struct ChallengeCarousel: View {
     @State private var open: IDBox? = nil
     @State private var showNew = false
     @State private var myPicture: UIImage? = nil
+    @State private var crew = CrewService.shared
+    @State private var showCrewInvite = false
 
     var body: some View {
         let list = service.sorted
@@ -82,6 +84,23 @@ struct ChallengeCarousel: View {
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $page)
+            // Dec 30 (Emin, "Zal yoldaşı: Birləşdir"): the Gym Duo invite that waits for a friend sits here as one row.
+            if !list.isEmpty && crew.crew != nil && crew.people.count < 2 {
+                Button { Haptics.select(); showCrewInvite = true } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "person.badge.clock").font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(Pulse.textSecondary)
+                        Text(verbatim: BW.t("Waiting for your friend to join"))
+                            .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary).lineLimit(1).minimumScaleFactor(0.85)
+                        Spacer(minLength: 8)
+                        Text(verbatim: NCopy.t("Invite again", "Yenidən dəvət et"))
+                            .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.energy)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 44)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Pulse.surfaceFallback))
+                }
+                .buttonStyle(.plain)
+            }
             let pages = list.count + (service.isSignedIn ? 1 : 0)
             if pages > 1 {
                 HStack(spacing: 6) {
@@ -99,6 +118,7 @@ struct ChallengeCarousel: View {
         }
         .sheet(item: $open) { box in ChallengeDetailView(challengeId: box.id, myPicture: myPicture) }
         .sheet(isPresented: $showNew) { NewChallengeSheet(defaultName: appState.profile.name) }
+        .sheet(isPresented: $showCrewInvite) { CrewInviteSheet() }
         .sheet(isPresented: Binding(get: { service.pendingJoin != nil }, set: { if !$0 { service.pendingJoin = nil } })) {
             if let p = service.pendingJoin { ChallengeJoinSheet(challengeId: p.challengeId, code: p.code, defaultName: appState.profile.name) }
         }

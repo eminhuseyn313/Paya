@@ -16,14 +16,14 @@ chicken_drumstick|Chicken drumstick, with skin, cooked|🍗|Protein|216|27|0|11.
 chicken_drumstick_skinless|Chicken drumstick, skinless, cooked|🍗|Protein|155|24.2|0|6.2|0|||drumstick=60;serving=100|skinless drumstick,drumstick no skin
 chicken_wing_cooked|Chicken wing, with skin, cooked|🍗|Protein|254|27.5|0|15.9|0|||wing=34;serving=100|chicken wing,chicken wings,buffalo wings,toyuq qanadi,tavuk kanat,куриные крылья
 chicken_breast_skin|Chicken breast, roasted with skin|🍗|Protein|197|29.8|0|8.5|0|||breast=130;serving=100|chicken breast with skin,roast chicken breast
-chicken_heart|Chicken heart, cooked|🍗|Protein|185|26.4|0.1|8.5|0|||serving=85;heart=5|chicken hearts,toyuq urayi,tavuk yurek,куриные сердечки
-chicken_gizzard|Chicken gizzard, cooked|🍗|Protein|154|30.4|0|3.5|0|||serving=85|gizzard,chicken gizzards,toyuq mədəsi,tavuk taşlık,куриные желудки
+chicken_heart|Chicken heart, cooked|🥩|Protein|185|26.4|0.1|8.5|0|||serving=85;heart=5|chicken hearts,toyuq urayi,tavuk yurek,куриные сердечки
+chicken_gizzard|Chicken gizzard, cooked|🥩|Protein|154|30.4|0|3.5|0|||serving=85|gizzard,chicken gizzards,toyuq mədəsi,tavuk taşlık,куриные желудки
 chicken_mince|Ground chicken, cooked|🍗|Protein|189|27.4|0|8.1|0|||serving=100|ground chicken,minced chicken,chicken mince,toyuq qiyməsi,tavuk kıyma,куриный фарш
 chicken_tenderloin|Chicken tenderloin, cooked|🍗|Protein|150|28|0|3.5|0|||piece=40;serving=100|chicken tender,chicken tenderloin,chicken strips
 turkey_ground|Ground turkey, cooked|🦃|Protein|203|27|0|10.4|0|||serving=100|ground turkey,turkey mince,hindi qiyməsi,hindi kıyma
 turkey_thigh|Turkey thigh, cooked|🦃|Protein|173|27.5|0|6.6|0|||serving=100|turkey leg,turkey thigh,hindi budu
 duck_roast|Duck, roasted with skin|🦆|Protein|337|19|0|28.4|0|||serving=100|duck,roast duck,ordak,ördek,утка
-goose_roast|Goose, roasted|🍗|Protein|305|25.2|0|22.3|0|||serving=100|goose,qaz,kaz,гусь
+goose_roast|Goose, roasted|🦆|Protein|305|25.2|0|22.3|0|||serving=100|goose,qaz,kaz,гусь
 rabbit|Rabbit, cooked|🍖|Protein|173|33|0|4.2|0|||serving=100|rabbit,dovşan,tavşan,кролик
 beef_ribeye|Beef ribeye steak, cooked|🥩|Protein|291|24|0|21|0|||steak=200;serving=100|ribeye,rib eye,entrecote,antrikot
 beef_heart|Beef heart, cooked|🥩|Protein|165|28.5|0.1|5.5|0|||serving=100|beef heart,mal urəyi,dana kalp,сердце говяжье
@@ -75,7 +75,7 @@ vinegar|Vinegar|🍶|Fats|18|0|0.04|0|0||L|tbsp=15|vinegar,sirkə,sirke,уксу
 black_pepper|Black pepper|🧂|Fats|251|10.4|42|3.3|25.3|||tsp=2.3|black pepper,pepper,istiot,karabiber
 cinnamon|Cinnamon|🧂|Fats|247|4|55|1.2|53|||tsp=2.6|cinnamon,darçın,tarçın,корица
 cocoa_powder|Cocoa powder|🍫|Sweets|228|19.6|14|13.7|33|||tbsp=5;tsp=2|cocoa,cocoa powder,kakao
-corn_starch|Corn starch|🥣|Grains|381|0.3|91|0.1|0.9|||tbsp=8|corn starch,cornstarch,nişasta
+corn_starch|Corn starch|🌽|Grains|381|0.3|91|0.1|0.9|||tbsp=8|corn starch,cornstarch,nişasta
 maple_syrup|Maple syrup|🍯|Sweets|260|0|67|0.1|0|||tbsp=20;tsp=7|maple syrup,syrup
 coconut_milk|Coconut milk, canned|🥥|Drinks|197|2|2.8|21|0||L|cup=240;tbsp=15|coconut milk
 turkish_delight|Turkish delight (lokum)|🍬|Sweets|320|0.5|79|0.5|0|15||piece=15|turkish delight,lokum,lokum,рахат-лукум
