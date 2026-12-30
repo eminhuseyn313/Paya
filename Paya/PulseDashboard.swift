@@ -669,7 +669,7 @@ struct PulseDashboardView: View {
                     selectedTab = 1
                 }
             } else if let day {
-                HomePrimaryButton(title: Tr.f("Start %@", Tr.t(day.name)), icon: "figure.strengthtraining.traditional", tint: Pulse.energy) {
+                HomePrimaryButton(title: Tr.f("Start %@", DayText.name(day.name)), icon: "figure.strengthtraining.traditional", tint: Pulse.energy) {
                     selectedTab = 1
                 }
             } else if isTrainingToday {

@@ -403,8 +403,13 @@ struct ProgramDayCards: View {
         // in the day's list), so the card counts what a workout really is.
         let moves = Array((info[day.code] ?? []).prefix(8))
         let sets = moves.reduce(0) { $0 + $1.sets }
+        let place = (days.firstIndex { $0.code == day.code } ?? 0) + 1
         return HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 2).fill(day.color).frame(width: 4)
+            // Dec 30 (Emin's pick 12 B): number badge in the day's colour, the day name, then its top muscles.
+            Text(verbatim: "\(place)")
+                .font(.pulse(size: 15, weight: .heavy)).foregroundColor(Pulse.onFill)
+                .frame(width: 32, height: 32).background(Circle().fill(day.color))
+                .frame(maxHeight: .infinity, alignment: .top)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(verbatim: DayText.name(day.name))
@@ -415,6 +420,11 @@ struct ProgramDayCards: View {
                             .padding(.horizontal, 7).padding(.vertical, 2)
                             .background(Capsule().fill(Pulse.ink.opacity(0.07)))
                     }
+                }
+                if !moves.isEmpty {
+                    Text(verbatim: DayText.tags(moves).joined(separator: " · "))
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Color.adaptive(dark: "9fe3d6", light: "0F6B5E"))
+                        .lineLimit(1)
                 }
                 Text(verbatim: moves.isEmpty ? DayText.focus(day.focus)
                      : NCopy.f("%lld moves · ~%lld min", "%lld hərəkət · ~%lld dəq", moves.count, Int(Double(sets) * 2.5)))

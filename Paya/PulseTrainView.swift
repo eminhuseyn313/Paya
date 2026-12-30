@@ -1177,15 +1177,17 @@ struct PulseTrainView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(Tr.t("Muscles today")))
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: DayText.name(vm.selectedDay.name))
-                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                        .lineLimit(2).minimumScaleFactor(0.8)
-                    Text(verbatim: DayText.focus(vm.selectedDay.focus))
-                        .font(.pulse(size: 14, weight: .semibold))
-                        .foregroundColor(vm.selectedDay.color)
-                        .lineLimit(2)
+                // Dec 30 (Emin's pick 12 B): "2-ci məşq" + one dot per program day this week, then the day's top 3
+                // muscles as tags. The old focus line ("Deadlift günü") is replaced by the tags (approved in the pick).
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text(verbatim: DayText.name(vm.selectedDay.name))
+                            .font(.pulse(size: 20, weight: .heavy, design: .rounded))
+                            .foregroundColor(Pulse.textPrimary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                        TrainWeekDots(days: vm.availableDays, selectedCode: vm.selectedDay.code)
+                    }
+                    TrainMuscleTags(tags: DayText.tags(exercises))
                 }
                 Spacer(minLength: 4)
                 Button { showTrainWhy = true } label: {

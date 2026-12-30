@@ -25,7 +25,7 @@ struct TodayTrainingDayCard: View {
                                 .foregroundColor(day.color)
                         }
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(day.name)
+                            Text(verbatim: DayText.name(day.name))
                                 .font(.headline)
                                 .foregroundColor(Pulse.textPrimary)
                             Text(day.focus)

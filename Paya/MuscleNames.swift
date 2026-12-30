@@ -41,7 +41,76 @@ enum DayText {
 
     /// "Session A" -> "A sessiyası" style (name is user-editable, so only the default
     /// "Session X" pattern is templated; anything else goes through Tr.t unchanged).
+    // MARK: Dec 30 (Emin's pick 12 B "Sıra nömrəsi"): a day without its own name shows its place in the program,
+    // "1-ci məşq", "2-ci məşq" … in program order (not the weekday). A name the person typed stays as typed.
+
+    /// Raw day name → place in the program (1-based), refreshed whenever the days are read (TrainingDayStore).
+    private static var position: [String: Int] = [:]
+
+    static func remember(_ names: [String]) {
+        var m: [String: Int] = [:]
+        for (i, n) in names.enumerated() where m[n] == nil { m[n] = i + 1 }
+        position = m
+    }
+
+    /// Names Paya gave (ready-made programs, the starter days, "New day"), as opposed to a name the person typed.
+    private static let given: Set<String> = {
+        var s = Set(ProgramTemplates.all.flatMap { $0.days.map(\.name) })
+        s.formUnion(["Day A", "Day B", "Day C", "Full body A", "Full body B", "Full body C", "Push Day", "Pull Day",
+                     "Squat-dominant", "Hinge-dominant", "Squat-dominant full body", "Hinge-dominant full body", "New day", "Yeni gün"])
+        return s
+    }()
+
+    static func isGiven(_ raw: String) -> Bool {
+        if given.contains(raw) || raw == Tr.t("New day") { return true }
+        // "Session A", "Session B" … (the starter days)
+        if raw.hasPrefix("Session "), raw.count == 9 { return true }
+        return false
+    }
+
+    /// "1-ci", "2-ci", "3-cü", "6-cı", "9-cu", "10-cu", "40-cı" (Azerbaijani ordinal suffix by the last sound).
+    static func ordinalAZ(_ n: Int) -> String {
+        let last = n % 10, tens = (n / 10) % 10
+        let suffix: String
+        switch last {
+        case 1, 2, 5, 7, 8: suffix = "ci"
+        case 3, 4: suffix = "cü"
+        case 6: suffix = "cı"
+        case 9: suffix = "cu"
+        default:   // 10, 20 …: by the tens word (on, iyirmi, otuz, qırx, əlli, altmış, yetmiş, səksən, doxsan, yüz)
+            switch tens {
+            case 1, 3: suffix = "cu"
+            case 2, 5, 7, 8: suffix = "ci"
+            case 4, 6, 9: suffix = "cı"
+            default: suffix = "cü"
+            }
+        }
+        return "\(n)-\(suffix)"
+    }
+
+    /// "2-ci məşq" / "Workout 2".
+    static func numbered(_ n: Int) -> String {
+        NCopy.isAzerbaijani ? ordinalAZ(n) + " məşq" : "Workout \(n)"
+    }
+
+    /// When the caller knows the day's place (0-based), e.g. a ready-made program's preview.
+    static func name(_ raw: String, index: Int) -> String {
+        isGiven(raw) ? numbered(index + 1) : name(raw)
+    }
+
+    /// Top 3 muscles of a day by planned sets, in the app language ("Kürək · Bel · Triceps").
+    static func tags(_ exercises: [ExerciseDefinition]) -> [String] {
+        var out: [String] = []
+        for c in TrainMuscles.setCounts(exercises) {
+            let n = BodyLiveData.name(c.region)
+            if !out.contains(n) { out.append(n) }
+            if out.count == 3 { break }
+        }
+        return out
+    }
+
     static func name(_ raw: String) -> String {
+        if isGiven(raw), let n = position[raw] { return numbered(n) }
         if raw.hasPrefix("Session "), raw.count > 8 {
             return Tr.f("Session %@", String(raw.dropFirst(8)))
         }

@@ -88,7 +88,7 @@ struct TrainingCalendarV2: View {
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(maxWidth: .infinity)
-                        .accessibilityLabel(Tr.t(day.name))
+                        .accessibilityLabel(DayText.name(day.name))
                 }
             }
 

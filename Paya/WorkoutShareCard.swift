@@ -167,7 +167,7 @@ enum SessionTitle {
     static func name(for session: TrainingSession) -> String {
         if let ctx = session.modelContext,
            let day = TrainingDayStore.allSnapshots(context: ctx).first(where: { $0.code == session.sessionType }) {
-            return Tr.t(day.name)
+            return DayText.name(day.name)
         }
         if let type = SessionType(rawValue: session.sessionType) { return Tr.t(type.displayName) }
         return ""

@@ -90,8 +90,8 @@ struct PlanShareSheet: View {
                             .foregroundColor(Pulse.textPrimary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         VStack(spacing: 4) {
-                            ForEach(Array(plan.days.enumerated()), id: \.offset) { _, d in
-                                PlanDayRow(name: d.n, focus: d.f, count: d.ex.count, muscles: d.ex.map(\.m))
+                            ForEach(Array(plan.days.enumerated()), id: \.offset) { i, d in
+                                PlanDayRow(name: DayText.name(d.n, index: i), focus: d.f, count: d.ex.count, muscles: d.ex.map(\.m))
                             }
                         }
                         .pulseSurface(radius: 18, padding: 12)
@@ -141,8 +141,8 @@ struct PlanImportSheet: View {
                             .foregroundColor(Pulse.textPrimary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         VStack(spacing: 4) {
-                            ForEach(Array(p.days.enumerated()), id: \.offset) { _, d in
-                                PlanDayRow(name: d.n, focus: d.f, count: d.ex.count, muscles: d.ex.map(\.m))
+                            ForEach(Array(p.days.enumerated()), id: \.offset) { i, d in
+                                PlanDayRow(name: DayText.name(d.n, index: i), focus: d.f, count: d.ex.count, muscles: d.ex.map(\.m))
                             }
                         }
                         .pulseSurface(radius: 18, padding: 12)

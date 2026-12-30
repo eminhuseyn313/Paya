@@ -78,7 +78,9 @@ enum TrainingDayStore {
             predicate: #Predicate { $0.profileId == pid },
             sortBy: [SortDescriptor(\.orderIndex)]
         )
-        return (try? context.fetch(descriptor)) ?? []
+        let days = (try? context.fetch(descriptor)) ?? []
+        DayText.remember(days.map(\.name))   // Dec 30 (pick 12 B): "N-ci məşq" follows the program order
+        return days
     }
 
     static func seedIfNeeded(context: ModelContext) {

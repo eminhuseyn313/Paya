@@ -313,3 +313,60 @@ struct TrainNotesSheet: View {
         }
     }
 }
+
+// MARK: - Dec 30 (Emin's pick 12 B): week dots and muscle tags for the day name
+
+/// One dot per program day this week: done = green, today / next = green with an orange ring, not yet = dim teal.
+struct TrainWeekDots: View {
+    let days: [DaySnapshot]
+    let selectedCode: String
+    @Environment(\.modelContext) private var modelContext
+    @State private var done: Set<String> = []
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(days, id: \.code) { d in
+                let isDone = done.contains(d.code)
+                let isNext = !isDone && d.code == selectedCode
+                Circle()
+                    .fill(isDone || isNext ? Pulse.positive : Color.adaptive(dark: "2f4a46", light: "C9DCD8"))
+                    .frame(width: 9, height: 9)
+                    .overlay(Circle().stroke(Pulse.energy, lineWidth: isNext ? 2 : 0).frame(width: 13, height: 13))
+                    .frame(width: 13, height: 13)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: NCopy.f("%lld of %lld done this week", "Bu həftə %lld / %lld edildi", done.count, days.count)))
+        .task(id: days.map(\.code).joined() + selectedCode) { load() }
+    }
+
+    /// Small fetch: this week's finished gym workouts (same rule as the program feed).
+    private func load() {
+        let cal = Calendar.current
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: .now)?.start ?? cal.startOfDay(for: .now)
+        var fd = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.isCompleted && $0.date >= weekStart })
+        fd.fetchLimit = 40
+        let codes = Set(days.map(\.code))
+        done = Set(((try? modelContext.fetch(fd)) ?? []).filter { GymWeek.isGym($0) }.map(\.sessionType)).intersection(codes)
+    }
+}
+
+/// Up to 3 muscle names as small chips ("Kürək · Bel · Triceps").
+struct TrainMuscleTags: View {
+    let tags: [String]
+
+    var body: some View {
+        if !tags.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(tags, id: \.self) { t in
+                    Text(verbatim: t)
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Color.adaptive(dark: "9fe3d6", light: "0F6B5E"))
+                        .lineLimit(1)
+                        .padding(.horizontal, 8).frame(height: 24)
+                        .background(Capsule().fill(Color.adaptive(dark: "1c3236", light: "E1F2EE")))
+                }
+            }
+        }
+    }
+}

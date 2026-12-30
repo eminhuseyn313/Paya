@@ -630,7 +630,7 @@ struct TodayFocusCard: View {
                                 .foregroundColor(day.color)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(day.name)
+                            Text(verbatim: DayText.name(day.name))
                                 .font(.pulse(size: 16, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text(day.focus)
