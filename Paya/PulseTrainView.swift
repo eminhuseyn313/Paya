@@ -50,6 +50,7 @@ struct PulseTrainView: View {
     @State private var showAddExerciseForToday = false
     /// Dec 30: "Add exercise" tapped in the exercise list; the picker opens after that list has closed.
     @State private var addAfterListCloses = false
+    @AppStorage("paya_live_music_bar") private var showMusicBar = false
     @State private var showMobilityCheckIn = false
     @State private var hasTodaysMobilityCheckIn = false
     @State private var hasAppeared = false
@@ -165,7 +166,9 @@ struct PulseTrainView: View {
             }
 
             // Backlog W8 A: Apple Music mini player while training.
-            if vm.isSessionActive { WorkoutMusicBar() }
+            // Dec 30 (Emin: "Apple Music should be complementary ... not mandatory and always there"):
+            // shown only when switched on in the workout's ••• menu; the choice is remembered.
+            if vm.isSessionActive && showMusicBar { WorkoutMusicBar() }
 
             if !vm.isSessionActive {
                 Picker("Workout section", selection: $section) {
@@ -322,6 +325,9 @@ struct PulseTrainView: View {
                     // Dec 30: always reachable from the top bar, whatever the dock shows.
                     Button { showAddExerciseForToday = true } label: {
                         Label(Tr.t("Add exercise"), systemImage: "plus.circle")
+                    }
+                    Toggle(isOn: $showMusicBar) {
+                        Label(NCopy.t("Apple Music player", "Apple Music pleyeri"), systemImage: "music.note")
                     }
                     if appState.flareEngineEnabled {
                         Button { showFlareToggle = true } label: {
