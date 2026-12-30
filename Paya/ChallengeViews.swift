@@ -84,7 +84,7 @@ struct ChallengeCarousel: View {
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $page)
-            // Dec 30 (Emin, "Zal yoldaşı: Birləşdir"): the Gym Duo invite that waits for a friend sits here as one row.
+            // Dec 30 (Emin, "Məşq yoldaşı: Birləşdir"): the Gym Duo invite that waits for a friend sits here as one row.
             if !list.isEmpty && crew.crew != nil && crew.people.count < 2 {
                 Button { Haptics.select(); showCrewInvite = true } label: {
                     HStack(spacing: 10) {
@@ -1037,7 +1037,7 @@ struct ChallengeSharingSheet: View {
                     Toggle(NCopy.t("Body map", "Bədən xəritəsi"), isOn: $muscles)
                 } footer: {
                     Text(NCopy.t("Only for this challenge, change it any time. Set weights and routes are never shared. My photo is the same switch as in Gym Duo.",
-                                 "Yalnız bu yarış üçün, istənilən an dəyiş. Set çəkisi və marşrut heç vaxt paylaşılmır. Mənim şəklim Zal yoldaşındakı ilə eyni açardır."))
+                                 "Yalnız bu yarış üçün, istənilən an dəyiş. Set çəkisi və marşrut heç vaxt paylaşılmır. Mənim şəklim Məşq yoldaşındakı ilə eyni açardır."))
                 }
             }
             .font(.pulse(size: 16))

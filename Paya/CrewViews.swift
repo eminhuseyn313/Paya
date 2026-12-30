@@ -77,7 +77,7 @@ struct CrewHomeCard: View {
             } else if service.crew == nil {
                 emptyCard(text: BW.t("30 days, who trains more"), button: BW.t("Invite a friend")) { showStart = true }
             } else if service.people.count < 2 && !ChallengeService.shared.sorted.isEmpty {
-                // Dec 30 (Emin, "Zal yoldaşı: Birləşdir"): while a group challenge runs, the waiting invite is a
+                // Dec 30 (Emin, "Məşq yoldaşı: Birləşdir"): while a group challenge runs, the waiting invite is a
                 // small line inside the challenge card (ChallengeCarousel), not a second card. Nothing is lost.
                 Color.clear.frame(height: 0)
             } else if service.people.count < 2 {
@@ -127,7 +127,7 @@ struct CrewHomeCard: View {
     private var loadingCard: some View {
         HStack(spacing: 10) {
             ProgressView().tint(Pulse.textSecondary)
-            Text(verbatim: NCopy.t("Loading Gym Duo…", "Zal yoldaşı yüklənir…"))
+            Text(verbatim: NCopy.t("Loading Gym Duo…", "Məşq yoldaşı yüklənir…"))
                 .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary)
             Spacer()
         }
