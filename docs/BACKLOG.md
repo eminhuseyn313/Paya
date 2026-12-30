@@ -1220,3 +1220,9 @@ Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could 
   - Other way, no approval: iOS Fitness Focus silences chosen apps' notifications during workouts; Paya would show the one-time setup.
 - Dec 30 (Emin, live workout screenshot): "show in the circle next exercise with its screens ... mini circles ... click and start it" — Emin picked A (Sıra). DONE in code, not compiled (LiveExerciseQueue). First mock rejected ("2 options looked the same", emojis). v2 with real exercise pictures, two different designs (A round photo queue, Future/Fitbod; B big next-exercise preview, NTC/Fitness+): https://claude.ai/artifact/6Smi7n5eJLZ4aWrW8PB6Ri. Header repeats move to the Məşq redesign.
 - Dec 30: "Apple Music should be complementary ... turned on, off" — DONE in code: the music player shows only when switched on in the workout's ••• menu (off by default, remembered). Not compiled.
+
+## Dec 30 — tester feedback (friend who uses Strong), via Emin
+1. "başlanğıcda çox sual soruşursan" (too many questions at the start) — onboarding has 5 steps / ~12 questions. Options in the Məşq redesign mock: 2 questions now (goal, equipment), the rest later; or keep 5 with Keç. Waits on Emin.
+2. "Strong işlədirəm, UI çox sadədir, nə qədər sadə olsa o qədər rahat" — the new Məşq design follows Strong's simplicity.
+3. "Start empty workout tapa bilmədim ... içinə bir-iki exercise əlavə etmək istəyirdim" — Paya has no empty-workout start today (only "Train anyway" with a planned day). The new design has "+ Boş məşq başla" under today's card. Not built until Emin picks.
+- Emin on the first Məşq redesign mock: "So bad, so unprof" — redone from scratch (Strong / Fitbod / Hevy based, real photos, iPhone-size screens), same link https://claude.ai/artifact/TFNk5tx7f9SYmfo566ZJrF.
