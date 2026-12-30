@@ -144,6 +144,8 @@ struct TrainProgramPaneC: View {
     var onLibrary: () -> Void
     var onRoadmapOpen: () -> Void
     var onTool: (TrainToolsSheet.Tool) -> Void
+    /// Dec 30 design A: a tap on a day card opens that day on the Məşq tab.
+    var onOpenDay: (DaySnapshot) -> Void = { _ in }
 
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
@@ -172,14 +174,22 @@ struct TrainProgramPaneC: View {
     var body: some View {
         // Dec 25 · Məşq A (Emin's pick): one orange main button on top, short suggestions under it,
         // then the Program card. Nothing removed: every row that was here is still one tap away.
+        // Dec 30 · design A (Emin: "Proqram dizaynı: A", "Yüngül həftə: Başla düyməsi", "Planı yoxla: Kiçik keçid",
+        // "Alətlər: Kafel"): program on top, days as cards, suggestions with a small "Yoxla", prep, roadmap, tool tiles.
+        // Everything that was here is still here (programCard's menus became the header's Dəyiş and the tiles).
         VStack(spacing: 14) {
+            ProgramHeaderCard(dayCount: vm.availableDays.count, blockWeek: blockStatus?.weeksInBlock, onTool: onTool)
+            ProgramDayCards(days: vm.availableDays, onOpen: onOpenDay, onEdit: { onTool(.manageDays) })
             if roadmapOn {
-                aiButton
-                if let m = message { nextTwoWeeks(m) }
+                if let m = message, !visiblePriorities(m).isEmpty {
+                    nextTwoWeeks(m)
+                } else {
+                    aiButton
+                }
             }
-            programCard
             prepCard
             if roadmapOn { roadmapCard }
+            ProgramToolTiles(onTool: onTool)
             // Shown only when they have something to say (same as before).
             ProgramGapCard(dayCode: vm.selectedDay.code, onAdded: { vm.buildExerciseStates(context: modelContext) })
             TidyDaysBanner(vm: vm, onOpen: onTidyOpen)
@@ -326,7 +336,24 @@ struct TrainProgramPaneC: View {
         let items = visiblePriorities(m)
         if !items.isEmpty {
             MesqPHCard(rows: true) {
-                MesqPHLabel(text: NCopy.t("\(items.count) suggestions · next 2 weeks", "\(items.count) təklif · növbəti 2 həftə"))
+                HStack(alignment: .center) {
+                    MesqPHLabel(text: NCopy.t("\(items.count) suggestions · next 2 weeks", "\(items.count) təklif · növbəti 2 həftə"))
+                    Spacer(minLength: 6)
+                    // Dec 30 (Emin: "Planı yoxla: Kiçik keçid"): the big orange button became this link.
+                    Button { heroTapped() } label: {
+                        HStack(spacing: 4) {
+                            if loading { ProgressView().controlSize(.small) }
+                            else { Image(systemName: "sparkles").font(.pulse(size: 13, weight: .semibold)) }
+                            Text(verbatim: NCopy.t("Check", "Yoxla")).font(.pulse(size: 14, weight: .bold))
+                        }
+                        .foregroundColor(Pulse.energyText)
+                        .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(loading)
+                    .accessibilityLabel(Text(verbatim: heroTitle))
+                }
+                if let failure { AIFailureBox(failure: failure) }
                 ForEach(Array(items.enumerated()), id: \.offset) { i, p in
                     if i > 0 { MesqPHDivider() }
                     priorityRow(i, p)
@@ -398,6 +425,37 @@ struct TrainProgramPaneC: View {
                     .frame(minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(PulsePress())
+        } else if p.kind == "rest" {
+            // Dec 30 (Emin: "Yüngül həftə: Başla düyməsi"): starts the same 7-day light week as the Yüngül həftə card.
+            if DeloadEngine.isDeloadActive {
+                HStack(spacing: 6) {
+                    Label(NCopy.t("On", "Gedir"), systemImage: "checkmark")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.positive)
+                    Button(NCopy.t("End", "Bitir")) {
+                        DeloadEngine.endDeloadEarly(); deloadTick += 1; Haptics.light()
+                        Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
+                    }
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    .frame(minHeight: 44)
+                }
+                .id(deloadTick)
+            } else {
+                Button {
+                    DeloadEngine.startDeload(); deloadTick += 1; Haptics.success()
+                    appliedNotes[RoadmapApply.key(p)] = NCopy.t("7 days: a third fewer sets, about 10% lighter. Then your usual plan comes back.",
+                                                               "7 gün: setlər 1/3 az, çəki ~10% az. Sonra adi plan qayıdır.")
+                    openPriority = i
+                    Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
+                } label: {
+                    Text(verbatim: NCopy.t("Start", "Başla"))
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energyText)
+                        .padding(.horizontal, 12).frame(minHeight: 32)
+                        .background(Pulse.surfaceElevatedFallback, in: Capsule())
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PulsePress())
+                .id(deloadTick)
+            }
         } else {
             // Dec 30 (Emin: "no action, no logic"): a suggestion Paya can't apply by itself (e.g. Yüngül həftə)
             // now shows that it opens, and the opened text says what it means.
@@ -409,6 +467,7 @@ struct TrainProgramPaneC: View {
     }
 
     @State private var failureNote: String?
+    @State private var deloadTick = 0
 
     // MARK: 4. AI yol xəritəsini al
 

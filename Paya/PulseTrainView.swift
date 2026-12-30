@@ -948,7 +948,13 @@ struct PulseTrainView: View {
             onJourney: { showJourney = true },
             onLibrary: { showLibrary = true },
             onRoadmapOpen: { showRoadmap = true },
-            onTool: { openTool($0) }
+            onTool: { openTool($0) },
+            onOpenDay: { day in   // Dec 30 design A: a day card opens that day on Məşq
+                withAnimation(Pulse.Motion.standard) {
+                    vm.switchDay(to: day, context: modelContext)
+                    section = .workout
+                }
+            }
         )
     }
 

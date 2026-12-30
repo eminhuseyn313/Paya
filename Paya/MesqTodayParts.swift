@@ -249,3 +249,190 @@ struct MesqExtraSheets: ViewModifier {
             }
     }
 }
+
+// MARK: - Proqram tab · Dec 30 design A (Emin: "Proqram dizaynı: A", "Alətlər: Kafel")
+// Strong / Hevy style: the program on top, each day as a card with its moves' photos, the tools as tiles.
+
+/// Top card: how many days, block week, a thin progress bar, and "Dəyiş" (choose · import · check).
+struct ProgramHeaderCard: View {
+    let dayCount: Int
+    let blockWeek: Int?
+    let onTool: (TrainToolsSheet.Tool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: NCopy.t("YOUR PROGRAM", "PROQRAMIN"))
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: NCopy.f("%lld days a week", "Həftədə %lld gün", dayCount))
+                        .font(.pulse(size: 20, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                    if let w = blockWeek {
+                        Text(verbatim: NCopy.f("Block · week %lld / %lld", "Blok · həftə %lld / %lld", w, PeriodizationEngine.suggestedBlockWeeks))
+                            .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    }
+                }
+                Spacer(minLength: 8)
+                Menu {
+                    Button { onTool(.chooseProgram) } label: { Label(Tr.t("Choose a Program"), systemImage: "list.bullet.rectangle") }
+                    Button { onTool(.importProgram) } label: { Label(NoopL10n.t("Import a program"), systemImage: "square.and.arrow.down") }
+                    Button { onTool(.checkup) } label: { Label(Tr.t("Program Check-up"), systemImage: "stethoscope") }
+                } label: {
+                    Text(verbatim: NCopy.t("Change", "Dəyiş"))
+                        .font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.energyText)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+            }
+            if let w = blockWeek {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Pulse.ink.opacity(0.08))
+                        Capsule().fill(Pulse.energy)
+                            .frame(width: g.size.width * min(1, CGFloat(w) / CGFloat(max(1, PeriodizationEngine.suggestedBlockWeeks))))
+                    }
+                }
+                .frame(height: 6)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Pulse.surfaceFallback, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// "Günlər": every day of the program as a card (colour bar, name, weekday, moves, photos).
+struct ProgramDayCards: View {
+    let days: [DaySnapshot]
+    let onOpen: (DaySnapshot) -> Void
+    let onEdit: () -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var info: [String: [ExerciseDefinition]] = [:]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(verbatim: NCopy.t("Days", "Günlər"))
+                    .font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                Spacer()
+                Button(NCopy.t("Edit", "Redaktə")) { Haptics.light(); onEdit() }
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.energyText)
+                    .frame(minHeight: 44)
+            }
+            ForEach(days, id: \.code) { day in
+                Button { Haptics.light(); onOpen(day) } label: { card(day) }
+                    .buttonStyle(PulsePress())
+            }
+            Button { Haptics.light(); onEdit() } label: {
+                Text(verbatim: NCopy.t("+ Add a day", "+ Gün əlavə et"))
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .overlay(RoundedRectangle(cornerRadius: 16)
+                        .stroke(Pulse.textTertiary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
+            }
+            .buttonStyle(PulsePress())
+        }
+        .task(id: days.map(\.code).joined()) { load() }
+    }
+
+    private func card(_ day: DaySnapshot) -> some View {
+        let moves = info[day.code] ?? []
+        let sets = moves.reduce(0) { $0 + $1.sets }
+        return HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 2).fill(day.color).frame(width: 4)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(verbatim: DayText.name(day.name))
+                        .font(.pulse(size: 16, weight: .bold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                    if let wd = weekdayShort(day.weekday) {
+                        Text(verbatim: wd)
+                            .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Capsule().fill(Pulse.ink.opacity(0.07)))
+                    }
+                }
+                Text(verbatim: moves.isEmpty ? DayText.focus(day.focus)
+                     : NCopy.f("%lld moves · ~%lld min", "%lld hərəkət · ~%lld dəq", moves.count, Int(Double(sets) * 2.5)))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                if !moves.isEmpty {
+                    HStack(spacing: 4) {
+                        ForEach(Array(moves.prefix(4)), id: \.id) { ex in
+                            let lib = ExerciseLibraryMatcher.match(name: ex.name)
+                            CachedAsyncImage(url: lib?.thumbnailURL ?? lib?.imageURLs.first, contentMode: .fill,
+                                             targetSize: CGSize(width: 90, height: 90),
+                                             localAssetName: lib?.localIllustrationAssetName)
+                                .frame(width: 40, height: 40)
+                                .background(Pulse.ink.opacity(0.06))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    .padding(.top, 2)
+                }
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Pulse.surfaceFallback, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .contentShape(Rectangle())
+    }
+
+    /// Calendar weekday (1 = Sunday) → short name in the app language.
+    private func weekdayShort(_ wd: Int) -> String? {
+        guard (1...7).contains(wd) else { return nil }
+        let az = ["B", "B.e", "Ç.a", "Ç", "C.a", "C", "Ş"]
+        let en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        return NCopy.t(en[wd - 1], az[wd - 1])
+    }
+
+    /// A handful of small fetches, once per list of days.
+    private func load() {
+        var map: [String: [ExerciseDefinition]] = [:]
+        for d in days { map[d.code] = CustomSessionStore.effectiveExercises(forCode: d.code, context: modelContext) }
+        info = map
+    }
+}
+
+/// "Alətlər" as tiles (Emin: "Alətlər: Kafel"). Same tools as the ••• menu.
+struct ProgramToolTiles: View {
+    let onTool: (TrainToolsSheet.Tool) -> Void
+
+    private var tools: [(TrainToolsSheet.Tool, String, String)] {
+        var t: [(TrainToolsSheet.Tool, String, String)] = [
+            (.chooseProgram, "list.bullet.rectangle", Tr.t("Choose a Program")),
+            (.importProgram, "square.and.arrow.down", NoopL10n.t("Import a program")),
+            (.checkup, "stethoscope", Tr.t("Program Check-up")),
+            (.manageDays, "calendar", Tr.t("Manage Training Days")),
+            (.customize, "slider.horizontal.3", Tr.t("Customize Exercises")),
+            (.tidyDays, "wand.and.stars", Tr.t("Tidy my days")),
+        ]
+        if TidyDaysStore.hasBackup { t.append((.undoTidy, "arrow.uturn.backward", Tr.t("Undo tidy"))) }
+        t.append((.logPast, "clock.arrow.circlepath", Tr.t("Log Past Workout")))
+        return t
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: NCopy.t("Tools", "Alətlər"))
+                .font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
+                      spacing: 8) {
+                ForEach(Array(tools.enumerated()), id: \.offset) { _, item in
+                    Button { Haptics.select(); onTool(item.0) } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: item.1).font(.pulse(size: 18, weight: .semibold)).foregroundColor(Pulse.energyText)
+                            Text(verbatim: item.2)
+                                .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
+                        }
+                        .padding(8)
+                        .frame(maxWidth: .infinity, minHeight: 76)
+                        .background(Pulse.surfaceFallback, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(PulsePress())
+                }
+            }
+        }
+    }
+}
