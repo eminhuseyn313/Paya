@@ -1308,3 +1308,16 @@ Dec 26 (8 items), Dec 27 morning (9 items), Dec 27 picks (4), Dec 27 "Gym Duo sl
 6. "Paya üçün pulsuz veb alət: B Paylaşma şəkli" — new share card "Bu həftənin əzələsi": body lit by this week's sets, "Bu həftə sinə · 12 set", "Paya · App Store-da yüklə" line. The download link itself needs the App Store page once Paya is live.
 ## Dec 30 16:01 — Emin: "Why you cannot build yourself ... sending it to test flight ... while I'm far away from home"
 - Repo made Xcode Cloud ready (ci_scripts, shared schemes already there, automatic signing, no secrets needed). His one-time steps in docs/XCODE_CLOUD.md (Apple sign-in and GitHub access are his). Not verified until the first cloud build runs.
+
+## Dec 30, 17:15 screenshots + Apple Watch (Emin's words, status)
+- "Why this notification?" (Whey · VAXTDIR · Məşqdən sonra): a walk/Apple Fitness session counted as a workout. Now only a gym session (Paya's own or a strength workout from another app) makes after-workout doses due. Coded, compiles in cloud pending.
+- "Recovery indicator seems illogical": Hazırlıq 40 + "rest" came from the flare rule (air quality, noise, pressure or pollen alone counted). Now a flare needs a body signal + elevated level. Coded.
+- "Bad design still" (Məşq): lower part to the approved mock: "Proqramın" tiles 2 per row + "Hamısı", rows in 2 grouped cards, 16 between blocks. Coded.
+- Sağlamlıq: 6 rows in one grouped card; 14-day ring says "Nəticəyə N gün qalıb"; correlation line only when patterns exist. Proposal (needs OK): drop the footer "Təxmindir, tibbi məsləhət deyil" into the info sheet. Empty bottom area: not found in code, re-check on next build.
+- Watch "older icon": repo icon is the new 3-ring one; the watch shows whatever build is installed. Re-check after the new TestFlight build.
+- Watch English everywhere: language only reached the watch during a workout. Now sent with every push. Coded. Watch app needs one reopen.
+- Watch numbers disagree (73 · 125h ago vs 34 vs phone 40): watch now gets the phone's Hazırlıq number + advice with every verdict, hides scores older than 24 h, same 75/50 zones. Coded.
+- Watch "Flare risk rising" paragraph: follows the phone's new flare rule. Coded.
+- Watch "Full body C" vs phone B: plan follows the day selected on Məşq; name now in app language. Open.
+- Watch "too much text / buttons too big / hard to reach features": mock with 2 navigation designs + button sizes, waiting on picks (artifact 39kSZHzYAzV4DjUesEkjKW).
+- Watch sleep 6.7 h / HRV 13 vs phone: not checked yet. Open.
