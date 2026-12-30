@@ -740,7 +740,14 @@ struct PulseTrainView: View {
                 viewModel?.pushWatchSnapshot()
             }
             WatchSessionManager.shared.onStartSessionRequested = { [weak viewModel] in
-                guard let viewModel, !viewModel.isSessionActive else { return false }
+                guard let viewModel else { return false }
+                // Dec 30 (Emin: Watch "Start workout" did nothing after he started on the phone): a workout
+                // already running on the phone counts as started; send it to the Watch again.
+                if viewModel.isSessionActive {
+                    viewModel.pushWatchSnapshot()
+                    WatchSessionManager.shared.launchWatchWorkout()
+                    return true
+                }
                 viewModel.startSession(appState: appState)
                 return true
             }

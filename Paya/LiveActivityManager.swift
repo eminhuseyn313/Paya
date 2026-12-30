@@ -61,11 +61,16 @@ final class LiveActivityManager {
         pendingUpdate = nil
         let mine = activity
         self.activity = nil
+        // Dec 30 (Emin at the gym: "lock screen set management is not here at all"): the list of activities
+        // to end is taken NOW. It used to be read inside the Task, which ran after start() had already
+        // requested the new workout activity, so the brand-new lock screen card was ended at once.
+        let leftovers = Activity<PayaSessionActivityAttributes>.activities.filter { $0.id != mine?.id }
+        guard mine != nil || !leftovers.isEmpty else { return }
         Task {
             if let mine {
                 await mine.end(.init(state: mine.content.state, staleDate: nil), dismissalPolicy: .immediate)
             }
-            for a in Activity<PayaSessionActivityAttributes>.activities {
+            for a in leftovers {
                 await a.end(nil, dismissalPolicy: .immediate)
             }
         }

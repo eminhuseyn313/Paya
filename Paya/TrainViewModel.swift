@@ -927,7 +927,9 @@ class TrainViewModel {
         let ctx = recoveryContext
         let raw = RecoveryAdjuster.compute(baseWeight: 100, context: ctx, isAssisted: false).multiplier
         var isFlareOrDeload = ctx.isFlareDay || ctx.isDeloadWeek
-        if let level = ctx.flareLevel, level == .high || level == .elevated {
+        // Dec 30: a predicted flare only allows the big cut when today's verdict calls it a flare
+        // (a body signal, not weather or air alone), same rule as Hazırlıq.
+        if let level = ctx.flareLevel, level == .high || level == .elevated, appStateRef?.todayState.flare ?? true {
             isFlareOrDeload = true
         }
         let lowered = min(raw, 1.0)

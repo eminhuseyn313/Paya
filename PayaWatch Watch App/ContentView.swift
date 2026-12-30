@@ -834,7 +834,7 @@ struct StartWorkoutView: View {
                 // Dec 30 (Emin: "many text ... not fitting"): short titles, one line each.
                 StartRow(symbol: "play.fill",
                          title: offline.hasPlan ? offline.dayName : SW.t("Workout", "Məşq"),
-                         subtitle: SW.t("With iPhone", "iPhone ilə"),
+                         subtitle: wc.startResult == .idle ? SW.t("With iPhone", "iPhone ilə") : sessionSubtitle,
                          tint: WatchPulse.energy,
                          filled: true,
                          height: 64) {
