@@ -1321,3 +1321,12 @@ Dec 26 (8 items), Dec 27 morning (9 items), Dec 27 picks (4), Dec 27 "Gym Duo sl
 - Watch "Full body C" vs phone B: plan follows the day selected on Məşq; name now in app language. Open.
 - Watch "too much text / buttons too big / hard to reach features": mock with 2 navigation designs + button sizes, waiting on picks (artifact 39kSZHzYAzV4DjUesEkjKW).
 - Watch sleep 6.7 h / HRV 13 vs phone: not checked yet. Open.
+
+## Dec 30, 18:27 at the gym (Emin's words, status)
+- "lock screen, set management for the session is not here, not at all": the lock-screen workout card was ended right after it started (Dec 27 clean-up read the list too late). Fixed in 54643dd.
+- "No synchronize with Apple Watch because I start in the phone and no information in the Apple Watch": no code cause found on the phone side; likely the Watch still runs an older Paya (old icon). Ask him to reinstall the Watch app from the iPhone Watch app. Open.
+- "When I click on start workout, align with phone, it doesn't respond": with a phone workout already running the phone answered "not available". Now counts as started and resends it. Fixed.
+- "Today's session OpenPy on the iPhone, it doesn't respond": same cause as above; also shown when the phone can't be reached. Fixed for the running case.
+- Workout screen "crowd of numbers text": experts to challenge it, keep every feature. 2 mocks to come. Open.
+- ƏVVƏL 65×12 but KQ 50: a weather-only flare allowed a 25% cut; fixed. Not confirmed as the only cause. Open to verify.
+- "real-time update of the muscle map and homepage, muscle recovery, the number of sets I work based on the exercise and muscles ... while adding some sessions. If I didn't cancel the whole session ... update information of my week, months, real time.": not started.
