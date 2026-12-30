@@ -102,8 +102,11 @@ struct LiveExercisesSheet: View {
 
                 Section {
                     Button {
-                        dismiss()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { onAdd() }
+                        // Dec 30 (Emin: couldn't add from the library mid-session): opening the picker
+                        // 0.35 s after this sheet started closing often failed silently on iOS 26
+                        // (a sheet can't open while another is still closing). The parent now opens
+                        // the picker once this sheet has fully closed.
+                        onAdd()
                     } label: {
                         Label("Add exercise", systemImage: "plus.circle.fill")
                             .foregroundColor(Pulse.energyText)

@@ -48,6 +48,8 @@ struct PulseTrainView: View {
     @State private var showTrainingCoach = false
     @State private var coachProfile: PersonProfile? = nil
     @State private var showAddExerciseForToday = false
+    /// Dec 30: "Add exercise" tapped in the exercise list; the picker opens after that list has closed.
+    @State private var addAfterListCloses = false
     @State private var showMobilityCheckIn = false
     @State private var hasTodaysMobilityCheckIn = false
     @State private var hasAppeared = false
@@ -317,6 +319,10 @@ struct PulseTrainView: View {
             if liveActive {
                 // During a workout: only things that belong to THIS workout.
                 Menu {
+                    // Dec 30: always reachable from the top bar, whatever the dock shows.
+                    Button { showAddExerciseForToday = true } label: {
+                        Label(Tr.t("Add exercise"), systemImage: "plus.circle")
+                    }
                     if appState.flareEngineEnabled {
                         Button { showFlareToggle = true } label: {
                             Label(appState.isFlareDay ? "Flare day on" : "Flare day", systemImage: appState.isFlareDay ? "flame.fill" : "flame")
@@ -443,7 +449,9 @@ struct PulseTrainView: View {
             .toolbarBackground(Pulse.canvasFallback, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar { trainToolbar }
-            .sheet(isPresented: $showExercisesSheet) {
+            .sheet(isPresented: $showExercisesSheet, onDismiss: {
+                if addAfterListCloses { addAfterListCloses = false; showAddExerciseForToday = true }
+            }) {
                 if let vm {
                     let visible = visibleExercises(vm)
                     LiveExercisesSheet(
@@ -451,7 +459,7 @@ struct PulseTrainView: View {
                         visible: visible,
                         activeId: activeExerciseId(vm, visible),
                         onRemove: { removeFromToday(vm, $0) },
-                        onAdd: { showAddExerciseForToday = true }
+                        onAdd: { addAfterListCloses = true; showExercisesSheet = false }
                     )
                 }
             }
@@ -650,7 +658,16 @@ struct PulseTrainView: View {
                 // ever kept in memory for that view session, never actually
                 // saved. Looked fine during the workout, gone the next time
                 // the app opened or that day's program was viewed.
-                LibraryPickerSheet(addedNames: Set((vm?.effectiveExercises ?? []).map { $0.name.lowercased() })) { picked in vm?.addExerciseForToday(picked, context: modelContext) }
+                LibraryPickerSheet(addedNames: Set((vm?.effectiveExercises ?? []).map { $0.name.lowercased() })) { picked in
+                    // Dec 30: a move that was already in the day but hidden (past the session's exercise
+                    // limit, or removed earlier) used to be "added" silently with nothing showing.
+                    // Picking it now always brings it into today's list.
+                    if let id = vm?.addExerciseForToday(picked, context: modelContext) {
+                        sessionExcluded.remove(id)
+                        hiddenExerciseIds.remove(id)
+                        Haptics.success()
+                    }
+                }
             }
             .sheet(isPresented: $showRetroactiveLog) {
                 RetroactiveWorkoutView()

@@ -156,7 +156,7 @@ struct GymRoadmapCard: View {
                             roadDot(i, phase: phases[i], selected: i == shown)
                                 .position(pt)
                             Text(verbatim: shortWeeks(phases[i]))
-                                .font(.pulse(size: 12, weight: i == shown ? .bold : .semibold))
+                                .font(.pulse(size: 13, weight: i == shown ? .bold : .semibold))
                                 .foregroundColor(i == shown ? Pulse.textPrimary : HS.tx3)
                                 .monospacedDigit()
                                 .position(x: pt.x, y: rect.maxY + 16)
@@ -276,7 +276,7 @@ struct GymRoadmapCard: View {
                              DeepL10n.t("days / week", az: "gün / həftə", tr: "gün / hafta", ru: "дн. / нед."),
                              DeepL10n.t("last 4 weeks", az: "son 4 həftə", tr: "son 4 hafta", ru: "за 4 нед."))
                         tile("\(up)/\(s.lifts.count)",
-                             DeepL10n.t("main lifts up", az: "əsas hərəkət artır", tr: "ana hareket artıyor", ru: "упр. растут"),
+                             NCopy.t("main lifts getting heavier", "əsas hərəkətdə çəki artıb"),
                              DeepL10n.t("last 4 weeks", az: "son 4 həftə", tr: "son 4 hafta", ru: "за 4 нед."))
                         tile(HS.num(prs),
                              DeepL10n.t("records", az: "rekord", tr: "rekor", ru: "рекордов"),
@@ -314,8 +314,8 @@ struct GymRoadmapCard: View {
                 .font(.pulse(size: 26, weight: .heavy, design: .rounded)).foregroundColor(Pulse.textPrimary)
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text(verbatim: word).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(verbatim: sub).font(.pulse(size: 12)).foregroundColor(HS.tx2)
+                .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
+            Text(verbatim: sub).font(.pulse(size: 13)).foregroundColor(HS.tx2)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(.horizontal, 6).padding(.vertical, 12)
@@ -473,9 +473,14 @@ struct GymRoadmapCard: View {
             let shown = WeightUnit.display(l.e1rmKg, useLbs: lbs)
             let weight = HS.num(shown, digits: lbs || shown.truncatingRemainder(dividingBy: 1) == 0 ? 0 : 1)
                 + " " + (lbs ? DeepL10n.t("lb", az: "lb", tr: "lb", ru: "фунт.") : DeepL10n.t("kg", az: "kq", tr: "kg", ru: "кг"))
-            guard let c = l.changePct else { return "≈" + weight }
+            // Dec 30 (screenshot: "≈35 kq · 4 həftədə 0%" was unclear): say it is the estimated 1-rep max, and
+            // "no change" in words instead of "0%".
+            guard let c = l.changePct else { return NCopy.f("Est. 1-rep max ≈ %@", "Təxmini maks ≈ %@", weight) }
+            if abs(c) < 0.5 {
+                return NCopy.f("Est. 1-rep max ≈ %@ · same as 4 weeks ago", "Təxmini maks ≈ %@ · 4 həftədir eynidir", weight)
+            }
             let pct = (c > 0 ? "+" : "") + HS.num(c) + "%"
-            return String(format: DeepL10n.t("≈%@ · %@ in 4 weeks", az: "≈%@ · 4 həftədə %@", tr: "≈%@ · 4 haftada %@", ru: "≈%@ · %@ за 4 нед."), weight, pct)
+            return NCopy.f("Est. 1-rep max ≈ %@ · %@ in 4 weeks", "Təxmini maks ≈ %@ · 4 həftədə %@", weight, pct)
         case "frequency":
             let avg = s.avgGymDays4 ?? Double(s.gymDaysLast7)
             return String(format: DeepL10n.t("%@ / %lld days a week", az: "həftədə %@ / %lld gün", tr: "haftada %@ / %lld gün", ru: "%@ / %lld дн. в неделю"), HS.num(avg, digits: 1), s.plannedDays)
@@ -577,7 +582,9 @@ struct GymRoadmapCard: View {
 
     /// "1–2", "7": the number under a dot on the road.
     private func shortWeeks(_ p: GymRoadmapPhase) -> String {
-        p.fromWeek == p.toWeek ? "\(p.fromWeek)" : "\(p.fromWeek)–\(p.toWeek)"
+        // Dec 30 (screenshot: "1–4" said nothing): the dot now says it is weeks.
+        p.fromWeek == p.toWeek ? NCopy.f("Wk %lld", "Həftə %lld", p.fromWeek)
+                               : NCopy.f("Wk %lld–%lld", "%lld–%lld həftə", p.fromWeek, p.toWeek)
     }
 
     private func icon(_ kind: String) -> String {

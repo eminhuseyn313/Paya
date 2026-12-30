@@ -18,6 +18,7 @@ struct RetroactiveWorkoutView: View {
     @State private var showExercisePicker = false
     @State private var hasAppeared = false
     @State private var showSavedConfirmation = false
+    @State private var showPasteSheet = false
 
     var body: some View {
         NavigationStack {
@@ -42,6 +43,7 @@ struct RetroactiveWorkoutView: View {
 
                         // Add exercise button
                         addExerciseButton
+                        pasteButton
 
                         Spacer().frame(height: 100)
                     }
@@ -72,6 +74,9 @@ struct RetroactiveWorkoutView: View {
                 if !exercises.isEmpty {
                     saveBar
                 }
+            }
+            .sheet(isPresented: $showPasteSheet) {
+                WorkoutPasteSheet { fill(from: $0) }
             }
             .sheet(isPresented: $showExercisePicker) {
                 RetroExercisePickerView { name, muscle in
@@ -206,6 +211,50 @@ struct RetroactiveWorkoutView: View {
         .buttonStyle(PulsePress())
     }
 
+    // MARK: - Fill from text (Dec 30)
+
+    private var pasteButton: some View {
+        Button { showPasteSheet = true } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "doc.on.clipboard")
+                    .font(.pulse(size: 16))
+                Text(verbatim: NCopy.t("Fill from text", "Mətndən doldur"))
+                    .font(.pulse(size: 15, weight: .semibold))
+            }
+            .foregroundColor(Pulse.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Pulse.surfaceFallback)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(PulsePress())
+    }
+
+    /// Names from the person's own history and program, so pasted moves land on the same exercise.
+    private func knownExerciseNames() -> [String] {
+        var d = FetchDescriptor<ExerciseLog>(sortBy: [SortDescriptor(\.orderIndex)])
+        d.fetchLimit = 3000   // preflight-ok: one small fetch when the paste sheet fills the form, names only
+        let logged = (try? modelContext.fetch(d))?.map(\.exerciseName) ?? []
+        let program = ((try? modelContext.fetch(FetchDescriptor<CustomSessionExercise>())) ?? []).map(\.exerciseName)
+        var seen = Set<String>()
+        return (logged + program + ExercisePool.all.map(\.name)).filter { seen.insert($0.lowercased()).inserted }
+    }
+
+    private func fill(from text: String) {
+        let parsed = WorkoutTextImport.parse(text)
+        guard !parsed.isEmpty else { return }
+        let known = knownExerciseNames()
+        for p in parsed {
+            let name = WorkoutTextImport.bestMatch(for: p.name, in: known) ?? p.name
+            var entry = RetroExerciseEntry(name: name)
+            entry.sets = p.sets.enumerated().map { i, st in
+                RetroSetEntry(setNumber: i + 1, weightKg: st.weightKg, reps: st.reps, setType: st.type)
+            }
+            if name != p.name { entry.note = NCopy.f("Written as: %@", "Yazılmışdı: %@", p.name) }
+            exercises.append(entry)
+        }
+        Haptics.success()
+    }
+
     // MARK: - Save Bar
 
     private var saveBar: some View {
@@ -296,6 +345,7 @@ struct RetroactiveWorkoutView: View {
                     isCompleted: true,
                     rpe: 0
                 )
+                setLog.setTypeRaw = setEntry.setType
                 modelContext.insert(setLog)
                 setLog.exercise = exerciseLog
             }
@@ -335,6 +385,56 @@ struct RetroSetEntry: Identifiable {
     var setNumber: Int
     var weightKg: Double = 0
     var reps: Int = 10
+    /// "", "drop", "amrap" (Dec 30: kept when the workout is filled from text).
+    var setType: String = ""
+}
+
+// MARK: - Paste sheet (Dec 30)
+
+struct WorkoutPasteSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var onFill: (String) -> Void
+    @State private var text = ""
+
+    private var count: Int { WorkoutTextImport.parse(text).count }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(verbatim: NCopy.t("One exercise per line, e.g. Preacher curl 30,30-12x, 35-8x",
+                                       "Hər sətirdə bir hərəkət, məs. Preacher curl 30,30-12x, 35-8x"))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                TextEditor(text: $text)
+                    .font(.pulse(size: 15))
+                    .scrollContentBackground(.hidden)
+                    .padding(8)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Pulse.surfaceFallback))
+                    .frame(minHeight: 240)
+                Button {
+                    if let s = UIPasteboard.general.string { text = s }
+                } label: {
+                    Label(NCopy.t("Paste", "Yapışdır"), systemImage: "doc.on.clipboard")
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                Spacer()
+            }
+            .padding(16)
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .navigationTitle(NCopy.t("Fill from text", "Mətndən doldur"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(NCopy.t("Cancel", "Ləğv et")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(count > 0 ? NCopy.f("Fill %lld", "%lld doldur", count) : NCopy.t("Fill", "Doldur")) {
+                        onFill(text); dismiss()
+                    }
+                    .disabled(count == 0)
+                }
+            }
+        }
+    }
 }
 
 // MARK: - Exercise Card
@@ -379,6 +479,11 @@ struct RetroExerciseCard: View {
             .buttonStyle(.plain)
 
             if isExpanded {
+                // Dec 30: the name can be corrected (e.g. after filling from text).
+                TextField(NCopy.t("Exercise name", "Hərəkətin adı"), text: $exercise.name)
+                    .font(.pulse(size: 15))
+                    .padding(.horizontal, 10).frame(minHeight: 44)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Pulse.track.opacity(0.5)))
                 // Sets
                 VStack(spacing: 6) {
                     // Header row

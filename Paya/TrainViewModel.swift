@@ -488,7 +488,9 @@ class TrainViewModel {
     /// deliberately disabled while a session is active, and the exercise
     /// library is read-only, so "add one more exercise mid-workout" had no
     /// path at all.
-    func addExerciseForToday(_ libraryExercise: Exercise, context: ModelContext? = nil) {
+    /// Returns the id of the exercise now in today's list (the new one, or the one that was already there).
+    @discardableResult
+    func addExerciseForToday(_ libraryExercise: Exercise, context: ModelContext? = nil) -> String? {
         // Never add the same movement twice: if it is already in today's
         // list, jump to it instead of appending a duplicate.
         let wanted = CustomSessionStore.canonicalExerciseKey(libraryExercise.name)
@@ -497,7 +499,7 @@ class TrainViewModel {
             focusIsExplicit = true
             exerciseStates[existing.id]?.isExpanded = true
             pushWatchSnapshot()
-            return
+            return existing.id
         }
         let poolMatch = ExercisePool.all.first { $0.name == libraryExercise.name }
         // The library knows the equipment even when the name does not say it; remember it for the maths.
@@ -569,7 +571,7 @@ class TrainViewModel {
                 ?? CustomSessionStore.createSeeded(code: code, context: context)
             let nextOrder = (custom.exercises.map(\.orderIndex).max() ?? -1) + 1
             guard !CustomSessionStore.containsExercise(named: libraryExercise.name, in: custom) else {
-                Haptics.success(); persistSession(); pushWatchSnapshot(); return
+                Haptics.success(); persistSession(); pushWatchSnapshot(); return newId
             }
             let cse = CustomSessionExercise(
                 exerciseId: newId,
@@ -593,6 +595,7 @@ class TrainViewModel {
         Haptics.success()
         persistSession()
         pushWatchSnapshot()   // the watch must see the new exercise immediately
+        return newId
     }
 
     // MARK: - Tidy: skipped-exercise suggestions & remove-from-today

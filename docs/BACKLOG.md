@@ -1200,3 +1200,8 @@ NEEDS EMIN:
 5. "səhər yoxlaması bad ui" — layout + translation fixed in code; redesign A (cleaned, all on one screen) vs B (one test per screen) waiting on Emin's pick.
 6. "boşqabda search yoxdu, limitli yemək sayı var" — DONE in code: search over all ~600 foods, 18 tiles instead of 12. Not compiled.
 Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could be clearer — proposal later.
+
+## Dec 30 — Emin (Dec 29 message)
+- "fix the issue of inability to add exercise from library while doing session" — DONE in code, not compiled. Causes fixed: (1) "Add exercise" in the exercise list opened the library while that list was still closing, which iOS drops silently; now it opens after the list closes. (2) A move already in the day but hidden (past the session limit or removed) was "added" with nothing showing; now it always shows. (3) "Add exercise" is also in the top ••• menu during a workout.
+- "I cannot log my exercise information yesterday... add in the database" — Workouts live on the phone (SwiftData), not on the server. Added "Mətndən doldur" in Məşq → Tarixçə → Keçmiş məşqi qeyd et: paste his text, it fills the 7 exercises with sets, drop and AMRAP marks, matched to his own exercise names. He picks Dec 28 and saves.
+- "Continue where you left": Yol xəritəsi labels in plain words ("1–4 həftə", "əsas hərəkətdə çəki artıb", "Təxmini maks ≈ 35 kq · 4 həftədir eynidir"), 13pt. Mobility check look still waits on his A/B pick.
