@@ -79,11 +79,13 @@ struct MobilityCheckInBanner: View {
 struct MobilityCheckInSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var onSaved: () -> Void = {}
 
-    @State private var shoulder: Int? = nil
-    @State private var hip: Int? = nil
-    @State private var ankle: Int? = nil
+    // Dec 30 (Emin picked B): one test per screen, three big answers, saves itself after the third.
+    // Same three tests and same scores as before; nothing removed.
+    @State private var step = 0
+    @State private var scores: [Int] = []
 
     // Dec 27 (Emin: English on this sheet, "it should be aze"): every word in the app's language.
     private var labels: [String] { [NCopy.t("Stiff", "Gərgin"), NCopy.t("OK", "Normal"), NCopy.t("Great", "Əla")] }
@@ -104,80 +106,92 @@ struct MobilityCheckInSheet: View {
 
     var body: some View {
         NavigationStack {
-            // Dec 27: the medium sheet cut the first line and put "Keç" over the title; now it scrolls at full height.
-            ScrollView {
-            VStack(spacing: 24) {
-                ratingRow(title: tests[0].area, icon: tests[0].icon, test: tests[0].test, selection: $shoulder)
-                ratingRow(title: tests[1].area, icon: tests[1].icon, test: tests[1].test, selection: $hip)
-                ratingRow(title: tests[2].area, icon: tests[2].icon, test: tests[2].test, selection: $ankle)
-            }
-            .padding(.top, 12)
-            }
-            .safeAreaInset(edge: .bottom) {
-
-                Button {
-                    MobilityStore.save(
-                        shoulder: shoulder ?? 2,
-                        hip: hip ?? 2,
-                        ankle: ankle ?? 2,
-                        context: modelContext
-                    )
-                    onSaved()
-                    dismiss()
-                } label: {
-                    Text(verbatim: NCopy.t("Save", "Saxla"))
-                        .font(.pulse(size: 17, weight: .bold))
-                        .foregroundColor(Pulse.onFill)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Pulse.recovery)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+            VStack(spacing: 20) {
+                // Progress: 3 dots
+                HStack(spacing: 8) {
+                    ForEach(0..<tests.count, id: \.self) { i in
+                        Capsule()
+                            .fill(i <= step ? Pulse.recovery : Pulse.track)
+                            .frame(width: i == step ? 22 : 8, height: 8)
+                    }
                 }
-                .disabled(shoulder == nil || hip == nil || ankle == nil)
-                .opacity(shoulder == nil || hip == nil || ankle == nil ? 0.5 : 1)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+                .padding(.top, 8)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: NCopy.f("Test %lld of %lld", "%lld / %lld test", min(step, tests.count - 1) + 1, tests.count)))
+
+                Spacer(minLength: 0)
+
+                if step < tests.count {
+                    let t = tests[step]
+                    VStack(spacing: 14) {
+                        Image(systemName: t.icon)
+                            .font(.system(size: 64, weight: .regular))
+                            .foregroundColor(Pulse.recovery)
+                            .frame(height: 80)
+                        Text(verbatim: t.area)
+                            .font(.pulse(size: 24, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: t.test)
+                            .font(.pulse(size: 17))
+                            .foregroundColor(Pulse.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 24)
+                    }
+                    .id(step)
+                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                                      removal: .move(edge: .leading).combined(with: .opacity)))
+                }
+
+                Spacer(minLength: 0)
+
+                VStack(spacing: 10) {
+                    ForEach(1...3, id: \.self) { score in
+                        Button { answer(score) } label: {
+                            Text(verbatim: labels[score - 1])
+                                .font(.pulse(size: 17, weight: .bold))
+                                .foregroundColor(Pulse.textPrimary)
+                                .frame(maxWidth: .infinity, minHeight: 56)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceElevatedFallback))
+                        }
+                        .buttonStyle(PulsePress())
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
             }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle(NCopy.t("Mobility check", "Hərəkətlilik yoxlaması"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(NCopy.t("Skip", "Keç")) { dismiss() }
+                    if step > 0 {
+                        Button(NCopy.t("Back", "Geri")) { back() }
+                    } else {
+                        Button(NCopy.t("Skip", "Keç")) { dismiss() }
+                    }
                 }
             }
         }
         .presentationDetents([.large])
     }
 
-    private func ratingRow(title: String, icon: String, test: String, selection: Binding<Int?>) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: icon).foregroundColor(Pulse.textTertiary)
-                Text(verbatim: title).font(.pulse(size: 17, weight: .semibold))
-            }
-            Text(verbatim: test)
-                .font(.pulse(size: 15))
-                .foregroundColor(Pulse.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                ForEach(1...3, id: \.self) { score in
-                    Button {
-                        selection.wrappedValue = score
-                        Haptics.light()
-                    } label: {
-                        Text(verbatim: labels[score - 1])
-                            .font(.pulse(size: 15, weight: .semibold))
-                            .foregroundColor(selection.wrappedValue == score ? Pulse.onFill : .primary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .frame(minHeight: 44)
-                            .background(selection.wrappedValue == score ? Pulse.recovery : Pulse.surfaceElevatedFallback)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                    .buttonStyle(PulsePress())
-                }
-            }
+    private func answer(_ score: Int) {
+        Haptics.light()
+        if scores.count > step { scores[step] = score } else { scores.append(score) }
+        if step + 1 < tests.count {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { step += 1 }
+        } else {
+            let get: (Int) -> Int = { i in i < scores.count ? scores[i] : 2 }
+            MobilityStore.save(shoulder: get(0), hip: get(1), ankle: get(2), context: modelContext)
+            Haptics.success()
+            onSaved()
+            dismiss()
         }
-        .padding(.horizontal, 20)
+    }
+
+    private func back() {
+        guard step > 0 else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { step -= 1 }
     }
 }
