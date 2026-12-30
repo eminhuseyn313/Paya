@@ -18,7 +18,8 @@ The owner (founder of Paya, has ADHD) wrote these. They are not optional.
 - One hero action per screen, 13pt+ text, 44pt+ targets, never lead with a negative number, no jargon like Session A/B/C.
 
 ## 4. Safety
-- No TestFlight upload without the owner saying go. Never touch other people's databases/projects.
+- No TestFlight upload without the owner saying go.
+- Dec 30 (owner): "Not all changes should be sent to test flight, but when I confirm". Every push to feature/health-tracking-and-ux-falxux starts an Xcode Cloud build and uses his limited build hours. Work on a claude/* branch; merge to the build branch only after he says go. When work is ready, tell him what is waiting and ask. Never touch other people's databases/projects.
 - Be honest: code is not compiled here (no Swift compiler). Say so; fix build errors the moment they are pasted.
 
 ## 5. No crashes, no freezes (process, added Dec 25 at the owner's request)
