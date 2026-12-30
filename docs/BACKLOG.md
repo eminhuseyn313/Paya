@@ -1213,3 +1213,8 @@ Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could 
 3. "Gym Duo ... disappeared" — DONE in code: Gym Duo is its own Home card again, group challenges carousel under it.
 4. "illogicality in the recovery indicator" — partly coded: (a) a calendar rest day no longer drops Hazırlıq to 40 (chip says "Planda istirahət günü"); (b) "Ardıcıl 23 həftə" now counts weeks in a row, label "N həftə ardıcıl"; (c) "Həcm azalır 0 kq −100%" compares the same days of past weeks and says nothing before a workout is logged. Look of the recovery card: in the Məşq redesign mock.
 5. "Those screens are chaos" (Məşq) — plain bugs fixed (warm-up chips one letter per line, "Ön bud" twice, English drill labels, second week card ignoring your real days, "1 training · 6 rest" English, "İstira…" cut). One redesign mock waits on his picks/OK.
+
+## Dec 30 — new feature (end of list; Emin picks the order)
+- "Add feature that ability to lock notification on the application of the phone, like Instagram, X" — NOT STARTED, mock with A/B: https://claude.ai/artifact/9dWLRhsVbe498rVBrCJdDf
+  - Already in the code (FocusModeManager / FocusModeSettingsView): blocks chosen apps during a workout with Apple's Screen Time API, but switched off because Paya isn't signed with Apple's Family Controls capability. Works in development once the capability is added; TestFlight/App Store need Apple's approval request from his account.
+  - Other way, no approval: iOS Fitness Focus silences chosen apps' notifications during workouts; Paya would show the one-time setup.
