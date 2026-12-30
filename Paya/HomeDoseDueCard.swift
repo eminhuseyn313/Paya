@@ -107,7 +107,7 @@ struct HomeDoseDueCard: View {
     }
 
     private func reload() {
-        let due = DoseStore.slots(context: modelContext).filter { $0.state == .due && !DoseAnchors.snoozed($0.id) }
+        let due = DoseStore.slots(context: modelContext).filter { $0.state == .due && $0.canNudge && !DoseAnchors.snoozed($0.id) }
         // Before-workout doses only pull attention while a workout is about to start (the gym chip handles that).
         let main = due.filter { $0.when != .beforeWorkout }
         slot = main.first

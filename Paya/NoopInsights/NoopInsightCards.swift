@@ -94,6 +94,8 @@ struct IllnessWatchCard: View {
                 )
             }
         }
+        // Dec 30 (gap under the body card): sits in the same block as the body card, so it adds space only when shown.
+        .padding(.top, (result?.isRaised ?? false) ? Pulse.homeGap : 0)
         .task { await load() }
     }
 

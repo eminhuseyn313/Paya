@@ -72,10 +72,10 @@ enum DoseLiveActivity {
     }
 
     private static func pick(_ slots: [DoseSlot]) -> Target? {
-        let due = slots.filter { $0.state == .due && !$0.time.isEmpty }
+        let due = slots.filter { $0.state == .due && !$0.time.isEmpty && $0.canNudge }
         if let first = due.first { return Target(slot: first, dueAt: nil, more: due.count - 1) }
         let now = Date()
-        let ahead: [(DoseSlot, Date)] = slots.filter { $0.state == .later }.compactMap { s in
+        let ahead: [(DoseSlot, Date)] = slots.filter { $0.state == .later && $0.canNudge }.compactMap { s in
             guard let d = DoseStore.date(of: s.time, on: now), d > now,
                   d.timeIntervalSince(now) <= aheadHours * 3600 else { return nil }
             return (s, d)
@@ -171,7 +171,7 @@ enum DoseWidgetBridge {
         var items: [DoseWidgetSnapshot.Item] = []
         var next: [DoseWidgetSnapshot.Item] = []
         for s in slots {
-            guard !s.time.isEmpty, s.state != .skipped, s.state != .waiting, s.state != .asNeeded else { continue }
+            guard !s.time.isEmpty, s.canNudge, s.state != .skipped, s.state != .waiting, s.state != .asNeeded else { continue }
             let at: Date
             if s.when.isWorkout {
                 guard s.state == .due || s.state == .taken else { continue }

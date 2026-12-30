@@ -226,8 +226,10 @@ struct PulseDashboardView: View {
                     CheckupReadyPill { showCheckup = true }
                     // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
                     // Dec 30 (Emin, Home B): body left, today's numbers right (sleep added), one "+ Əlavə et".
-                    HomeBodyHero(top: AnyView(heroChips), side: AnyView(homeStatColumn), addActions: homeAddActions)
-                    IllnessWatchCard()
+                    VStack(spacing: 0) {
+                        HomeBodyHero(top: AnyView(heroChips), side: AnyView(homeStatColumn), addActions: homeAddActions)
+                        IllnessWatchCard()
+                    }
                     // Same Hazırlıq number as the hero (it printed the raw engine score: "Hazırlıq 80" next to the hero's 40).
                     ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D8
                     primaryAction
@@ -450,14 +452,16 @@ struct PulseDashboardView: View {
         let sleep = SleepSource.lastNight(fallback: viewModel.appleHealthSleep)
         return HomeStatColumn(stats: [
             .init(id: "rec", icon: "heart.fill", title: NCopy.t("Readiness", "Hazırlıq"),
-                  value: ready ? "\(score)" : "…", sub: ready ? appState.todayState.scoreWord : nil,
+                  value: ready ? "\(score)" : "…", sub: ready ? appState.todayState.scoreWord : nil, subBelow: true,
                   progress: ready ? Double(score) / 100 : 0, tint: readyTint, learning: true,
                   action: { showReadinessDetail = true }),
             .init(id: "sleep", icon: "moon.stars.fill", title: NCopy.t("Sleep", "Yuxu"),
-                  value: sleep.map { DurationText.hm($0) } ?? "—", progress: (sleep ?? 0) / 8,
+                  // "8:45 saat" fits the tile ("8 saat 45 dəq" was cut).
+                  value: sleep.map { h in let m = Int((h * 60).rounded()); return String(format: "%d:%02d", m / 60, m % 60) } ?? "—",
+                  sub: sleep == nil ? nil : NCopy.t("h", "saat"), progress: (sleep ?? 0) / 8,
                   tint: Color(hex: "6366F1"), action: { selectedTab = 3 }),
             .init(id: "train", icon: "dumbbell.fill", title: Tr.t("Workout"),
-                  value: "\(weekDoneCount)/\(weekPlannedCount)", sub: Tr.t("this week"),
+                  value: "\(weekDoneCount)/\(weekPlannedCount)", sub: Tr.t("this week"), subBelow: true,
                   progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
                   tint: Pulse.energy, action: { ringKind = HomeRingKind(id: "train") }),
             .init(id: "protein", icon: "fork.knife", title: Tr.t("Protein"),
@@ -1506,7 +1510,10 @@ extension PulseDashboardView {
                  Color(hex: "F5B544")) { selectedTab = 4 }
             tile(Tr.t("Flare"), flare.map { l in viewModel.flareAssessment.map { "\(l.displayName) · \($0.score)" } ?? l.displayName } ?? "–", nil,
                  flare == .high || flare == .elevated ? Pulse.critical : Pulse.textPrimary) { showFlareRiskDetail = true }
-            tile(Tr.t("Stress"), homeStress.map { "\(Tr.t($0.band.rawValue)) · \($0.score)" } ?? "–", nil, Pulse.textPrimary) { selectedTab = 3 }
+            tile(Tr.t("Stress"), homeStress.map { "\(Tr.t($0.band.rawValue)) · \($0.score)" } ?? "–",
+                 // Dec 30 (Stress showed only "–"): say why and what fills it.
+                 homeStress == nil ? NCopy.t("Needs watch data", "Saat məlumatı lazımdır") : nil,
+                 Pulse.textPrimary) { selectedTab = 3 }
         }
         .task { if homeStress == nil { homeStress = await AllostasisEngine.compute() } }
     }

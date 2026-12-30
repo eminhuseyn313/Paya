@@ -9,6 +9,8 @@ struct HomeStat: Identifiable {
     let title: String
     let value: String
     var sub: String? = nil
+    /// Dec 30 ("Bər…", "bu həf…" were cut): a word that doesn't fit beside the number goes on its own line.
+    var subBelow: Bool = false
     let progress: Double
     let tint: Color
     var learning: Bool = false   // Noop D1 learning ring (readiness only)
@@ -68,11 +70,16 @@ struct HomeStatColumn: View {
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .layoutPriority(1)
-                    if let sub = s.sub {
+                    if let sub = s.sub, !s.subBelow {
                         Text(verbatim: sub)
                             .font(.pulse(size: 13, weight: .semibold)).foregroundColor(s.tint)
                             .lineLimit(1).minimumScaleFactor(0.75)
                     }
+                }
+                if let sub = s.sub, s.subBelow {
+                    Text(verbatim: sub)
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(s.tint)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
             Spacer(minLength: 0)

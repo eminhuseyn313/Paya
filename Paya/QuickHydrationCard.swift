@@ -22,11 +22,11 @@ struct QuickHydrationCard: View {
     }
 
     private var liters: String {
-        String(format: "%.1fL", Double(waterMl) / 1000.0)
+        num1(Double(waterMl) / 1000.0) + " L"   // Dec 30: "0,0 L" like the rest of Home, not "0.0L"
     }
 
     private var targetLiters: String {
-        String(format: "%.1fL", Double(WaterStore.dailyTargetMl) / 1000.0)
+        num1(Double(WaterStore.dailyTargetMl) / 1000.0) + " L"
     }
 
     var body: some View {
@@ -61,8 +61,8 @@ struct QuickHydrationCard: View {
 
                 // Quick-add buttons
                 HStack(spacing: 6) {
-                    quickAddButton(ml: 250, label: "+250ml")
-                    quickAddButton(ml: 500, label: "+500ml")
+                    quickAddButton(ml: 250, label: "+250 ml")
+                    quickAddButton(ml: 500, label: "+500 ml")
                 }
 
                 // Expand for more drinks
@@ -151,9 +151,10 @@ struct QuickHydrationCard: View {
 
     private func quickAddButton(ml: Int, label: String) -> some View {
         Button { add(ml) } label: {
-            Text(label)
-                .font(.pulse(.caption))
+            Text(verbatim: label)
+                .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(Pulse.recovery)
+                .lineLimit(1).fixedSize()   // Dec 30: "+500ml" broke into "+50 / 0ml"
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(Pulse.recovery.opacity(0.1))

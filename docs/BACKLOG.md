@@ -1274,3 +1274,16 @@ Dec 26 (8 items), Dec 27 morning (9 items), Dec 27 picks (4), Dec 27 "Gym Duo sl
    - One "+ Əlavə et" on the card (next to streak and Mərhələ): Güc · 80 dəq · setlər yazılmayıb (when a workout has no sets; orange dot on the button), Yemək, 250 ml əlavə et, Çəki, Hiss, own body picture (when none). The old Log row and the "+ Güc…" row are inside it now (his OK: "Bir düymə").
    - The five rings row under the body (it sat under the tab bar) is now the right column. Muscle labels sit on the muscle instead of beside the body (the column took their place); tapping a muscle opens its sheet as before.
    - Gap under the greeting: a hidden dose card no longer adds 16 pt.
+
+## Dec 30 15:35 — Emin, 9 screenshots of the Home B build
+1. "Whey və collagen yenə görünür axı" — FIXED in code (not compiled; needs his check). Home card showed "Collagen II · İndi · oyandın" with a medicine icon: Collagen is listed twice (as a medicine "Collagen II" and as a supplement). The night time is saved on one; the other had no card and fell back to the morning default ("oyandın"), so it showed as due all day. Now: a copy without a saved card is left out when the same name exists in the other list; medicines without a card guess their time from name/notes instead of always morning; the Home "Qəbul etdim" card, Lock Screen card and widget only use medicines whose card was saved. Whey ("+1"): after-workout dose, due because he trained today; if he took it and it still shows, he tells me how he logged it.
+2. "bu günün hədəfi olan hissə nəsə qəribədu arada boşluq ... ui expertlər review elısin" — gap fixed in code (the hidden illness card took 16 pt under the body card). 3 expert reviews + mock now / A line bar with walk button inside / B one row: https://claude.ai/artifact/TfgBV1qjwxbU8cZ1ramW7G, 3 picks (card, Hazırlıq shown 4 times, Zal yoldaşı invite card while the duel runs). Waiting on picks.
+3. Found in the screenshots, fixed in code:
+   - Number tiles cut ("Bər…", "8 saat 45…", "bu həf…"): word under the number; sleep "8:45 saat".
+   - "Məşq 1/3" next to "Bu həftə 2/3": the week strip counted a walk day; both now count gym days against the plan (walk day keeps its tick).
+   - "Həftən 21–27 dek" showed last week under a this-week title: now "Keçən həftə"; "15 məşq · plan 3" counted walks, now gym days.
+   - Temp card English ("1 active", "1-day streak", "/21d", long citation): Azerbaijani, short.
+   - Temp "Qida əlavələri · Aktiv deyil" though supplements were ticked: it only read medicine logs; now reads supplement ticks too.
+   - Water card "+50 / 0ml" wrapped and "0.0L / 2.5L": one line "+500 ml", "0,0 L / 2,5 L".
+   - "Səhər xülasəsi · Xoş gördük" at 15:35: on Home until noon, then inside "Daha çox kart".
+   - Stress "–" with no reason: says "Saat məlumatı lazımdır".

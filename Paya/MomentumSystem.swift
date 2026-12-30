@@ -129,7 +129,13 @@ enum HabitRegistry {
                     $0.profileId == pid && $0.takenAt >= start && $0.takenAt < end
                 }
             )
-            return ((try? ctx.fetchCount(desc)) ?? 0) > 0
+            if ((try? ctx.fetchCount(desc)) ?? 0) > 0 { return true }
+            // Dec 30 (Temp showed "Qida əlavələri · Aktiv deyil" though supplements were ticked):
+            // supplement ticks live in the day's HealthLog, not in the medicine log.
+            let hl = FetchDescriptor<HealthLog>(predicate: #Predicate<HealthLog> {
+                $0.profileId == pid && $0.date >= start && $0.date < end
+            })
+            return ((try? ctx.fetch(hl)) ?? []).contains { !$0.supplementsTaken.isEmpty }
         },
     ]
 }

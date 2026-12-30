@@ -129,6 +129,11 @@ struct DoseSlot: Identifiable, Hashable {
     var state: State
     /// Rest day (wave 6 · 5B): a workout-linked dose shown at the rest-day morning time.
     var restDay: Bool = false
+    /// Dec 30: false when the item's card was never saved, so its time is only Paya's guess. Home's
+    /// "Qəbul etdim" card, the Lock Screen card and the widget only use saved medicines (reminders already did).
+    var saved: Bool = true
+    /// Pulls attention (Home card, Lock Screen, widget): a supplement, or a medicine whose card was saved.
+    var canNudge: Bool { saved || kind == .supplement }
 }
 
 @MainActor
@@ -307,11 +312,30 @@ enum DoseStore {
         let restTime = RestDayDoses.time
         var out: [DoseSlot] = []
 
+        // Dec 30 (Emin: "Whey və collagen yenə görünür", collagen set for night showed "İndi · oyandın"):
+        // the same item can be both a supplement and a medicine ("Collagen" in Qida əlavələri and
+        // "Collagen II" in Dərmanlar). The night time was saved on one, the other had no card and fell back
+        // to the morning default, so it showed as due all day. Now the copy without a saved card is left out.
+        let sups = UserSupplementStore.active(context: context)
+        let meds = MedicationStore.active(context: context)
+        func norm(_ n: String) -> String { n.lowercased().filter { $0.isLetter || $0.isNumber } }
+        func same(_ a: String, _ b: String) -> Bool {
+            let x = norm(a), y = norm(b)
+            guard !x.isEmpty, !y.isEmpty else { return false }
+            if x == y { return true }
+            let (short, long) = x.count < y.count ? (x, y) : (y, x)
+            return short.count >= 5 && long.hasPrefix(short)
+        }
+        let savedMedNames = meds.filter { f.meta[key($0)] != nil }.map(\.name)
+
         // Supplements: taken = today's existing checklist (one time) or our per-time list (2+ times).
         let takenNames = Set(todayHealthLog(context: context)?.supplementsTaken ?? [])
         let perTime = Set(f.supplementTimes[dayKey] ?? [])
-        for s in UserSupplementStore.active(context: context) {
-            let k = key(s), m = f.meta[k] ?? DoseMeta(when: guessWhen(s.timing, name: s.name))
+        for s in sups {
+            let k = key(s)
+            let isSaved = f.meta[k] != nil
+            if !isSaved, savedMedNames.contains(where: { same($0, s.name) }) { continue }   // the medicine's card has the time
+            let m = f.meta[k] ?? DoseMeta(when: guessWhen(s.timing, name: s.name))
             if !m.takenOn(.now) { continue }   // Dec 25: not one of this dose's weekdays
             let times = m.doseTimes
             for t in times {
@@ -328,12 +352,16 @@ enum DoseStore {
                 else if m.when.isWorkout { state = (m.when == .afterWorkout ? trainedToday : true) ? .due : .waiting }
                 else { state = at <= nowHM ? .due : .later }
                 out.append(DoseSlot(id: id, key: k, kind: .supplement, name: s.name, dose: s.dose, time: rest ? restTime : at, when: m.when,
-                                    purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest))
+                                    purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest, saved: isSaved))
             }
         }
         // Medicines: taken = MedicationDoseLog today (one per time slot, in order).
-        for med in MedicationStore.active(context: context) {
-            let k = key(med), m = f.meta[k] ?? DoseMeta(when: .morning)
+        for med in meds {
+            let k = key(med)
+            let isSaved = f.meta[k] != nil
+            // Same item listed as a supplement too: without its own card, the supplement's entry is the one shown.
+            if !isSaved, sups.contains(where: { same($0.name, med.name) }) { continue }
+            let m = f.meta[k] ?? DoseMeta(when: guessWhen(med.notes, name: med.name))
             if m.courseDone || !m.takenOn(.now) { continue }
             let logsToday = medLogsToday(med, context: context)
             if med.frequency == .asNeeded {
@@ -358,7 +386,7 @@ enum DoseStore {
                 else if m.when.isWorkout { state = (m.when == .afterWorkout ? trainedToday : true) ? .due : .waiting }
                 else { state = at <= nowHM ? .due : .later }
                 out.append(DoseSlot(id: id, key: k, kind: .medicine, name: med.name, dose: med.dose, time: rest ? restTime : at, when: m.when,
-                                    purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest))
+                                    purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest, saved: isSaved))
             }
         }
         return out.sorted { ($0.time.isEmpty ? "99" : $0.time) < ($1.time.isEmpty ? "99" : $1.time) }
@@ -366,7 +394,7 @@ enum DoseStore {
 
     /// The one card on top: a due dose first, then a workout dose after training, then the next later one.
     static func next(_ slots: [DoseSlot]) -> DoseSlot? {
-        slots.first { $0.state == .due } ?? slots.first { $0.state == .later }
+        slots.first { $0.state == .due && $0.canNudge } ?? slots.first { $0.state == .later && $0.canNudge }
     }
 
     // MARK: Actions

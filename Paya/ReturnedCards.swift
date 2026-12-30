@@ -38,10 +38,14 @@ struct HomeReturnedCards: View {
 
     var body: some View {
         VStack(spacing: Pulse.homeGap) {
-            MorningBriefHeroCard(onOpen: { showBrief = true })
+            // Dec 30 (still "Səhər xülasəsi · Xoş gördük" at 15:35): the brief sits on Home in the morning;
+            // after noon it moves into "Daha çox kart", still one tap away.
+            let morning = Calendar.current.component(.hour, from: .now) < 12
+            if morning { MorningBriefHeroCard(onOpen: { showBrief = true }) }
             MilestoneCelebrationCard()
             if !appState.isTrainingDay { RestDayCard(readinessScore: appState.todayState.score) }
             MoreCardsFold {
+                if !morning { MorningBriefHeroCard(onOpen: { showBrief = true }) }
                 MomentumCard()
                 ReadyToTrainCard(readinessScore: appState.todayState.score, freshMuscles: [], sorenessLevel: nil)
                 OfflineCoachCard()

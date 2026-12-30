@@ -33,12 +33,15 @@ struct WeekPlanStripCard: View {
         let plannedSets: Int
         let plannedExercises: Int
         let planName: String?
+        var isGym: Bool = false
         var isToday: Bool { GymWeek.calendar.isDateInToday(date) }
     }
 
     var body: some View {
-        let planned = days.filter { $0.status != .rest }.count
-        let done = days.filter { $0.status == .done || $0.status == .partial }.count
+        // Dec 30 (Home showed "Məşq 1/3" and "Bu həftə 2/3" together): the count is gym days against
+        // planned days, the same rule as the Məşq number above; a walk day still gets its tick on the strip.
+        let done = days.filter(\.isGym).count
+        let planned = max(done, days.filter { $0.planName != nil || $0.plannedExercises > 0 }.count)
         VStack(alignment: .leading, spacing: 12) {
             Button { Haptics.light(); onOpen() } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -254,7 +257,8 @@ struct WeekPlanStripCard: View {
                 status = date < today ? .missed : .planned
             }
             return Day(id: i, date: date, label: symbols[wd - 1], kind: kind, status: status,
-                       doneSets: doneSets, plannedSets: planned, plannedExercises: info?.count ?? 0, planName: snap?.name)
+                       doneSets: doneSets, plannedSets: planned, plannedExercises: info?.count ?? 0, planName: snap?.name,
+                       isGym: !gym.isEmpty)
         }
     }
 }

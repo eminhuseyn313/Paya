@@ -166,7 +166,9 @@ enum WeekReview {
             // Same load as the Home ring: workouts plus 3 per 1,000 steps.
             let steps = h.compactMap(\.steps).reduce(0, +)
             let load = DailyLoad.trimp(sessions: s, steps: steps)
-            return Week(sessions: s.count,
+            // Dec 30 (Home showed "15 məşq · plan 3"): gym days, the number the plan counts (walks still add load).
+            let gymDays = Set(s.filter { GymWeek.isGym($0) }.map { cal.startOfDay(for: $0.date) }).count
+            return Week(sessions: gymDays,
                         sleepAvg: sl.isEmpty ? nil : sl.reduce(0, +) / Double(sl.count),
                         hrvAvg: hv.count < 3 ? nil : hv.reduce(0, +) / Double(hv.count),
                         load: load)

@@ -445,7 +445,8 @@ struct WeekReviewCard: View {
                 let d = data(r)
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(NoopL10n.t("Your week")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                        // Dec 30: it shows Monday–Sunday that just ended, so it says so ("Həftən" read as this week).
+                        Text(NoopL10n.t("Last week")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Text(d.range).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }

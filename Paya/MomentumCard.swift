@@ -25,7 +25,7 @@ struct MomentumCard: View {
 
                 let activeCount = streaks.filter { $0.currentStreak > 0 }.count
                 if activeCount > 0 {
-                    Text("\(activeCount) active")
+                    Text(verbatim: NCopy.f("%lld active", "%lld aktiv", activeCount))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.positive)
                         .padding(.horizontal, 7)
@@ -41,15 +41,15 @@ struct MomentumCard: View {
 
             // Milestone legend
             HStack(spacing: 12) {
-                legendItem(icon: "checkmark.seal.fill", label: "21d — Habit formed", color: "F59E0B")
-                legendItem(icon: "star.circle.fill", label: "66d — Automatic", color: "8B5CF6")
+                legendItem(icon: "checkmark.seal.fill", label: NCopy.t("21 days: habit formed", "21 gün: vərdiş formalaşdı"), color: "F59E0B")
+                legendItem(icon: "star.circle.fill", label: NCopy.t("66 days: automatic", "66 gün: avtomatik"), color: "8B5CF6")
             }
             .padding(.top, 2)
 
             HStack(spacing: 4) {
                 Image(systemName: "book.closed.fill")
                     .font(.pulse(.caption))
-                Text("66-day threshold from Lally et al. (2010), European Journal of Social Psychology")
+                Text(verbatim: NCopy.t("66 days: Lally et al. 2010", "66 gün: Lally və b., 2010"))
                     .font(.pulse(.caption))
             }
             .foregroundColor(Pulse.textTertiary)
@@ -100,7 +100,7 @@ struct MomentumCard: View {
 
                 // Streak text
                 if streak.currentStreak > 0 {
-                    Text("\(streak.currentStreak)-day streak")
+                    Text(verbatim: NCopy.f("%lld days in a row", "%lld gün ardıcıl", streak.currentStreak))
                         .font(.pulse(.caption))
                         .foregroundColor(Color(hex: streak.habit.colorHex))
                 } else {
@@ -132,7 +132,7 @@ struct MomentumCard: View {
                     Text("\(streak.currentStreak)")
                         .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 }
-                Text("/\(target)d")
+                Text(verbatim: NCopy.f("/%lld d", "/%lld gün", target))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }

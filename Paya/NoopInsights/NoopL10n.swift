@@ -102,6 +102,7 @@ enum NoopL10n {
         "Steps": ("Addım", "Adım", "Шаги"),
         "Weight": ("Çəki", "Kilo", "Вес"),
         "Your week": ("Həftən", "Haftan", "Ваша неделя"),
+        "Last week": ("Keçən həftə", "Geçen hafta", "Прошлая неделя"),
         "Heart recovery better than last week": ("Ürək bərpası keçən həftədən yaxşı", "Kalp toparlanması geçen haftadan iyi", "Восстановление лучше прошлой недели"),
         "Heart recovery lower than last week": ("Ürək bərpası keçən həftədən aşağı", "Kalp toparlanması geçen haftadan düşük", "Восстановление ниже прошлой недели"),
         "Workouts this week": ("Bu həftə məşq", "Bu hafta antrenman", "Тренировок за неделю"),
