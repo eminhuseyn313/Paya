@@ -84,6 +84,7 @@ struct TrainingAge {
 
 struct TrainingAgeCard: View {
     let sessions: [TrainingSession]
+    var onOpen: (() -> Void)? = nil
     @Environment(\.modelContext) private var modelContext
     @State private var picture: UIImage?
     @State private var healthWeeks: Set<Date> = []          // Dec 25 (QA): Apple Health strength weeks before Paya
@@ -165,9 +166,12 @@ struct TrainingAgeCard: View {
         }
         .pulseSurface(radius: 24, padding: 16)
         .contentShape(Rectangle())
-        .onTapGesture { showSources = true }   // Dec 25 (QA): see where the number comes from, set a start date
+        // Dec 30 (Emin's pick 9 A): tap opens the Məşq yaşı screen (pushed by the İrəliləyiş stack, because a
+        // destination inside its lazy list would be ignored); that screen's "Necə hesablanır ›" opens the sources sheet.
+        .onTapGesture { if let onOpen { onOpen() } else { showSources = true } }
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $showSources) { TrainingAgeSourcesSheet(evidence: ev, startedOn: $startedOn) }
+        .onAppear { startedOn = TrainingAge.startedOn }   // a date set on the Məşq yaşı screen
         .task { picture = myCrewPicture(modelContext).flatMap { CrewPhotoStore.portrait($0) } ?? myCrewPicture(modelContext) }   // latest front progress photo, else the own body picture (when shown in Gym Duo)
         .task { healthWeeks = await TrainingAge.healthStrengthWeeks() }
     }

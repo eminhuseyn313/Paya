@@ -125,6 +125,7 @@ struct PulseProgressView: View {
     @State private var viewModel = ProgressViewModel()
     @State private var bodySignals: [WellnessCorrelationEngine.Insight] = []
     @State private var showBodyTracking = false
+    @State private var showTrainingAge = false   // Dec 30: Məşq yaşı screen
     @State private var showShareReport = false
     @State private var section: PulseProgressSection = .overview
     @State private var range: ProgressRange = .w12
@@ -194,6 +195,10 @@ struct PulseProgressView: View {
                 // extra 124 pt left a big hole under the last card. Same 28 pt as Əsas, Məşq and Qidalanma now.
             }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showTrainingAge) {   // Dec 30 (Emin's pick 9 A)
+                TrainingAgePassportView(sessions: viewModel.allSessions)
+                    .toolbar(.visible, for: .navigationBar)
+            }
         }
         .sheet(item: $c3Sheet) { which in c3SheetView(which) }
         .onAppear {
@@ -338,7 +343,7 @@ struct PulseProgressView: View {
             weekGoalCard
         }
         HabitGridCard(sessions: viewModel.allSessions)
-        TrainingAgeCard(sessions: viewModel.allSessions)   // backlog wave 3 · 3B
+        TrainingAgeCard(sessions: viewModel.allSessions, onOpen: { showTrainingAge = true })   // backlog wave 3 · 3B; Dec 30 9A opens Məşq yaşı
         WeeklyVolumeBarsCard(sessions: typedSessions) { c3Sheet = .volume }
         HStack(spacing: 8) {
             ProgressC3Tile(title: Tr.t("Weight"),
