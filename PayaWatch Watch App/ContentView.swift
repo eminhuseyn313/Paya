@@ -8,7 +8,7 @@ struct ContentView: View {
     @State private var workout = WorkoutManager.shared
     @State private var wc = WatchConnectivityManager.shared
     @State private var intervalsKeepAlive = IntervalsKeepAlive.shared
-    @State private var selectedPage = 0
+    @State private var path: [WatchDest] = []
 
     var body: some View {
         Group {
@@ -17,47 +17,16 @@ struct ContentView: View {
             } else if !workout.isActive, let summary = workout.lastSummary {
                 SummaryView(summary: summary)
             } else {
-                TabView(selection: $selectedPage) {
-                    TodayView(onStartPlannedWorkout: { selectedPage = 1 })
-                        .tag(0)
-                    TodayRingsGlanceView()
-                        .tag(8)
-                    StartWorkoutView()
-                        .tag(1)
-                    ReadinessGlanceView()
-                        .tag(2)
-                    if !wc.meds.isEmpty {
-                        MedsView()
-                            .tag(3)
-                    }
-                    WaterView()
-                        .tag(4)
-                    QuickLogView()
-                        .tag(5)
-                    BreathworkView()
-                        .tag(6)
-                    HRVCheckView()
-                        .tag(11)
-                    QuickCheckInView()
-                        .tag(7)
-                    IntervalsView()
-                        .tag(9)
-                    SmartAlarmView()
-                        .tag(10)
-                    CardioCounterView()      // N5 rower / ski-erg, N6 jump rope, N14 stair machine
-                        .tag(12)
-                    OrthostaticTestView()    // N8 morning stand-up test
-                        .tag(13)
+                // Dec 30 (Emin's pick A): one home + short list instead of a 14-page pager.
+                NavigationStack(path: $path) {
+                    WatchHomeView(path: $path)
+                        .navigationDestination(for: WatchDest.self) { d in destination(d) }
                 }
-                // Digital Crown moves between screens (Apple's recommended
-                // watchOS navigation); the active-workout pager stays
-                // horizontal because the Crown edits weight/reps there.
-                .tabViewStyle(.verticalPage)
             }
         }
         .background(WatchPulse.canvas)
         .overlay { if let msg = wc.flareAlertBanner { FlareAlertView(message: msg) } }
-        .onReceive(NotificationCenter.default.publisher(for: StressBreathNudge.openBreathe)) { _ in selectedPage = 6 }   // Noop D12 "Now"
+        .onReceive(NotificationCenter.default.publisher(for: StressBreathNudge.openBreathe)) { _ in path = [.breathe] }   // Noop D12 "Now"
         .onChange(of: wc.flareAlertBanner) { _, msg in
             if msg != nil { WKInterfaceDevice.current().play(.notification) }
         }
@@ -67,7 +36,31 @@ struct ContentView: View {
             // Morning check-in: before noon, if not done today, open the 3-tap check-in first.
             let hour = Calendar.current.component(.hour, from: Date())
             let done = (UserDefaults.standard.object(forKey: "morningCheckInDone") as? Date).map { Calendar.current.isDateInToday($0) } ?? false
-            if (5..<12).contains(hour), !done { selectedPage = 7 }
+            if (5..<12).contains(hour), !done { path = [.checkIn] }
+        }
+    }
+}
+
+extension ContentView {
+    /// Every screen the old pager had, reached from the home list (at most 2 taps).
+    @ViewBuilder
+    func destination(_ d: WatchDest) -> some View {
+        switch d {
+        case .workout: StartWorkoutView()
+        case .today: TodayView(onStartPlannedWorkout: { path.append(.workout) })
+        case .readiness: ReadinessGlanceView()
+        case .rings: TodayRingsGlanceView()
+        case .meds: MedsView()
+        case .water: WaterView()
+        case .pain: QuickLogView()
+        case .tools: WatchToolsView(path: $path)
+        case .breathe: BreathworkView()
+        case .hrv: HRVCheckView()
+        case .checkIn: QuickCheckInView()
+        case .intervals: IntervalsView()
+        case .alarm: SmartAlarmView()
+        case .cardio: CardioCounterView()
+        case .standUp: OrthostaticTestView()
         }
     }
 }
@@ -838,9 +831,10 @@ struct StartWorkoutView: View {
                     unfinishedCard(sets: rec.logged.count)
                 }
 
+                // Dec 30 (Emin: "many text ... not fitting"): short titles, one line each.
                 StartRow(symbol: "play.fill",
-                         title: String(localized: "Today's session"),
-                         subtitle: sessionSubtitle,
+                         title: offline.hasPlan ? offline.dayName : SW.t("Workout", "Məşq"),
+                         subtitle: SW.t("With iPhone", "iPhone ilə"),
                          tint: WatchPulse.energy,
                          filled: true,
                          height: 64) {
@@ -849,8 +843,8 @@ struct StartWorkoutView: View {
 
                 if offline.hasPlan {
                     StartRow(symbol: "iphone.slash",
-                             title: String(localized: "Plan · no phone"),
-                             subtitle: String(localized: "\(offline.dayName) · \(offline.plan.count) exercises"),
+                             title: SW.t("Without phone", "Telefonsuz"),
+                             subtitle: SW.t("\(offline.plan.count) exercises", "\(offline.plan.count) hərəkət"),
                              tint: WatchPulse.positive) {
                         pendingStart = .offline
                     }

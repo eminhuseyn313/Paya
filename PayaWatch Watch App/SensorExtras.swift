@@ -19,7 +19,10 @@ import WatchKit
 // (eccDown, eccUp, speedVsUsual) that the phone may show. Nothing existing is changed.
 
 enum SW {
-    static var isAz: Bool { (Locale.preferredLanguages.first ?? "en").hasPrefix("az") }
+    /// Dec 30: the iPhone app's language as soon as it arrives (AppleLanguages only applies after a relaunch).
+    static var isAz: Bool {
+        (UserDefaults.standard.string(forKey: "paya_watch_lang") ?? Locale.preferredLanguages.first ?? "en").hasPrefix("az")
+    }
     static func t(_ en: String, _ az: String) -> String { isAz ? az : en }
 }
 
