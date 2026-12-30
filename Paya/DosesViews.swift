@@ -81,7 +81,11 @@ struct DosesTodayCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(BW.t("Supplements and medicines")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     if let next {
-                        Text("\(next.name) · \(slotTimeText(next, trained: trained))").font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                        // Dec 30: say "next" for a dose that isn't due yet, so an evening dose doesn't read as due now.
+                        Text(verbatim: next.state == .due
+                             ? "\(next.name) · \(NCopy.t("now", "indi"))"
+                             : NCopy.f("Next: %@ · %@", "Növbəti: %@ · %@", next.name, slotTimeText(next, trained: trained)))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
                     } else {
                         Text(slots.isEmpty ? BW.t("Add your first one") : BW.t("All done for today"))
                             .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
@@ -144,7 +148,11 @@ struct DosesTodayView: View {
                         }
                         Spacer()
                     }
-                    if let next = DoseStore.next(slots) { nextCard(next) }
+                    // Dec 30 (Emin: the evening collagen still showed in the day as if due): the big card with
+                    // "I took it" is only for a dose that is due now. A later one is one quiet line with its time.
+                    if let next = DoseStore.next(slots) {
+                        if next.state == .due { nextCard(next) } else { laterLine(next) }
+                    }
                     tiles
                     list
                     SupplementTimingCard()   // Dec 24 "everything": when to take each supplement
@@ -182,6 +190,17 @@ struct DosesTodayView: View {
             .sheet(item: $item, onDismiss: reload) { s in DoseItemCardView(key: s.key, name: s.name, dose: s.dose, kind: s.kind) }
             .sheet(isPresented: $showDone) { DoneSheet(streak: streak) }
         }
+    }
+
+    private func laterLine(_ s: DoseSlot) -> some View {
+        HStack(spacing: 10) {
+            DoseCapsule(colorHex: s.colorHex, size: 28)
+            Text(verbatim: NCopy.f("Next: %@ · %@", "Növbəti: %@ · %@", s.name, slotTimeText(s, trained: trained)))
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 44)
+        .pulseSurface()
     }
 
     private func nextCard(_ s: DoseSlot) -> some View {

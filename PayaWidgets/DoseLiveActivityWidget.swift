@@ -172,6 +172,7 @@ enum DoseText {
         "I took it": ["az": "Qəbul etdim", "tr": "Aldım", "ru": "Принял", "en": "I took it"],
         "All done": ["az": "Hamısı", "tr": "Hepsi", "ru": "Всё", "en": "All done"],
         "today": ["az": "bu gün", "tr": "bugün", "ru": "сегодня", "en": "today"],
+        "Nothing due now": ["az": "İndi qəbul yoxdur", "tr": "Şimdi yok", "ru": "Сейчас ничего", "en": "Nothing due now"],
         "Open Paya": ["az": "Paya-nı açın", "tr": "Paya'yı açın", "ru": "Откройте Paya", "en": "Open Paya"],
         "Supplements and medicines": ["az": "Əlavələr və dərmanlar", "tr": "Takviyeler ve ilaçlar", "ru": "Добавки и лекарства", "en": "Supplements and medicines"],
         "Your next supplement or medicine, with a Take button.": [
@@ -220,6 +221,8 @@ struct DoseEntry: TimelineEntry {
     let item: DoseWidgetSnapshot.Item?
     let isDue: Bool
     let hasData: Bool
+    /// Dec 30: doses are left today, but none in the next 2 hours.
+    var waiting: Bool = false
 }
 
 struct DoseProvider: TimelineProvider {
@@ -237,6 +240,8 @@ struct DoseProvider: TimelineProvider {
         let now = Date()
         var dates: [Date] = [now]
         dates += (snap?.items ?? []).map(\.at).filter { $0 > now }
+        // Dec 30: also flip 2 h before each dose, when it starts to show as "next".
+        dates += (snap?.items ?? []).map { $0.at.addingTimeInterval(-Self.aheadHours * 3600) }.filter { $0 > now }
         let cal = Calendar.current
         if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) { dates.append(midnight) }
         let unique = Array(Set(dates)).sorted().prefix(40)
@@ -252,9 +257,14 @@ struct DoseProvider: TimelineProvider {
         if let due = open.first(where: { $0.at <= date && cal.isDate($0.at, inSameDayAs: date) }) {
             return DoseEntry(date: date, item: due, isDue: true, hasData: true)
         }
-        let next = open.first(where: { $0.at > date })
-        return DoseEntry(date: date, item: next, isDue: false, hasData: true)
+        // Dec 30 (Emin: the evening collagen showed on the lock screen all day): a later dose shows only in the
+        // last 2 hours before it, the same window as the Dynamic Island card. Before that: "Nothing due now".
+        let next = open.first(where: { $0.at > date && $0.at.timeIntervalSince(date) <= Self.aheadHours * 3600 })
+        let anyLeft = open.contains { $0.at > date && cal.isDate($0.at, inSameDayAs: date) }
+        return DoseEntry(date: date, item: next, isDue: false, hasData: true, waiting: next == nil && anyLeft)
     }
+
+    static let aheadHours: Double = 2
 }
 
 struct DoseNextWidgetView: View {
@@ -295,9 +305,9 @@ struct DoseNextWidgetView: View {
             } else {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 28)).foregroundColor(.green)
                 Spacer(minLength: 0)
-                Text(entry.hasData ? DoseText.t("All done") : DoseText.t("Open Paya"))
+                Text(entry.waiting ? DoseText.t("Nothing due now") : (entry.hasData ? DoseText.t("All done") : DoseText.t("Open Paya")))
                     .font(.system(size: 17, weight: .bold)).lineLimit(1)
-                if entry.hasData { Text(DoseText.t("today")).font(.system(size: 13)).foregroundColor(.secondary) }
+                if entry.hasData && !entry.waiting { Text(DoseText.t("today")).font(.system(size: 13)).foregroundColor(.secondary) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -312,7 +322,7 @@ struct DoseNextWidgetView: View {
             if let item = entry.item {
                 Label("\(item.name) · \(entry.isDue ? DoseText.t("DUE") : timeText)", systemImage: "pills.fill")
             } else {
-                Label(entry.hasData ? DoseText.t("All taken today") : DoseText.t("Open Paya"), systemImage: "pills.fill")
+                Label(entry.waiting ? DoseText.t("Nothing due now") : (entry.hasData ? DoseText.t("All taken today") : DoseText.t("Open Paya")), systemImage: "pills.fill")
             }
         }
     }
@@ -321,7 +331,7 @@ struct DoseNextWidgetView: View {
         ZStack {
             AccessoryWidgetBackground()
             VStack(spacing: 1) {
-                Image(systemName: entry.isDue ? "pills.fill" : (entry.item == nil ? "checkmark" : "pills"))
+                Image(systemName: entry.isDue ? "pills.fill" : (entry.item == nil && !entry.waiting ? "checkmark" : "pills"))
                     .font(.system(size: 15, weight: .semibold))
                 Text(entry.item == nil ? "" : (entry.isDue ? DoseText.t("DUE") : timeText))
                     .font(.system(size: 11, weight: .semibold)).minimumScaleFactor(0.6).lineLimit(1)
@@ -353,7 +363,7 @@ struct DoseNextWidgetView: View {
                 }
             } else {
                 Text(DoseText.t("Next dose")).font(.system(size: 13, weight: .semibold)).opacity(0.8)
-                Text(entry.hasData ? DoseText.t("All taken today") : DoseText.t("Open Paya"))
+                Text(entry.waiting ? DoseText.t("Nothing due now") : (entry.hasData ? DoseText.t("All taken today") : DoseText.t("Open Paya")))
                     .font(.system(size: 15, weight: .semibold)).lineLimit(2)
             }
         }
