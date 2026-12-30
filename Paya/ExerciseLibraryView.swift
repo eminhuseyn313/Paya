@@ -183,7 +183,7 @@ struct ExerciseLibraryView: View {
                     )
                 } else {
                     ScrollView {
-                                            LazyVStack(spacing: bigCards ? 14 : 8) {
+                                            LazyVStack(spacing: bigCards ? HomeSpace.cardGap : HomeSpace.gridGap) {   // Dec 30 spacing rule (was 14 / 8)
                                                 ForEach(Array(results.enumerated()), id: \.element.id) { index, exercise in
                                                     Group {
                                                         if bigCards {
@@ -618,8 +618,10 @@ struct ExerciseBigCard: View {
     @State private var frame = 0
     @State private var onScreen = false
     /// One shared timer for every card (was a new timer per card on every redraw, which froze scrolling).
-    /// `.default` run-loop mode: it pauses while the list scrolls, so the photos don't redraw mid-scroll.
-    static let ticker = Timer.publish(every: 1.2, on: .main, in: .default).autoconnect()
+    /// Dec 30 (Emin: "Just once GIF works, then stop. But it should be constantly working while scrolling"):
+    /// `.common` run-loop mode, so the pictures keep moving while the list scrolls. Only the few cards on
+    /// screen change frame (onScreen), and both pictures are already decoded, so a tick is cheap.
+    static let ticker = Timer.publish(every: 1.2, on: .main, in: .common).autoconnect()
     /// Size the card photos are decoded at (also used by the library's prefetch).
     static let photoSize = CGSize(width: 420, height: 252)
 

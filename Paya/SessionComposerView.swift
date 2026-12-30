@@ -652,7 +652,7 @@ struct LibraryPickerSheet: View {
                     )
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: bigCards ? 14 : 8) {
+                        LazyVStack(spacing: bigCards ? HomeSpace.cardGap : HomeSpace.gridGap) {   // Dec 30 spacing rule (was 14 / 8)
                             ForEach(Array(results.enumerated()), id: \.element.id) { index, exercise in
                                 Group {
                                     if bigCards {
@@ -691,6 +691,7 @@ struct LibraryPickerSheet: View {
                             }
                         }
                         .padding(.horizontal, 16)
+                        .padding(.top, 4)   // Dec 30: the first card no longer starts flush under the count line
                         .padding(.bottom, 20)
                     }
                 }

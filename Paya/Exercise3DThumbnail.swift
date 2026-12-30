@@ -254,6 +254,9 @@ struct Exercise3DThumbnail<Fallback: View>: View {
 
     @Environment(\.colorScheme) private var scheme
     @State private var image: UIImage?
+    @State private var imageB: UIImage?   // Dec 30: start pose, shown in turn with the main picture
+    @State private var flip = false
+    @State private var onScreen = false
     @State private var renderNow = false
     private let match: Exercise3D?
 
@@ -275,35 +278,54 @@ struct Exercise3DThumbnail<Fallback: View>: View {
         guard let key else { return nil }
         return Exercise3DThumbnailCache.shared.memoryImage(key)
     }
+    private var shownImageB: UIImage? {
+        if let imageB { return imageB }
+        guard let key else { return nil }
+        return Exercise3DThumbnailCache.shared.memoryImage(key + "_b")
+    }
 
     var body: some View {
         fallback()
             .overlay {
-                if let shown = shownImage {
-                    Image(uiImage: shown)
-                        .resizable()
-                        .scaledToFill()
+                ZStack {
+                    // The 3D view renders under the picture (an older card renders its second picture too).
+                    if renderNow, let match, let library = Exercise3DStore.shared.library {
+                        // Fixed size, so every picture is framed the same; the card crops it.
+                        Exercise3DSnapshotStage(exercise: match, sex: Exercise3DStore.shared.sex,
+                                                library: library, theme: scheme == .dark ? .dark : .softBlue,
+                                                onImage: finish)
+                            .frame(width: 400, height: 260)
+                            .allowsHitTesting(false)
+                    }
+                    if let shown = shownImage {
+                        ZStack {
+                            Image(uiImage: shown).resizable().scaledToFill()
+                            if let b = shownImageB {
+                                Image(uiImage: b).resizable().scaledToFill().opacity(flip ? 1 : 0)
+                            }
+                        }
+                        .animation(.easeInOut(duration: 0.35), value: flip)
                         .transition(.opacity)
                         .accessibilityLabel(NCopy.t("3D picture of the exercise", "Hərəkətin 3D şəkli"))
-                } else if renderNow, let match, let library = Exercise3DStore.shared.library {
-                    // Fixed size, so every picture is framed the same; the card crops it.
-                    Exercise3DSnapshotStage(exercise: match, sex: Exercise3DStore.shared.sex,
-                                            library: library, theme: scheme == .dark ? .dark : .softBlue,
-                                            onImage: finish)
-                        .frame(width: 400, height: 260)
-                        .allowsHitTesting(false)
+                    }
                 }
             }
             .clipped()
             .task(id: key) { await prepare() }
-            .onDisappear { stopRender() }
+            .onAppear { onScreen = true }
+            .onDisappear { onScreen = false; stopRender() }
+            .onReceive(ExerciseBigCard.ticker) { _ in if onScreen, shownImageB != nil { flip.toggle() } }
     }
 
     private func prepare() async {
         guard let match, let key else { return }
         let cache = Exercise3DThumbnailCache.shared
-        if cache.memoryImage(key) != nil { return }
-        if let saved = await cache.diskImage(key) { image = saved; return }
+        // Dec 30: a card is complete with both pictures; one saved before today gets its second picture now.
+        if cache.memoryImage(key) != nil, cache.memoryImage(key + "_b") != nil { return }
+        if let saved = await cache.diskImage(key) {
+            image = saved
+            if let b = await cache.diskImage(key + "_b") { imageB = b; return }
+        }
         if cache.hasFailed(key) { return }
         // Wait until the card rests on screen: no work for cards flicked past.
         try? await Task.sleep(for: .milliseconds(600))
@@ -326,11 +348,16 @@ struct Exercise3DThumbnail<Fallback: View>: View {
         }
     }
 
-    private func finish(_ picture: UIImage?) {
+    private func finish(_ picture: UIImage?, _ second: UIImage?) {
         guard let key else { stopRender(); return }
         if let picture, picture.size.width > 1 {
             let small = Exercise3DThumbnailCache.shrink(picture)
             Exercise3DThumbnailCache.shared.save(small, key: key)
+            if let second, second.size.width > 1 {
+                let smallB = Exercise3DThumbnailCache.shrink(second)
+                Exercise3DThumbnailCache.shared.save(smallB, key: key + "_b")
+                imageB = smallB
+            }
             withAnimation(.easeOut(duration: 0.25)) { image = small }
         } else {
             Exercise3DThumbnailCache.shared.markFailed(key)
@@ -350,7 +377,8 @@ private struct Exercise3DSnapshotStage: UIViewRepresentable {
     let sex: ExerciseSex
     let library: ExerciseLibrary
     let theme: ExerciseTheme
-    let onImage: (UIImage?) -> Void
+    /// Dec 30: two pictures (start and middle of the movement), so the list card can move like the photos.
+    let onImage: (UIImage?, UIImage?) -> Void
 
     final class Coordinator {
         var done = false
@@ -367,16 +395,24 @@ private struct Exercise3DSnapshotStage: UIViewRepresentable {
         let report = onImage
         view.onReady = { [weak view] in
             guard let view, !coordinator.done else { return }
-            // The middle of the clip shows the movement better than the start pose.
-            if view.frameCount > 0 { view.currentFrame = view.frameCount / 2 }
-            // Let RealityKit draw the new pose before the picture is taken.
+            // First the start pose, then the middle of the clip. Each pose gets 0.25 s to draw.
+            if view.frameCount > 0 { view.currentFrame = 0 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak view] in
                 guard let view, !coordinator.done else { return }
-                view.snapshotImage { picture in
-                    DispatchQueue.main.async {
-                        guard !coordinator.done else { return }
-                        coordinator.done = true
-                        report(picture)
+                view.snapshotImage { first in
+                    DispatchQueue.main.async { [weak view] in
+                        guard let view, !coordinator.done else { return }
+                        if view.frameCount > 0 { view.currentFrame = view.frameCount / 2 }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak view] in
+                            guard let view, !coordinator.done else { return }
+                            view.snapshotImage { second in
+                                DispatchQueue.main.async {
+                                    guard !coordinator.done else { return }
+                                    coordinator.done = true
+                                    report(second, first)   // the middle pose is the main picture
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -384,7 +420,7 @@ private struct Exercise3DSnapshotStage: UIViewRepresentable {
         view.onError = { _ in
             guard !coordinator.done else { return }
             coordinator.done = true
-            report(nil)
+            report(nil, nil)
         }
         view.load(exercise, sex, from: library, accent: UIColor(Pulse.energy))
         return view
