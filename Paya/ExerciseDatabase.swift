@@ -12,6 +12,8 @@ class ExerciseDatabase {
     private(set) var isLoading: Bool = false
     private(set) var loadError: String? = nil
     private(set) var rawCount: Int = 0
+    /// Id of a hidden duplicate -> name of the copy that stays (ExerciseDuplicates).
+    private var keeperNameByRemovedID: [String: String] = [:]
 
     var showOnlyRecommended: Bool = true
 
@@ -82,7 +84,13 @@ class ExerciseDatabase {
             raw.append(contentsOf: SupplementalExercises.all)
 
             // Curate
-            let curated = ExerciseCurator.curate(raw)
+            let all = ExerciseCurator.curate(raw)
+            // Dec 30: hide the duplicate copies Emin picked (ExerciseDuplicates). Their ids still open the kept copy.
+            var removedIDs: [String: String] = [:]
+            for e in all where ExerciseDuplicates.isRemoved(e.name) {
+                removedIDs[e.id] = ExerciseDuplicates.keeper(for: e.name)
+            }
+            let curated = all.filter { !ExerciseDuplicates.isRemoved($0.name) }
 
             // Precompute facets on background thread
             let muscles = Array(Set(curated.flatMap { $0.primaryMuscles })).sorted()
@@ -94,6 +102,7 @@ class ExerciseDatabase {
             // Publish results back on main thread
             DispatchQueue.main.async {
                 self.exercises = curated
+                self.keeperNameByRemovedID = removedIDs
                 self.rawCount = raw.count
                 self.allMuscles = muscles
                 self.allEquipment = equipment
@@ -242,6 +251,14 @@ class ExerciseDatabase {
     }
 
     func exercise(id: String) -> Exercise? {
-        exercises.first { $0.id == id }
+        if let e = exercises.first(where: { $0.id == id }) { return e }
+        if let keeper = keeperNameByRemovedID[id] { return named(keeper) }
+        return nil
+    }
+
+    /// Library entry with this exact name (any case). A removed duplicate's name opens the kept copy.
+    func named(_ name: String) -> Exercise? {
+        let key = (ExerciseDuplicates.keeper(for: name) ?? name).lowercased()
+        return exercises.first { $0.name.lowercased() == key }
     }
 }

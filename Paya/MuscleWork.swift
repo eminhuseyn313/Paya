@@ -64,7 +64,7 @@ enum MuscleWork {
     static func weights(name: String, muscleGroup: String) -> Weights {
         let n = name.lowercased()
         if let rule = rules.first(where: { $0.keys.contains { n.contains($0) } }) { return rule.weights }
-        if let ex = ExerciseDatabase.shared.exercises.first(where: { $0.name.lowercased() == n }) {
+        if let ex = ExerciseDatabase.shared.named(n) {
             return w(ex.primaryMuscles.flatMap { regions(databaseMuscle: $0) },
                      ex.secondaryMuscles.flatMap { regions(databaseMuscle: $0) })
         }

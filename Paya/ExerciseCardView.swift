@@ -97,7 +97,7 @@ struct ExerciseInfoSheet: View {
             // Main muscles in full color, helper muscles (from the exercise library) in a lighter tint.
             let helperRegions: [BodyRegion] = {
                 let n = exercise.name.lowercased()
-                guard let lib = ExerciseDatabase.shared.exercises.first(where: { $0.name.lowercased() == n }) else { return [] }
+                guard let lib = ExerciseDatabase.shared.named(n) else { return [] }
                 return lib.secondaryMuscles.flatMap { MuscleActivationEngine.regions(for: $0) }.filter { !regions.contains($0) }
             }()
             let regionColors: [BodyRegion: Color] = {

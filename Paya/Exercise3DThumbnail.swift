@@ -36,6 +36,9 @@ nonisolated enum PayaIllustrationAssets {
 enum Exercise3DExtraNames {
     static let map: [String: String] = [
         // Same movement.
+        // Dec 30: kept copies of removed duplicates get the removed copy's 3D clip (ExerciseDuplicates).
+        "Machine Bench Press": "machine-chest-press",
+        "Thigh Adductor": "machine-hip-adduction",
         "45-Degree Hip Extension": "machine-45-degree-back-extension", // Machine 45 Degree Back Extension
         "90/90 Hip Switch": "90-90-hip-switches", // 90/90 Hip Switches
         "Assisted Pull-Up Machine": "machine-assisted-pull-up", // Machine Assisted Pull Up

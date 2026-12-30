@@ -193,7 +193,7 @@ struct ExercisePageTop: View {
     @ViewBuilder
     private var infoCard: some View {
         let key = exercise.name.lowercased()
-        if let lib = ExerciseDatabase.shared.exercises.first(where: { $0.name.lowercased() == key }) {
+        if let lib = ExerciseDatabase.shared.named(key) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: NCopy.t("Info", "Məlumat")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                 if lib.equipment != nil { infoRow(NCopy.t("Equipment", "Avadanlıq"), lib.equipmentLabel) }

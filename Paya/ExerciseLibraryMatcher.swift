@@ -249,6 +249,10 @@ enum ExerciseLibraryMatcher {
     static func match(name: String) -> Exercise? {
         let db = ExerciseDatabase.shared
         guard db.isLoaded, !db.exercises.isEmpty else { return nil }
+        // Dec 30: a removed duplicate's name (history, programs, swaps) opens the kept copy.
+        if let keeper = ExerciseDuplicates.keeper(for: name), keeper.lowercased() != name.lowercased() {
+            return match(name: keeper)
+        }
 
         let cacheKey = name.lowercased()
         if let cached = matchCache[cacheKey] {

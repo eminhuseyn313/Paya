@@ -363,6 +363,10 @@ struct LiveDock: View {
         }
     }
 
+    /// Dec 30 (Emin's pick A · Kiçik zolaq): the rest block is one 64 pt strip, like Hevy.
+    /// Left: a small ring that empties with the rest time, in your heart-rate zone colour, with your pulse inside.
+    /// Middle: the time (green when ready, amber when overdue) and the next set. Right: +15 (hold for −15) and Skip.
+    /// Undo stays as a small button while the last set can still be undone.
     private var restingFullCard: some View {
         let mins = rest.secondsRemaining / 60
         let secs = rest.secondsRemaining % 60
@@ -370,82 +374,106 @@ struct LiveDock: View {
         let ready = advice?.state == .ready
         let overdue = advice?.state == .overdue
         let tint: Color = ready ? Pulse.positive : color
-        let skipIsQuiet = (advice != nil && !ready && !overdue)
-        let stateIcon = ready ? "checkmark.circle.fill" : (overdue ? "clock.badge.exclamationmark" : "clock")
-        let stateColor: Color = ready ? Pulse.positive : (overdue ? Pulse.warning : Pulse.textPrimary)
-        return VStack(spacing: 6) {
-            HStack(alignment: .center, spacing: 10) {
+        let timeColor: Color = ready ? Pulse.positive : (overdue ? Pulse.warning : Pulse.textPrimary)
+        let hr = LiveHRManager.shared
+        let zone = hr.currentZone
+        let ringColor: Color = zone?.color ?? tint
+        let left: Double = rest.totalSeconds > 0
+            ? max(0, min(1, Double(rest.secondsRemaining) / Double(rest.totalSeconds))) : 0
+        let stateWord = ready ? Tr.t("Ready") : (overdue ? Tr.t("Overdue") : Tr.t("Resting"))
+        return HStack(spacing: 12) {
+            ZStack {
+                Circle().stroke(Pulse.ink.opacity(0.14), lineWidth: 4)
+                Circle().trim(from: 0, to: CGFloat(left))
+                    .stroke(ringColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 1), value: rest.secondsRemaining)
+                VStack(spacing: 0) {
+                    Image(systemName: "heart.fill")
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : (zone?.color ?? Pulse.vitals))
+                    if let bpm = hr.currentBPM {
+                        Text(verbatim: "\(bpm)")
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                }
+            }
+            .frame(width: 48, height: 48)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: hr.currentBPM.map { b in (zone?.displayName ?? "") + " \(b)" } ?? Tr.t("Heart rate unavailable")))
+
+            VStack(alignment: .leading, spacing: 0) {
                 Text(String(format: "%d:%02d", mins, secs))
-                    .font(.pulse(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
-                    .foregroundColor(ready ? Pulse.positive : Pulse.textPrimary)
+                    .font(.pulse(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(timeColor)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Image(systemName: stateIcon)
-                            .font(.pulse(size: 17, weight: .bold))
-                        Text(verbatim: ready ? Tr.t("Ready") : (overdue ? Tr.t("Overdue") : Tr.t("Resting")))
-                            .font(.pulse(size: 17, weight: .bold))
-                    }
-                    .foregroundColor(stateColor)
-                }
-                Spacer(minLength: 0)
-            }
-
-            if rest.totalSeconds > 0 {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Pulse.ink.opacity(0.16))
-                        Capsule().fill(tint.opacity(0.85))
-                            .frame(width: geo.size.width * CGFloat(max(0, min(1, Double(rest.secondsRemaining) / Double(rest.totalSeconds)))))
-                            .animation(.linear(duration: 1), value: rest.secondsRemaining)
-                    }
-                }
-                .frame(height: 5)
-            }
-
-            // Dec 27 (backlog D+F "Z1–Z5 zone bar"): where your heart rate is, only when a watch or strap sends it.
-            LiveZoneBar()
-
-            HStack(spacing: 8) {
+                    .accessibilityLabel(Text(verbatim: stateWord + " " + String(format: "%d:%02d", mins, secs)))
                 if let preview = nextPreview {
                     Text(verbatim: preview)
-                        .font(.pulse(.headline))
-                        .foregroundColor(Pulse.textPrimary)
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
-                Spacer(minLength: 4)
-                if vm.undoTarget != nil {
-                    Button("Undo") { vm.undoLastLoggedSet() }
-                        .font(.pulse(.bodySm))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if vm.undoTarget != nil {
+                Button { vm.undoLastLoggedSet() } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                        .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textSecondary)
-                        .frame(minWidth: 52, minHeight: 44)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Undo")
             }
 
-            HStack(spacing: 12) {
-                restAdjustButton("−15", -15, "Subtract 15 seconds")
-                restAdjustButton("+15", 15, "Add 15 seconds")
-                Button {
-                    SmartRestCoach.shared.userStartedNextSet()
-                    rest.skip()
-                    Haptics.light()
-                } label: {
-                    Text(ready ? "Start set" : "Skip rest")
-                        .font(.pulse(size: 17, weight: .bold))
-                        .foregroundColor(skipIsQuiet ? Pulse.textPrimary : Pulse.onFill)
-                        .frame(maxWidth: .infinity, minHeight: 46)
-                        .background(skipIsQuiet ? Pulse.surfaceFallback : tint)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(Pulse.ink.opacity(skipIsQuiet ? 0.30 : 0), lineWidth: 1)
-                        )
-                }
-                .buttonStyle(PulsePress())
+            // +15; hold for −15.
+            Text(verbatim: "+15")
+                .font(.pulse(size: 17, weight: .bold)).monospacedDigit()
+                .foregroundColor(Pulse.textPrimary)
+                .frame(width: 56, height: 44)
+                .background(Pulse.ink.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+                .gesture(
+                    LongPressGesture(minimumDuration: 0.4)
+                        .exclusively(before: TapGesture())
+                        .onEnded { value in
+                            switch value {
+                            case .first: rest.add(-15); Haptics.medium()
+                            case .second: rest.add(15); Haptics.light()
+                            }
+                        }
+                )
+                .accessibilityElement()
+                .accessibilityLabel("Add 15 seconds")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { rest.add(15) }
+                .accessibilityAction(named: Text("Subtract 15 seconds")) { rest.add(-15) }
+
+            Button {
+                SmartRestCoach.shared.userStartedNextSet()
+                rest.skip()
+                Haptics.light()
+            } label: {
+                Text(verbatim: ready ? NCopy.t("Go", "Başla") : NCopy.t("Skip", "Keç"))
+                    .font(.pulse(size: 17, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
+                    .lineLimit(1)
+                    .padding(.horizontal, 14)
+                    .frame(minWidth: 64, minHeight: 44)
+                    .background(ready ? Pulse.positive : Pulse.positive.opacity(0.85))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
+            .buttonStyle(PulsePress())
+            .accessibilityLabel(ready ? "Start set" : "Skip rest")
         }
+        .frame(minHeight: 64)
     }
 
     private func restAdjustButton(_ title: String, _ seconds: Int, _ a11y: LocalizedStringKey) -> some View {
