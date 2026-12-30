@@ -19,6 +19,17 @@ nonisolated enum ExerciseDuplicates {
         "upright cable row": "Cable Upright Row",
         "decline smith press": "Smith Machine Decline Press",
         "barbell full squat": "Barbell Squat",
+        // Dec 30, second round: Emin kept the Paya copy (it has the 3D clip); it also gets the photo (ExerciseImageOverrides).
+        "leverage incline chest press": "Incline Chest Press Machine",
+        "thigh abductor": "Hip Abduction Machine (Glute Abductor)",
+        "low cable crossover": "Low Cable Fly",
+        "one-legged cable kickback": "Cable Glute Kickback",
+        "standing cable wood chop": "Cable Woodchop",
+        "air bike": "Bicycle Crunch",
+        "knee/hip raise on parallel bars": "Captain's Chair Leg Raise",
+        "shoulder press - with bands": "Resistance Band Overhead Press",
+        "cat stretch": "Cat Cow",
+        "hyperextensions (back extensions)": "45-Degree Hip Extension",
     ]
 
     /// The kept name when `name` is a removed copy, else nil.

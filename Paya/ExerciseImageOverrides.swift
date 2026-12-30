@@ -21,6 +21,17 @@ enum ExerciseImageOverrides {
         "pec deck": "Butterfly",
         "reverse-grip ez bar curl": "Reverse_Barbell_Curl",
         "one-arm rope triceps pushdown": "Cable_One_Arm_Tricep_Extension",
+        // Dec 30: kept copies of library duplicates get the removed copy's photo (ExerciseDuplicates).
+        "incline chest press machine": "Leverage_Incline_Chest_Press",
+        "hip abduction machine (glute abductor)": "Thigh_Abductor",
+        "low cable fly": "Low_Cable_Crossover",
+        "cable glute kickback": "One-Legged_Cable_Kickback",
+        "cable woodchop": "Standing_Cable_Wood_Chop",
+        "bicycle crunch": "Air_Bike",
+        "captain's chair leg raise": "Knee_Hip_Raise_On_Parallel_Bars",
+        "resistance band overhead press": "Shoulder_Press_-_With_Bands",
+        "cat cow": "Cat_Stretch",
+        "45-degree hip extension": "Hyperextensions_Back_Extensions",
     ]
 
     @MainActor
