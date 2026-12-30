@@ -246,6 +246,7 @@ struct TrainLinkRow: View {
     let title: String
     var value: String? = nil
     var dot = false
+    var grouped = false   // Dec 30: inside a TrainRowGroup card (one card, hairlines between rows)
     let action: () -> Void
 
     var body: some View {
@@ -263,10 +264,36 @@ struct TrainLinkRow: View {
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 52)
-            .pulseSurface(padding: 0)
+            .modifier(TrainRowSurface(grouped: grouped))
             .contentShape(Rectangle())
         }
         .buttonStyle(PulsePress())
+    }
+}
+
+/// A row draws its own card unless it sits in a TrainRowGroup.
+struct TrainRowSurface: ViewModifier {
+    let grouped: Bool
+    func body(content: Content) -> some View {
+        if grouped { content } else { content.pulseSurface(padding: 0) }
+    }
+}
+
+/// Dec 30 (Emin: "Bad design still"): rows sit together in ONE card with hairlines, like the approved
+/// Məşq mock and Apple Settings, instead of a tall stack of same-looking separate cards.
+struct TrainRowGroup<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group(subviews: content) { rows in
+                ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
+                    if i > 0 { Divider().padding(.leading, 58) }
+                    row
+                }
+            }
+        }
+        .pulseSurface(padding: 0)
     }
 }
 

@@ -332,7 +332,7 @@ struct WhatToEatCard: View {
                 let leftP = max(0, Int((targetP - eatenP).rounded()))
                 let leftK = max(0, Int((appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0)).rounded()))
                 let meal = list[index % list.count]
-                let n = meal.map(\.nutrients).reduce(FoodNutrients.zero, +)
+                let n = meal.map(\.nutrients).reduce(FoodNutrients.zero) { $0 + $1 }
                 Text(verbatim: NCopy.t("What should I eat today?", "Bu gün nə yeyim?"))
                     .font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
                 HStack(spacing: 24) {

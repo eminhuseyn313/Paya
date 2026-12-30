@@ -884,36 +884,57 @@ struct PulseTrainView: View {
     /// Dec 30 Məşq redesign (mock v2 "1 · Məşq", Emin: "Dizayn: Bəyəndim"): the other program days,
     /// short rows (one Qızınma, mobility check) and one Qeydlər card. Then the fold with the other cards.
     private func mesqLowerSection(vm: TrainViewModel) -> some View {
-        VStack(spacing: 10) {
-            TrainProgramDays(days: vm.availableDays, selectedCode: vm.selectedDay.code) { day in
-                withAnimation(Pulse.Motion.standard) { vm.switchDay(to: day, context: modelContext) }
+        // Dec 30 (Emin: "Bad design still"): the approved mock's order. Program tiles, then the
+        // rows grouped into two cards (prep, then plan/progress/library). Nothing removed; 16 between blocks.
+        let libCount = ExerciseDatabase.shared.exercises.count
+        return VStack(spacing: 0) {
+            Group {
+                TrainProgramDays(days: vm.availableDays, selectedCode: vm.selectedDay.code,
+                                 onSelect: { day in
+                                     withAnimation(Pulse.Motion.standard) { vm.switchDay(to: day, context: modelContext) }
+                                 },
+                                 onAll: { withAnimation(Pulse.Motion.standard) { section = .program } })
+                TrainRowGroup {
+                    TrainShortRow(icon: "flame.fill", tint: Pulse.energyText, title: NCopy.t("Warm-up", "Qızınma"),
+                                  value: NCopy.f("%lld min", "%lld dəq",
+                                                 DynamicWarmup.routine(dayName: vm.selectedDay.name, exercises: vm.orderedExercises).totalMinutes)) {
+                        showWarmupSheet = true
+                    }
+                    TrainShortRow(icon: "figure.flexibility", tint: Pulse.hydration,
+                                  title: NCopy.t("Mobility check", "Hərəkətlilik yoxlaması"),
+                                  value: hasTodaysMobilityCheckIn ? NCopy.t("Done", "Edildi") : NCopy.t("10 sec", "10 san"),
+                                  dot: !hasTodaysMobilityCheckIn) { showMobilityCheckIn = true }
+                    // Dec 30 (Emin: "Yol: B", "İkisi də: Bəli"): quiet other apps during a workout.
+                    TrainShortRow(icon: "moon.fill", tint: Pulse.aiText,
+                                  title: NCopy.t("Quiet apps in workouts", "Məşqdə tətbiqləri sustur"),
+                                  value: focusSetUp ? NCopy.t("On", "Açıq") : NCopy.t("3 steps", "3 addım"),
+                                  dot: !focusSetUp) { showFocusSettings = true }
+                }
+                TrainRowGroup {
+                    TrainShortRow(icon: "list.bullet.clipboard.fill", tint: Pulse.energyText,
+                                  title: NCopy.t("Plan & coach", "Plan və məşqçi"),
+                                  dot: vm.currentAdjustment != nil) {
+                        withAnimation(Pulse.Motion.standard) { section = .program }
+                    }
+                    TrainShortRow(icon: "chart.line.uptrend.xyaxis", tint: Pulse.aiText,
+                                  title: NCopy.t("My journey", "Mənim yolum")) { showJourney = true }
+                    TrainShortRow(icon: "books.vertical.fill", tint: Pulse.hydration,
+                                  title: NCopy.t("Exercise library", "Hərəkət kitabxanası"),
+                                  value: libCount > 0 ? libCount.formatted() : nil) { showLibrary = true }
+                }
+                TrainNotesCard(onDeloadChanged: {
+                    Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
+                })
+                TrainReturnedCards()   // the fold: mood check, week plan, last workout
             }
-            TrainShortRow(icon: "flame.fill", tint: Pulse.energyText, title: NCopy.t("Warm-up", "Qızınma"),
-                          value: NCopy.f("%lld min", "%lld dəq",
-                                         DynamicWarmup.routine(dayName: vm.selectedDay.name, exercises: vm.orderedExercises).totalMinutes)) {
-                showWarmupSheet = true
-            }
-            TrainShortRow(icon: "figure.flexibility", tint: Pulse.hydration,
-                          title: NCopy.t("Mobility check", "Hərəkətlilik yoxlaması"),
-                          value: hasTodaysMobilityCheckIn ? NCopy.t("Done", "Edildi") : NCopy.t("10 sec", "10 san"),
-                          dot: !hasTodaysMobilityCheckIn) { showMobilityCheckIn = true }
-            // Dec 30 (Emin: "Yol: B", "İkisi də: Bəli"): quiet other apps during a workout.
-            TrainShortRow(icon: "moon.fill", tint: Pulse.aiText,
-                          title: NCopy.t("Quiet apps in workouts", "Məşqdə tətbiqləri sustur"),
-                          value: focusSetUp ? NCopy.t("On", "Açıq") : NCopy.t("3 steps", "3 addım"),
-                          dot: !focusSetUp) { showFocusSettings = true }
-            TrainNotesCard(onDeloadChanged: {
-                Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
-            })
-            TrainReturnedCards()   // the fold: mood check, week plan, last workout
+            .homeSlot()
         }
     }
 
     private func trainBelowList(vm: TrainViewModel) -> some View {
         let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
         let counts = TrainMuscles.setCounts(exercises)
-        let libCount = ExerciseDatabase.shared.exercises.count
-        return VStack(spacing: 10) {
+        return VStack(spacing: 0) {
             if !counts.isEmpty {
                 HStack(spacing: 8) {
                     TrainMuscleChips(counts: counts, color: vm.selectedDay.color) { showTrainMuscles = true }
@@ -927,13 +948,6 @@ struct PulseTrainView: View {
                     .accessibilityLabel(Text(Tr.t("Muscles today")))
                 }
             }
-            TrainLinkRow(icon: "list.bullet.clipboard.fill", tint: Pulse.energyText, title: Tr.t("Plan & Coach"),
-                         dot: vm.currentAdjustment != nil) {
-                withAnimation(Pulse.Motion.standard) { section = .program }
-            }
-            MyJourneyRow(onOpen: { showJourney = true })
-            TrainLinkRow(icon: "books.vertical.fill", tint: Pulse.hydration, title: Tr.t("Exercise library"),
-                         value: libCount > 0 ? libCount.formatted() : nil) { showLibrary = true }
         }
     }
 

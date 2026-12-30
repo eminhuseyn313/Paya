@@ -219,7 +219,7 @@ enum NotifyFacts {
         let pid = ActiveProfile.id
         let start = Calendar.current.startOfDay(for: .now)
         let d = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.profileId == pid && $0.date >= start && $0.isCompleted })
-        let paya = ((try? context.fetch(d)) ?? []).map { $0.date.addingTimeInterval(Double(max(1, $0.durationMinutes)) * 60) }
+        let paya = ((try? context.fetch(d)) ?? []).filter { GymWeek.isGym($0) }.map { $0.date.addingTimeInterval(Double(max(1, $0.durationMinutes)) * 60) }
         return (paya + otherAppWorkoutEnds).max()
     }
 
@@ -295,8 +295,12 @@ enum NotifyFacts {
             if !s.isEmpty { stood = s.contains { $0.value == HKCategoryValueAppleStandHour.stood.rawValue } }
         }
         let paya = Bundle.main.bundleIdentifier ?? "paya"
+        let gymTypes: Set<HKWorkoutActivityType> = [.traditionalStrengthTraining, .functionalStrengthTraining,
+                                                     .highIntensityIntervalTraining, .crossTraining, .coreTraining]
         let workouts = await samples(HKObjectType.workoutType(), from: dayStart)
             .filter { !$0.sourceRevision.source.bundleIdentifier.hasPrefix(paya) }   // Paya's own come from SwiftData
+            .compactMap { $0 as? HKWorkout }
+            .filter { gymTypes.contains($0.workoutActivityType) }   // Dec 30: walks/runs don't make after-workout doses due
             .map { $0.endDate.timeIntervalSince1970 }
         var daylight: Double? = nil
         if let t = HKObjectType.quantityType(forIdentifier: .timeInDaylight) {

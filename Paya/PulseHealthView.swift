@@ -908,19 +908,19 @@ struct PulseHealthView: View {
 
     /// Rows: Hərəkət, Bədən, Vəziyyət jurnalı, Cihazlar və xatırlatmalar, Ekspertlər (sleep lives in the Yuxu ring).
     private var eRows: some View {
-        VStack(spacing: 8) {
+        TrainRowGroup {   // Dec 30: one card with hairlines, not 6 look-alike cards
             TrainLinkRow(icon: "figure.walk", tint: Color(hex: "FF7A45"), title: Tr.t("Movement"),
-                         value: vm.applHealthSteps.map { HS.num($0) }) { eSheet = .movement }
+                         value: vm.applHealthSteps.map { HS.num($0) }, grouped: true) { eSheet = .movement }
             TrainLinkRow(icon: "figure.arms.open", tint: Color(hex: "2DD4BF"), title: Tr.t("Body"),
-                         value: hasAnyWellnessInput ? "\(Int(wellnessScore))" : nil) { eSheet = .body }
+                         value: hasAnyWellnessInput ? "\(Int(wellnessScore))" : nil, grouped: true) { eSheet = .body }
             TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Condition log"),
-                         value: trendCount > 0 ? "\(trendCount)" : nil) { eSheet = .condition }
+                         value: trendCount > 0 ? "\(trendCount)" : nil, grouped: true) { eSheet = .condition }
             TrainLinkRow(icon: "applewatch", tint: Color(hex: "60A5FA"), title: Tr.t("Devices and reminders"),
-                         value: HSDevices.count > 0 ? "\(HSDevices.count)" : nil) { eSheet = .devices }
-            TrainLinkRow(icon: "person.2.fill", tint: Pulse.textSecondary, title: Tr.t("Experts, questions and your week")) { eSheet = .experts }
+                         value: HSDevices.count > 0 ? "\(HSDevices.count)" : nil, grouped: true) { eSheet = .devices }
+            TrainLinkRow(icon: "person.2.fill", tint: Pulse.textSecondary, title: Tr.t("Experts, questions and your week"), grouped: true) { eSheet = .experts }
             // Dec 27 (Emin's pick 2 B): "Harada olduğun" = you compared with people your age, from cards Paya already has.
             TrainLinkRow(icon: "chart.bar.xaxis", tint: Pulse.positive,
-                         title: NCopy.t("Where you stand", "Harada olduğun")) { eSheet = .standing }
+                         title: NCopy.t("Where you stand", "Harada olduğun"), grouped: true) { eSheet = .standing }
         }
     }
 

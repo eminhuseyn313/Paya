@@ -72,33 +72,48 @@ struct TrainProgramDays: View {
 
     private var others: [DaySnapshot] { days.filter { $0.code != selectedCode } }
 
+    var onAll: (() -> Void)? = nil
+
     var body: some View {
         if !others.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                // Dec 30: today's day is the card above, so this list is the other days.
-                Text(verbatim: NCopy.t("OTHER DAYS", "DİGƏR GÜNLƏR"))
-                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                ForEach(others, id: \.code) { day in
-                    Button { Haptics.light(); onSelect(day) } label: {
-                        HStack(spacing: 12) {
-                            RoundedRectangle(cornerRadius: 2).fill(day.color).frame(width: 4, height: 36)
-                            VStack(alignment: .leading, spacing: 2) {
+            // Dec 30 (Emin: "Bad design still"): the approved mock's "Proqramın" tiles, 2 per row,
+            // instead of full-width list cards. A tap still shows that day above.
+            VStack(alignment: .leading, spacing: HomeSpace.gridGap) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: NCopy.t("Your program", "Proqramın"))
+                        .font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    if let onAll {
+                        Button { Haptics.light(); onAll() } label: {
+                            Text(verbatim: NCopy.t("All", "Hamısı"))
+                                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.energyText)
+                                .frame(minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: HomeSpace.gridGap),
+                                    GridItem(.flexible(), spacing: HomeSpace.gridGap)],
+                          spacing: HomeSpace.gridGap) {
+                    ForEach(others, id: \.code) { day in
+                        Button { Haptics.light(); onSelect(day) } label: {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Capsule().fill(day.color).frame(width: 24, height: 4)
                                 Text(verbatim: DayText.name(day.name))
-                                    .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                                    .lineLimit(1)
+                                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                    .lineLimit(1).minimumScaleFactor(0.85)
                                 Text(verbatim: firstMoves[day.code] ?? DayText.focus(day.focus))
                                     .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                                    .lineLimit(1)
+                                    .lineLimit(2).multilineTextAlignment(.leading)
+                                Spacer(minLength: 0)
                             }
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right")
-                                .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+                            .padding(HomeSpace.gridGap)
+                            .pulseSurface(padding: 0)
+                            .contentShape(Rectangle())
                         }
-                        .padding(.horizontal, 14).frame(minHeight: 60)
-                        .pulseSurface(padding: 0)
-                        .contentShape(Rectangle())
+                        .buttonStyle(PulsePress())
                     }
-                    .buttonStyle(PulsePress())
                 }
             }
             .task(id: days.map(\.code).joined()) { loadFirstMoves() }
@@ -124,10 +139,11 @@ struct TrainShortRow: View {
     let title: String
     var value: String? = nil
     var dot = false
+    var grouped = true
     let action: () -> Void
 
     var body: some View {
-        TrainLinkRow(icon: icon, tint: tint, title: title, value: value, dot: dot, action: action)
+        TrainLinkRow(icon: icon, tint: tint, title: title, value: value, dot: dot, grouped: grouped, action: action)
     }
 }
 

@@ -547,8 +547,11 @@ enum DoseStore {
     static func workoutDoneToday(context: ModelContext) -> Bool {
         let pid = ActiveProfile.id
         let start = Calendar.current.startOfDay(for: .now)
-        let d = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.profileId == pid && $0.date >= start && $0.isCompleted })
-        return ((try? context.fetchCount(d)) ?? 0) > 0
+        // Dec 30: gym sessions only (Emin: "Why this notification?" — a walk made the after-workout whey due).
+        // Same rule as the week count: Paya's own sessions, plus Apple Fitness strength workouts.
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? .distantFuture
+        let d = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.profileId == pid && $0.date >= start && $0.date < end && $0.isCompleted })
+        return ((try? context.fetch(d)) ?? []).contains { GymWeek.isGym($0) }
     }
 
     private static func todayHealthLog(context: ModelContext) -> HealthLog? {

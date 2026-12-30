@@ -169,7 +169,8 @@ struct BehaviorRecoveryCard: View {
                     .frame(width: 76, height: 76)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(NCopy.f("%lld of %lld days logged", "%lld/%lld gün qeyd edildi", done, goal))
-                    Text(verbatim: NCopy.t("days logged", "gün qeyd edildi"))
+                    // Dec 30: "2/14" meant nothing on its own; say what the 14 days are for.
+                    Text(verbatim: NCopy.f("%lld days to your first result", "Nəticəyə %lld gün qalıb", goal - done))
                         .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                     Button { showTags = true; Haptics.select() } label: {
                         Text(verbatim: NCopy.t("Log today", "Bu günü qeyd et"))
@@ -203,14 +204,16 @@ struct BehaviorRecoveryCard: View {
                 }
             }
 
-            // Footer
-            HStack(spacing: 4) {
-                Image(systemName: "info.circle")
-                    .font(.pulse(.caption))
-                Text("Correlation, not causation. Based on your data only.")
-                    .font(.pulse(.caption))
+            // Footer: only once there are patterns to read (Dec 30, Emin: extra text on Sağlamlıq).
+            if !insights.isEmpty {
+                HStack(spacing: 4) {
+                    Image(systemName: "info.circle")
+                        .font(.pulse(.caption))
+                    Text("Correlation, not causation. Based on your data only.")
+                        .font(.pulse(.caption))
+                }
+                .foregroundColor(Pulse.textTertiary)
             }
-            .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
         .task {

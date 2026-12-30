@@ -134,8 +134,20 @@ struct TodayState: Equatable {
                         forecast: FlareForecastEngine.Forecast?,
                         enabled: Bool) -> Bool {
         guard enabled, let a = assessment else { return false }
-        return a.level != .low || forecast?.trajectory == .worsening
+        // Dec 30 (Emin: "Recovery indicator seems illogical"): Hazırlıq 40 + "rest today" on a gym day after
+        // 8:45 sleep. The old rule called any non-low risk, or just a worsening trend, a flare; air quality,
+        // noise, pressure or pollen alone could do it. Now a flare needs a body signal (heart, HRV, sleep,
+        // pain, temperature, breathing) AND an elevated level, or reported joint pain. Weather alone never.
+        let bodySignals = a.factors.filter { bodyIcons.contains($0.icon) }
+        guard !bodySignals.isEmpty else { return false }
+        if a.level == .elevated || a.level == .high { return true }
+        let painReported = a.factors.contains { $0.icon == "figure.walk.motion" && $0.severity >= 2 }
+        return a.level == .moderate && (painReported || forecast?.trajectory == .worsening && bodySignals.count >= 2)
     }
+
+    /// Flare factors that come from the body itself (not weather, air, noise or the training log).
+    static let bodyIcons: Set<String> = ["heart.fill", "waveform.path.ecg", "moon.zzz.fill", "figure.walk.motion",
+                                         "chart.line.uptrend.xyaxis", "lungs.fill", "thermometer.medium"]
 }
 
 extension AppState {
