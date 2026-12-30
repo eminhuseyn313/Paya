@@ -12,7 +12,7 @@ struct MoreCardsFold<Content: View>: View {
     @State private var open = false
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: HomeSpace.cardGap) {   // Dec 30: same 16 pt as between all cards
             Button { withAnimation(Pulse.Motion.standard) { open.toggle() }; Haptics.select() } label: {
                 HStack {
                     Text(verbatim: NCopy.t("More cards", "Daha çox kart"))
@@ -37,13 +37,13 @@ struct HomeReturnedCards: View {
     @State private var showBrief = false
 
     var body: some View {
-        VStack(spacing: Pulse.homeGap) {
+        VStack(spacing: 0) {   // Dec 30: each card brings its own gap (.homeSlot), hidden ones none
             // Dec 30 (still "Səhər xülasəsi · Xoş gördük" at 15:35): the brief sits on Home in the morning;
             // after noon it moves into "Daha çox kart", still one tap away.
             let morning = Calendar.current.component(.hour, from: .now) < 12
-            if morning { MorningBriefHeroCard(onOpen: { showBrief = true }) }
-            MilestoneCelebrationCard()
-            if !appState.isTrainingDay { RestDayCard(readinessScore: appState.todayState.score) }
+            if morning { MorningBriefHeroCard(onOpen: { showBrief = true }).homeSlot() }
+            MilestoneCelebrationCard().homeSlot()
+            if !appState.isTrainingDay { RestDayCard(readinessScore: appState.todayState.score).homeSlot() }
             MoreCardsFold {
                 if !morning { MorningBriefHeroCard(onOpen: { showBrief = true }) }
                 MomentumCard()

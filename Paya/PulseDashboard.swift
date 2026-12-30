@@ -200,7 +200,7 @@ struct PulseDashboardView: View {
             atmosphericBackground
 
             ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: Pulse.homeGap) {
+                LazyVStack(spacing: 0) {   // Dec 30: gaps come from .homeSlot(), so hidden cards leave no hole
 
                     VStack(spacing: 0) {
                         // 1. Greeting (Dec 30: the dose card sits in the same block, so a hidden one adds no gap)
@@ -219,54 +219,60 @@ struct PulseDashboardView: View {
                         // Backlog T5 · Home A (Emin, 24 Dec): a dose due now sits on top; hidden otherwise.
                         HomeDoseDueCard()
                     }
+                    .homeSlot()
 
                     // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
-                    if adaptiveProfile.isLearning(now: .now) { learningPill }
+                    if adaptiveProfile.isLearning(now: .now) { learningPill.homeSlot() }
                     // 4-week Check-up made in the background: a small pill, at most once a day.
-                    CheckupReadyPill { showCheckup = true }
+                    CheckupReadyPill { showCheckup = true }.homeSlot()
                     // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
                     // Dec 30 (Emin, Home B): body left, today's numbers right (sleep added), one "+ Əlavə et".
                     VStack(spacing: 0) {
                         HomeBodyHero(top: AnyView(heroChips), side: AnyView(homeStatColumn), addActions: homeAddActions)
                         IllnessWatchCard()
                     }
+                    .homeSlot()
                     // Same Hazırlıq number as the hero (it printed the raw engine score: "Hazırlıq 80" next to the hero's 40).
-                    ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D8
-                    primaryAction
+                    // Dec 30: the walk / start button belongs to the load card above it (12 pt), not a floating item.
+                    VStack(spacing: HomeSpace.attached) {
+                        ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D8
+                        primaryAction
+                    }
+                    .homeSlot()
                     // Backlog wave 4 · 4A: the week strip with day status + Start (keeps everything HomeWeekCard showed).
-                    WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 })
-                    WeekReviewCard(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D16 · G3 B (same number as the load ring)
-                    AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
-                    FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
+                    WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 }).homeSlot()
+                    WeekReviewCard(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil).homeSlot()   // Noop D16 · G3 B (same number as the load ring)
+                    AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }.homeSlot()
+                    FriendStatusStrip().homeSlot()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
                     // Backlog GG 11A (Dec 26): carousel; first card is the Gym Duo card (3A duel / 3B board), unchanged,
                     // then one card per group challenge, then "+ New challenge".
                     // Dec 30: Gym Duo back as its own card (it disappeared inside the carousel), then group challenges.
-                    CrewHomeCard()
-                    ChallengeCarousel()
-                    WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
-                    homeTiles
+                    CrewHomeCard().homeSlot()
+                    ChallengeCarousel().homeSlot()
+                    WeeklyDuelCard().homeSlot()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
+                    homeTiles.homeSlot()
                     // Dec 30 (Emin, "Plus düymələri: Bir düymə"): the Log row (Yemək · Çəki · Su · Hiss) is inside "+ Əlavə et" on the body card.
-                    homeList
+                    homeList.homeSlot()
 
                     // Brought back on Emin's "Do all" (24 Dec): the daily "why" pattern card and the
                     // Share cards row, as they were on Home before 20 Dec. Nothing else moved.
-                    DailyWhyCard()
-                    ShareCardsRow()
-                    HomeReturnedCards()   // Dec 24 "everything": hidden cards back (repeats in a fold-out)
+                    DailyWhyCard().homeSlot()
+                    ShareCardsRow().homeSlot()
+                    HomeReturnedCards().homeSlot()   // Dec 24 "everything": hidden cards back (repeats in a fold-out)
 
                     // Cards the adaptive composer still adds on some days (tips, lessons, invites,
                     // weekly check-in, first weeks). Everything else above is fixed, as in the prototype.
                     ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
-                        if Self.keepsOwnCard(item.slot) { slotView(item) }
+                        if Self.keepsOwnCard(item.slot) { slotView(item).homeSlot() }
                     }
 
                     // One gentle check-in prompt (before noon, once a day). Everything that used to hide
                     // under "More for today" now lives on its own tab (brief section 5).
-                    if checkInDue { checkInCard }
+                    if checkInDue { checkInCard.homeSlot() }
 
-                    Spacer().frame(height: 56)
+                    Spacer().frame(height: 16)   // Dec 30: the inset and margins below already clear the tab bar
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)
             }
 .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
             .contentMargins(.bottom, 20, for: .scrollContent)   // keeps the last card clear of the tab bar
@@ -1473,7 +1479,7 @@ extension PulseDashboardView {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
-            .padding(14)
+            .padding(HomeSpace.cardPadding)
             .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
             .contentShape(Rectangle())
         }
@@ -1504,7 +1510,7 @@ extension PulseDashboardView {
         }
         let record = memo.record
         let flare = viewModel.flareForecast?.level ?? viewModel.flareAssessment?.level
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: HomeSpace.gridGap), GridItem(.flexible(), spacing: HomeSpace.gridGap)], spacing: HomeSpace.gridGap) {
             tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", num1($0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
             tile(Tr.t("Record"), recordValue(record), record.map { ($0.components(separatedBy: ":").first ?? $0) + (adaptiveProfile.level == .advanced ? " · " + Tr.t("est. max") : "") },
                  Color(hex: "F5B544")) { selectedTab = 4 }
