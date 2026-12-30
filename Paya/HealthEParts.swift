@@ -173,6 +173,8 @@ struct HealthAdviceRow<MenuItems: View>: View {
             .accessibilityLabel(Text(Tr.t("More")))
         }
         .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Pulse.surfaceFallback))
+        // Dec 30 (Emin's screenshot, red circle): the flat fill made this row look unboxed and stuck to the
+        // Qida əlavələri card above. Same card surface as the cards around it now.
+        .pulseSurface(padding: 0)
     }
 }

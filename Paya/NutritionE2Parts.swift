@@ -17,6 +17,20 @@ enum NutritionE2 {
         return n == "supplement" || n == "əlavə" || n.hasPrefix("supplement")
     }
 
+    /// Dec 30 (Emin: "icons are not matching", a boiled egg showed a black oval): the same picture the food
+    /// has in the food list, found by its name. nil when the name isn't a catalog food (then `icon(for:)`).
+    @MainActor static func emoji(for food: String) -> String? {
+        let name = (food.components(separatedBy: " ·").first ?? food).trimmingCharacters(in: .whitespaces).lowercased()
+        guard !name.isEmpty else { return nil }
+        if let hit = emojiMemo[name] { return hit.isEmpty ? nil : hit }
+        let match = QuickFoodCatalog.all.first { $0.name.lowercased() == name }
+            ?? QuickFoodCatalog.all.first { f in f.aliases.contains { $0.lowercased() == name } }
+            ?? QuickFoodCatalog.all.first { FoodLabel.name($0.name).lowercased() == name }
+        emojiMemo[name] = match?.emoji ?? ""
+        return match?.emoji
+    }
+    @MainActor private static var emojiMemo: [String: String] = [:]
+
     static func icon(for food: String) -> String {
         let n = food.lowercased()
         if n.contains("whey") || n.contains("protein") || n.contains("shake") || n.contains("kokteyl") { return "takeoutbag.and.cup.and.straw.fill" }
@@ -282,8 +296,14 @@ struct NutritionClockLine: View {
                 lineDot(color: tint, filled: past)
                 Button { detailMeal = meal } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: NutritionE2.icon(for: meal.food))
-                            .font(.pulse(size: 20, weight: .semibold)).foregroundColor(Color(hex: "0B0E14"))
+                        Group {
+                            if let emoji = NutritionE2.emoji(for: meal.food) {
+                                Text(verbatim: emoji).font(.system(size: 26))
+                            } else {
+                                Image(systemName: NutritionE2.icon(for: meal.food))
+                                    .font(.pulse(size: 20, weight: .semibold)).foregroundColor(Color(hex: "0B0E14"))
+                            }
+                        }
                             .frame(width: 48, height: 48)
                             .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(RadialGradient(colors: [tint, tint.opacity(0.45)], center: UnitPoint(x: 0.3, y: 0.25), startRadius: 2, endRadius: 40)))

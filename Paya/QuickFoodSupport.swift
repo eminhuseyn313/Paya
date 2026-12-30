@@ -121,7 +121,29 @@ enum FoodMemoryStore {
     static func all() -> [FoodMemoryEntry] {
         guard let d = UserDefaults.standard.data(forKey: key),
               let list = try? JSONDecoder().decode([FoodMemoryEntry].self, from: d) else { return [] }
-        return list
+        // Dec 30 (Emin's screenshot "4 eggs (200 g)"): portions saved before the Azerbaijani unit words
+        // keep their English text. Rebuild "N unit(s) (G g)" in the app language when it reads.
+        return list.map { e in
+            var e = e
+            e.amountText = relabel(e.amountText, liquid: e.isLiquid)
+            return e
+        }
+    }
+
+    /// "4 eggs (200 g)" -> "4 yumurta (200 q)" in Azerbaijani. Anything else is left as it is.
+    static func relabel(_ text: String, liquid: Bool) -> String {
+        guard PortionUnitAz.isOn else { return text }
+        let parts = text.split(separator: " ", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let qty = Double(parts[0].replacingOccurrences(of: ",", with: ".")),
+              let open = parts[1].firstIndex(of: "("), let close = parts[1].lastIndex(of: ")"), open < close else { return text }
+        var unit = parts[1][..<open].trimmingCharacters(in: .whitespaces)
+        let inside = parts[1][parts[1].index(after: open)..<close]
+        guard let grams = Double(inside.split(separator: " ").first.map(String.init)?.replacingOccurrences(of: ",", with: ".") ?? "") else { return text }
+        if PortionUnitAz.word[unit] == nil, unit.hasSuffix("s"), PortionUnitAz.word[String(unit.dropLast())] != nil {
+            unit = String(unit.dropLast())
+        }
+        guard PortionUnitAz.word[unit] != nil else { return text }
+        return FoodTextParser.amountText(quantity: qty, unit: unit, grams: grams, liquid: liquid)
     }
 
     static func ranked(limit: Int = 12) -> [FoodMemoryEntry] {
