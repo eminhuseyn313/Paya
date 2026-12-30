@@ -50,6 +50,8 @@ struct PulseTrainView: View {
     @State private var showAddExerciseForToday = false
     /// Dec 30: "Add exercise" tapped in the exercise list; the picker opens after that list has closed.
     @State private var addAfterListCloses = false
+    @State private var showEmptyWorkoutPicker = false   // Dec 30: "Boş məşq başla"
+    @State private var showWarmupSheet = false          // Dec 30: one Qızınma sheet
     @AppStorage("paya_live_music_bar") private var showMusicBar = false
     @State private var showMobilityCheckIn = false
     @State private var hasTodaysMobilityCheckIn = false
@@ -212,13 +214,8 @@ struct PulseTrainView: View {
 
                 // Hero day card
                 pulseDayHero(vm: vm)
-                AdaptiveWorkoutNote()
-
-                // Deload alert (under the day, so the plan is seen first)
-                DeloadCard(onChanged: {
-                    Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
-                })
-                TrainReturnedCards()   // Dec 24 "everything": warm-up, volume check (+ fold-out)
+                // Dec 30 (tester: "Start empty workout tapa bilmədim"): a workout with no plan.
+                TrainEmptyWorkoutButton { showEmptyWorkoutPicker = true }
 
             } else if appState.flareEngineEnabled && appState.isFlareDay {
                 FlareNotice(text: appState.flareWarningText)
@@ -251,6 +248,7 @@ struct PulseTrainView: View {
                 exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
                 if !vm.isSessionActive { trainBelowList(vm: vm) }
             }
+            if !vm.isSessionActive { mesqLowerSection(vm: vm) }
 
 
             }   // end workout section
@@ -678,6 +676,19 @@ struct PulseTrainView: View {
             .sheet(isPresented: $showRetroactiveLog) {
                 RetroactiveWorkoutView()
             }
+            .sheet(isPresented: $showEmptyWorkoutPicker) {
+                // Dec 30: empty workout — pick the first move, the session starts; "Add exercise" adds the rest.
+                LibraryPickerSheet(addedNames: []) { picked in
+                    guard let vm, !vm.isSessionActive else { return }
+                    vm.startEmptyWorkout(first: picked, appState: appState, context: modelContext)
+                    sessionExcluded.removeAll(); hiddenExerciseIds.removeAll()
+                    section = .workout
+                    Haptics.success()
+                }
+            }
+            .sheet(isPresented: $showWarmupSheet) {
+                if let vm { TrainWarmupSheet(vm: vm) }
+            }
             .confirmationDialog("Flare day", isPresented: $showFlareToggle, titleVisibility: .visible) {
                 Button(appState.isFlareDay ? Tr.t("Turn off flare day") : Tr.t("Turn on flare day")) {
                     appState.isFlareDay.toggle()
@@ -720,7 +731,7 @@ struct PulseTrainView: View {
             hasTodaysMobilityCheckIn = MobilityStore.todaysCheckIn(context: modelContext) != nil
             let viewModel = vm
             WatchSessionManager.shared.onSetLogged = { [weak viewModel] w, r in viewModel?.logSetFromWatch(weightKg: w, reps: r, context: modelContext) }
-            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.selectedDay.name, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
+            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.sessionTitle, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
             WatchSessionManager.shared.onAddWarmupsRequested = { [weak viewModel] in viewModel?.addWarmupsFromWatch() }
             WatchSessionManager.shared.onNoteReceived = { [weak viewModel] text in viewModel?.appendWatchNote(text) }
             WatchSessionManager.shared.pushPreferences(prefersLbs: appState.profile.prefersLbs)
@@ -753,7 +764,7 @@ struct PulseTrainView: View {
             }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             vm?.reloadDays(context: modelContext)
-            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.selectedDay.name, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
+            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.sessionTitle, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
             if appState.activeTab == 1 || appState.isSessionActive {
                 Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
             }
@@ -865,6 +876,29 @@ struct PulseTrainView: View {
     }
 
     /// Under the list: muscle chips with set counts (→ full view), then Plan və Məşqçi, Mənim yolum, library.
+    /// Dec 30 Məşq redesign (mock v2 "1 · Məşq", Emin: "Dizayn: Bəyəndim"): the other program days,
+    /// short rows (one Qızınma, mobility check) and one Qeydlər card. Then the fold with the other cards.
+    private func mesqLowerSection(vm: TrainViewModel) -> some View {
+        VStack(spacing: 10) {
+            TrainProgramDays(days: vm.availableDays, selectedCode: vm.selectedDay.code) { day in
+                withAnimation(Pulse.Motion.standard) { vm.switchDay(to: day, context: modelContext) }
+            }
+            TrainShortRow(icon: "flame.fill", tint: Pulse.energyText, title: NCopy.t("Warm-up", "Qızınma"),
+                          value: NCopy.f("%lld min", "%lld dəq",
+                                         DynamicWarmup.routine(dayName: vm.selectedDay.name, exercises: vm.orderedExercises).totalMinutes)) {
+                showWarmupSheet = true
+            }
+            TrainShortRow(icon: "figure.flexibility", tint: Pulse.hydration,
+                          title: NCopy.t("Mobility check", "Hərəkətlilik yoxlaması"),
+                          value: hasTodaysMobilityCheckIn ? NCopy.t("Done", "Edildi") : NCopy.t("10 sec", "10 san"),
+                          dot: !hasTodaysMobilityCheckIn) { showMobilityCheckIn = true }
+            TrainNotesCard(onDeloadChanged: {
+                Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
+            })
+            TrainReturnedCards()   // the fold: mood check, week plan, last workout
+        }
+    }
+
     private func trainBelowList(vm: TrainViewModel) -> some View {
         let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
         let counts = TrainMuscles.setCounts(exercises)
@@ -970,6 +1004,9 @@ struct PulseTrainView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(Tr.f("Readiness %lld", appState.todayState.score)))
             }
+
+            // Dec 30 Məşq redesign: today's moves as real photos (first 4 + "+N").
+            if !exercises.isEmpty { TrainPhotoStrip(exercises: exercises) }
 
             // One meta line: "5 hərəkət · 18 set · ~45 dəq · 4 gün öncə"
             if !exercises.isEmpty {

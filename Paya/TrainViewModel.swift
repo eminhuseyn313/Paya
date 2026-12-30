@@ -479,6 +479,23 @@ class TrainViewModel {
         Haptics.medium()
     }
 
+    // MARK: - Empty workout (Dec 30, tester: "Start empty workout tapa bilmədim")
+
+    /// A workout with no plan: starts with one move, more are added with "Add exercise".
+    /// Nothing is written into a day's program; it is saved in History as "Məşq".
+    private(set) var isEmptyWorkout = false
+    /// What the live screen, lock screen and Watch call this workout.
+    var sessionTitle: String { isEmptyWorkout ? NCopy.t("Workout", "Məşq") : selectedDay.name }
+
+    func startEmptyWorkout(first: Exercise, appState: AppState, context: ModelContext) {
+        isEmptyWorkout = true
+        effectiveExercises = []
+        exerciseStates = [:]
+        focusedExerciseId = nil
+        _ = addExerciseForToday(first, context: context)
+        startSession(appState: appState)
+    }
+
     // MARK: - Add Exercise (today only)
 
     /// Appends a library exercise to the LIVE session only — the same
@@ -491,6 +508,8 @@ class TrainViewModel {
     /// Returns the id of the exercise now in today's list (the new one, or the one that was already there).
     @discardableResult
     func addExerciseForToday(_ libraryExercise: Exercise, context: ModelContext? = nil) -> String? {
+        // Dec 30: in an empty workout nothing is written into the day's program.
+        let persistContext: ModelContext? = isEmptyWorkout ? nil : context
         // Never add the same movement twice: if it is already in today's
         // list, jump to it instead of appending a duplicate.
         let wanted = CustomSessionStore.canonicalExerciseKey(libraryExercise.name)
@@ -520,7 +539,7 @@ class TrainViewModel {
             .replacingOccurrences(of: " ", with: "_")
             .replacingOccurrences(of: "(", with: "")
             .replacingOccurrences(of: ")", with: "")
-        let newId = "user_\(selectedDay.code)_\(sanitized)"
+        let newId = "user_\(isEmptyWorkout ? "free" : selectedDay.code)_\(sanitized)"   // Dec 30: stable in an empty workout
         let definition = ExerciseDefinition(
             id: newId,
             name: libraryExercise.name,
@@ -565,7 +584,7 @@ class TrainViewModel {
         // sessions and app restarts — session restore rebuilds today's list from
         // the program, so a today-only exercise would be lost (with its logged
         // sets) if the app were killed mid-workout.
-        if let context {
+        if let context = persistContext {
             let code = selectedDay.code
             let custom = CustomSessionStore.fetch(code: code, context: context)
                 ?? CustomSessionStore.createSeeded(code: code, context: context)
@@ -2343,6 +2362,7 @@ class TrainViewModel {
     }
 
     func discardSession(appState: AppState) {
+        isEmptyWorkout = false   // Dec 30: buildExerciseStates below brings the day's plan back
         ActiveSessionStore.clear()
         isSessionActive = false
         isSessionPaused = false
@@ -2369,7 +2389,7 @@ class TrainViewModel {
         guard let appState = appStateRef else { return }
         let total = effectiveExercises.reduce(0) { $0 + $1.sets }
         appState.updateSessionProgress(
-            label: selectedDay.name,
+            label: sessionTitle,
             color: selectedDay.color,
             completed: totalCompletedSets,
             total: total
@@ -2492,7 +2512,7 @@ class TrainViewModel {
             suggestedReps: exercise.isUnilateral
                 ? (UnilateralFlow.current(first: state.firstSide, done: set.sidesDone) == .right ? set.repsRight : set.reps)
                 : set.reps,
-            sessionLabel: selectedDay.name,
+            sessionLabel: sessionTitle,
             colorHex: selectedDay.colorHex,
             measurementRaw: exercise.measurement.rawValue,
             exerciseProgress: exerciseProgress,
@@ -2537,7 +2557,7 @@ class TrainViewModel {
         if LiveActivityManager.shared.isRunning {
             LiveActivityManager.shared.update(activityState)
         } else {
-            LiveActivityManager.shared.start(sessionLabel: selectedDay.name, colorHex: selectedDay.colorHex, initialState: activityState)
+            LiveActivityManager.shared.start(sessionLabel: sessionTitle, colorHex: selectedDay.colorHex, initialState: activityState)
         }
     }
 
@@ -2902,6 +2922,8 @@ class TrainViewModel {
     }
 
     func completeSession(context: ModelContext) {
+        // Dec 30: after an empty workout, the day's own plan comes back.
+        defer { if isEmptyWorkout { isEmptyWorkout = false; buildExerciseStates(context: context) } }
         BehaviourLog.record("workoutFinish", "session")
         // Re-entry guard: the finish button, the confirm sheet and the watch "end" signal all
         // call this. A second call used to insert a second copy of the same workout, which
@@ -2931,7 +2953,7 @@ class TrainViewModel {
                 )
 
         let session = TrainingSession(
-            sessionType: selectedDay.code,
+            sessionType: isEmptyWorkout ? "free" : selectedDay.code,   // Dec 30: empty workout
             date: Date(),
             durationMinutes: sessionDurationMinutes,
             isCompleted: true,
@@ -3092,8 +3114,8 @@ class TrainViewModel {
         }
 
         return ActiveSessionSnapshot(
-            sessionTypeCode: selectedDay.code,
-            sessionLabel: selectedDay.name,
+            sessionTypeCode: isEmptyWorkout ? "free" : selectedDay.code,   // Dec 30: empty workout
+            sessionLabel: sessionTitle,
             startTime: start,
             pausedElapsed: pausedElapsed,
             isPaused: isSessionPaused,
@@ -3127,6 +3149,18 @@ class TrainViewModel {
             return false
         }
 
+        if snapshot.sessionTypeCode == "free" {
+            // Dec 30: an empty workout has no program to rebuild from, so its moves come back from the snapshot.
+            isEmptyWorkout = true
+            effectiveExercises = []
+            exerciseStates = [:]
+            let library = ExerciseDatabase.shared.exercises
+            for saved in snapshot.exercises {
+                if let lib = library.first(where: { $0.name == saved.name }) ?? ExerciseLibraryMatcher.match(name: saved.name) {
+                    _ = addExerciseForToday(lib, context: nil)
+                }
+            }
+        } else {
         // Select the matching day
         if let matchingDay = availableDays.first(where: { $0.code == snapshot.sessionTypeCode }) {
             selectedDay = matchingDay
@@ -3140,6 +3174,7 @@ class TrainViewModel {
         let removedToday = removedTodayIds
         if !removedToday.isEmpty {
             effectiveExercises.removeAll { removedToday.contains($0.id) && !(snapshotHasLoggedSets($0.id, snapshot)) }
+        }
         }
         applySupersetPreferences()
 

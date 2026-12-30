@@ -223,10 +223,10 @@ struct TrainProgramPaneC: View {
                 }
             }
             MesqPHDivider()
-            MesqPHRow(title: Tr.t("Warm-up"), sub: Tr.f("%lld min", warmupRoutine.totalMinutes)) { prepSheet = .warmup }
-            MesqPHDivider()
+            // Dec 30 (Emin: "Qızınma: Birləşdir"): Qızınma + Ağıllı qızınma are one row; the sheet has both.
             let n = Self.smartWarmupCount(vm.orderedExercises, previous: vm.previousSessionData)
-            MesqPHRow(title: Tr.t("Smart Warm-Up"), sub: Tr.f("%lld sets · ~%lld min", n, max(3, n))) { prepSheet = .smart }
+            MesqPHRow(title: NCopy.t("Warm-up", "Qızınma"),
+                      sub: NCopy.f("%lld min · %lld sets", "%lld dəq · %lld set", warmupRoutine.totalMinutes, n)) { prepSheet = .warmup }
             // Live effort budget: draws only mid-session with heart rate (kept from the old tab).
             EffortBudgetBar(vm: vm)
         }
@@ -254,14 +254,8 @@ struct TrainProgramPaneC: View {
     @ViewBuilder
     private func prepSheetView(_ which: PrepSheet) -> some View {
         switch which {
-        case .warmup:
-            NutritionCardSheet(title: Tr.t("Warm-up")) {
-                WarmupCard(routine: warmupRoutine, sessionColor: vm.selectedDay.color, startExpanded: true)
-            }
-        case .smart:
-            NutritionCardSheet(title: Tr.t("Smart Warm-Up")) {
-                SmartWarmUpCard(exercises: vm.orderedExercises, previousData: vm.previousSessionData, startExpanded: true)
-            }
+        case .warmup, .smart:
+            TrainWarmupSheet(vm: vm)   // Dec 30: one Qızınma sheet (dynamic + general + smart sets)
         case .block:
             NutritionCardSheet(title: Tr.t("Training Block")) {
                 if let p = coachProfile {
@@ -297,6 +291,11 @@ struct TrainProgramPaneC: View {
                 .frame(minHeight: 44)
             }
             MesqPHRow(title: Tr.t("Where you are"), action: onRoadmapOpen)
+                .frame(minHeight: 44)
+            // Dec 30 (Emin: "Yol xəritəsi: Birləşdir"): the "Yol xəritən" rows from the Program card live here now.
+            // "Yol xəritən" opened the same full roadmap as "Harada olduğun", so that one row covers both.
+            MesqPHDivider()
+            MesqPHRow(title: NCopy.t("What the AI sees", "AI nə görür"), sub: statusText) { showShares = true }
                 .frame(minHeight: 44)
         }
     }
@@ -466,12 +465,6 @@ struct TrainProgramPaneC: View {
                     Button { onTool(.undoTidy) } label: { Label(Tr.t("Undo tidy"), systemImage: "arrow.uturn.backward") }
                 }
                 Button { onTool(.logPast) } label: { Label(Tr.t("Log Past Workout"), systemImage: "clock.arrow.circlepath") }
-            }
-            if roadmapOn {
-                MesqPHDivider()
-                MesqPHRow(title: Tr.t("Your roadmap"), action: onRoadmapOpen)
-                MesqPHDivider()
-                MesqPHRow(title: NCopy.t("What the AI sees", "AI nə görür"), sub: statusText) { showShares = true }
             }
         }
     }

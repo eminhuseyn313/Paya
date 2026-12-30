@@ -1,0 +1,231 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Məşq tab · Dec 30 redesign (Emin: "Dizayn: Bəyəndim", Qızınma / Qeyd kartları / Yol xəritəsi: Birləşdir)
+// Pieces for the first screen of the Məşq tab, built from mock v2 ("1 · Məşq"):
+//   • TrainPhotoStrip: today's moves as real library photos (first 4 + "+N"), like Strong / Fitbod.
+//   • TrainEmptyWorkoutButton: "+ Boş məşq başla" (tester: "Start empty workout tapa bilmədim").
+//   • TrainProgramDays: the other days of the program as cards (name + first moves).
+//   • TrainShortRows: Qızınma (one sheet: dynamic + general + smart warm-up), Hərəkətlilik yoxlaması.
+//   • TrainNotesCard: Set hədəfi + Yüngül həftə + Həcm in one "Qeydlər" card, one line each, tap to open.
+// Nothing was removed: every old card still opens from its line, with all of its buttons.
+
+/// Today's moves as photos. Small decode size, no animation, so it stays light.
+struct TrainPhotoStrip: View {
+    let exercises: [ExerciseDefinition]
+
+    var body: some View {
+        let shown = Array(exercises.prefix(4))
+        let extra = exercises.count - shown.count
+        HStack(spacing: 8) {
+                ForEach(shown, id: \.id) { ex in
+                    let lib = ExerciseLibraryMatcher.match(name: ex.name)
+                    CachedAsyncImage(url: lib?.thumbnailURL ?? lib?.imageURLs.first, contentMode: .fill,
+                                     targetSize: CGSize(width: 120, height: 120),
+                                     localAssetName: lib?.localIllustrationAssetName)
+                        .frame(width: 56, height: 56)
+                        .background(Pulse.ink.opacity(0.06))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .accessibilityLabel(Text(verbatim: Tr.exercise(ex.name)))
+                }
+                if extra > 0 {
+                    Text(verbatim: "+\(extra)")
+                        .font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                        .frame(width: 56, height: 56)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Pulse.ink.opacity(0.06)))
+                }
+                Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "+ Boş məşq başla": a workout with no plan. Picks the first move, then the session starts.
+struct TrainEmptyWorkoutButton: View {
+    let action: () -> Void
+    var body: some View {
+        Button { Haptics.light(); action() } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus").font(.pulse(size: 15, weight: .bold))
+                Text(verbatim: NCopy.t("Start empty workout", "Boş məşq başla"))
+                    .font(.pulse(size: 15, weight: .semibold))
+            }
+            .foregroundColor(Pulse.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(RoundedRectangle(cornerRadius: Pulse.Radius.md).fill(Pulse.ink.opacity(0.06)))
+            .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.md)
+                .stroke(Pulse.textTertiary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
+        }
+        .buttonStyle(PulsePress())
+    }
+}
+
+/// "Proqramın": the other days as cards. A tap shows that day above (same as the week strip).
+struct TrainProgramDays: View {
+    let days: [DaySnapshot]
+    let selectedCode: String
+    let onSelect: (DaySnapshot) -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var firstMoves: [String: String] = [:]
+
+    private var others: [DaySnapshot] { days.filter { $0.code != selectedCode } }
+
+    var body: some View {
+        if !others.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: NCopy.t("YOUR PROGRAM", "PROQRAMIN"))
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                ForEach(others, id: \.code) { day in
+                    Button { Haptics.light(); onSelect(day) } label: {
+                        HStack(spacing: 12) {
+                            RoundedRectangle(cornerRadius: 2).fill(day.color).frame(width: 4, height: 36)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: DayText.name(day.name))
+                                    .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                    .lineLimit(1)
+                                Text(verbatim: firstMoves[day.code] ?? DayText.focus(day.focus))
+                                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right")
+                                .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                        }
+                        .padding(.horizontal, 14).frame(minHeight: 60)
+                        .pulseSurface(padding: 0)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PulsePress())
+                }
+            }
+            .task(id: days.map(\.code).joined()) { loadFirstMoves() }
+        }
+    }
+
+    /// Small fetch, once per list of days (a handful of rows), not on every redraw.
+    private func loadFirstMoves() {
+        var map: [String: String] = [:]
+        for day in others {
+            let names = CustomSessionStore.effectiveExercises(forCode: day.code, context: modelContext)
+                .prefix(3).map { Tr.exercise($0.name) }
+            if !names.isEmpty { map[day.code] = names.joined(separator: " · ") }
+        }
+        firstMoves = map
+    }
+}
+
+/// One short row: icon, title, small value, chevron.
+struct TrainShortRow: View {
+    let icon: String
+    let tint: Color
+    let title: String
+    var value: String? = nil
+    var dot = false
+    let action: () -> Void
+
+    var body: some View {
+        TrainLinkRow(icon: icon, tint: tint, title: title, value: value, dot: dot, action: action)
+    }
+}
+
+/// Qızınma, merged (Emin: "Birləşdir"): the dynamic warm-up, the general warm-up and the smart warm-up sets
+/// in one sheet, three sections. Each section is the same card as before, opened.
+struct TrainWarmupSheet: View {
+    var vm: TrainViewModel
+
+    var body: some View {
+        NutritionCardSheet(title: NCopy.t("Warm-up", "Qızınma")) {
+            VStack(spacing: 14) {
+                DynamicWarmUpCard()
+                WarmupCard(routine: DynamicWarmup.routine(dayName: vm.selectedDay.name, exercises: vm.orderedExercises),
+                           sessionColor: vm.selectedDay.color, startExpanded: true)
+                SmartWarmUpCard(exercises: vm.orderedExercises, previousData: vm.previousSessionData, startExpanded: true)
+            }
+        }
+    }
+}
+
+/// Qeydlər, merged (Emin: "Birləşdir"): set target, light week and volume in one card.
+/// Each line opens the full card it came from (with its buttons) right under it.
+struct TrainNotesCard: View {
+    var onDeloadChanged: () -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var open: String? = nil
+    @State private var deload: DeloadEngine.Suggestion? = nil
+    @State private var volume: VolumeAlertEngine.Alert? = nil
+    @State private var loaded = false
+
+    private var setTarget: String? {
+        AdaptiveStore.current().map { Tr.t(AdaptiveCopy.setTarget(level: $0.level)) }
+    }
+    private var deloadLine: String? {
+        if DeloadEngine.isDeloadActive { return NCopy.t("Light week is on", "Yüngül həftə gedir") }
+        if let d = deload, d.isDue { return NCopy.f("%lld weeks in a row · time for a light week", "%lld həftə ardıcıl · yüngül həftə vaxtıdır", d.weeksTrained) }
+        return nil
+    }
+    private var volumeLine: String? {
+        switch volume {
+        case .some(.drop(_, _, let pct)): return NCopy.f("%lld%% less than usual", "Adi həftədən %lld%% az", Int(pct.rounded()))
+        case .some(.spike(_, _, let pct)): return NCopy.f("%lld%% more than usual", "Adi həftədən %lld%% çox", Int(pct.rounded()))
+        case .none: return nil
+        }
+    }
+
+    var body: some View {
+        let hasAny = setTarget != nil || deloadLine != nil || volumeLine != nil
+        Group {
+            if hasAny {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: NCopy.t("NOTES", "QEYDLƏR"))
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        .padding(.bottom, 6)
+                    if let t = setTarget {
+                        line("target", Pulse.ai, NCopy.t("Set target", "Set hədəfi"), t, key: "target")
+                        if open == "target" { AdaptiveWorkoutNote().padding(.bottom, 8) }
+                    }
+                    if let t = deloadLine {
+                        line("leaf.fill", Color(hex: "0891B2"), NCopy.t("Light week", "Yüngül həftə"), t, key: "deload")
+                        if open == "deload" { DeloadCard(onChanged: { onDeloadChanged(); reload() }).padding(.bottom, 8) }
+                    }
+                    if let t = volumeLine {
+                        line("chart.bar.fill", Pulse.warning, NCopy.t("Volume", "Həcm"), t, key: "volume")
+                        if open == "volume" { VolumeAlertCard().padding(.bottom, 8) }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pulseSurface()
+            } else if !loaded {
+                Color.clear.frame(height: 0)
+            }
+        }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; reload() }
+    }
+
+    private func reload() {
+        deload = DeloadEngine.evaluate(context: modelContext)
+        volume = VolumeAlertEngine.evaluate(context: modelContext)
+        loaded = true
+    }
+
+    private func line(_ icon: String, _ tint: Color, _ title: String, _ value: String, key: String) -> some View {
+        Button {
+            Haptics.select()
+            withAnimation(Pulse.Motion.standard) { open = (open == key) ? nil : key }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(tint).frame(width: 24)
+                Text(verbatim: title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Spacer(minLength: 6)
+                Text(verbatim: value).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.85)
+                Image(systemName: open == key ? "chevron.up" : "chevron.down")
+                    .font(.pulse(size: 12, weight: .bold)).foregroundColor(Pulse.textTertiary)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}

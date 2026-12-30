@@ -59,8 +59,7 @@ struct TrainReturnedCards: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            DynamicWarmUpCard()
-            VolumeAlertCard()
+            // Dec 30: the dynamic warm-up is in the one Qızınma sheet, the volume check in the Qeydlər card.
             MoreCardsFold {
                 PreSessionMoodCheck(onComplete: {})
                 WeeklyPlanCard()

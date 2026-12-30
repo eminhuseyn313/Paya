@@ -1226,3 +1226,14 @@ Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could 
 2. "Strong işlədirəm, UI çox sadədir, nə qədər sadə olsa o qədər rahat" — the new Məşq design follows Strong's simplicity.
 3. "Start empty workout tapa bilmədim ... içinə bir-iki exercise əlavə etmək istəyirdim" — Paya has no empty-workout start today (only "Train anyway" with a planned day). The new design has "+ Boş məşq başla" under today's card. Not built until Emin picks.
 - Emin on the first Məşq redesign mock: "So bad, so unprof" — redone from scratch (Strong / Fitbod / Hevy based, real photos, iPhone-size screens), same link https://claude.ai/artifact/TFNk5tx7f9SYmfo566ZJrF.
+
+## Dec 30 — Emin's picks on Məşq mock v2 ("Dizayn: Bəyəndim / Başlanğıc sualları: 2 sual / Qızınma: Birləşdir / Qeyd kartları: Birləşdir / Yol xəritəsi: Birləşdir"; he saw only screen 1)
+- Dizayn: Bəyəndim (Məşq tab, screen 1) — DONE in code, not compiled: today's moves as real photos on today's card (first 4 + "+N"); "+ Boş məşq başla"; "Proqramın" = the other days as cards (name + first 3 moves, tap shows that day); short rows Qızınma and Hərəkətlilik yoxlaması; one Qeydlər card. The exercise list, week strip, start buttons and chips stay (he didn't pick "Həftə kartları" or "Başla düymələri").
+- Boş məşq (tester: "Start empty workout tapa bilmədim") — DONE in code: pick the first move, the workout starts, "Add exercise" adds more. Nothing goes into a day's program; History shows it as "Məşq"; it survives an app restart; the day's plan comes back after.
+- Başlanğıc sualları: 2 sual — DONE in code: quick start = goal, then training setup (experience + equipment), then the program. Name is an optional field. "Özün haqqında əlavə et (ad, bədən, zədələr)" on the program screen opens the old 5 steps, nothing removed.
+- Qızınma: Birləşdir — DONE: one "Qızınma" row (Məşq and Proqram), one sheet with the dynamic warm-up, the general warm-up and the smart warm-up sets.
+- Qeyd kartları: Birləşdir — DONE: Set hədəfi + Yüngül həftə + Həcm in one "Qeydlər" card, one line each; a tap opens the full old card with its buttons.
+- Yol xəritəsi: Birləşdir — DONE: "AI nə görür" moved into the Zal yol xəritəsi card; "Yol xəritən" opened the same roadmap as "Harada olduğun", so one row covers both.
+- Not built: "Hazırsan · N" pill and "Əzələlər dinc" (the score ring on the card already shows readiness; muscle freshness has no data source yet).
+- Screen 2 (Məşq zamanı) — NOT built; its own phone-size page for his OK: https://claude.ai/artifact/U74g4hqGAUcUSsdWi71vBQ
+- App lock (notification lock): order (before/after this) and A/B still wait on Emin.

@@ -13,7 +13,15 @@ struct OnboardingView: View {
 
     var onComplete: () -> Void
 
-    private static let stepCount = 5
+    // Dec 30 (Emin: "Başlanğıc sualları: 2 sual", tester: "başlanğıcda çox sual soruşursan"):
+    // the quick start asks only the goal and the training setup, then shows the program.
+    // Every other question (name, body, health, areas to go easy on) is still one tap away on the
+    // program screen ("Add more about me"), and in Profile later. Starter values are used until then.
+    @State private var fullFlow = false
+    private var stepCount: Int { fullFlow ? 5 : 3 }
+    private var goalIndex: Int { fullFlow ? 1 : 0 }
+    private var setupIndex: Int { fullFlow ? 2 : 1 }
+    private var programIndex: Int { fullFlow ? 4 : 2 }
 
     @State private var step: Int = 0
 
@@ -76,13 +84,13 @@ struct OnboardingView: View {
                         Capsule().fill(Color(.tertiarySystemBackground))
                         Capsule()
                             .fill(Color(hex: "2563EB"))
-                            .frame(width: geo.size.width * CGFloat(step + 1) / CGFloat(Self.stepCount))
+                            .frame(width: geo.size.width * CGFloat(step + 1) / CGFloat(stepCount))
                             .animation(.spring(response: 0.35), value: step)
                     }
                 }
                 .frame(height: 6)
 
-                Text("\(step + 1)/\(Self.stepCount)")
+                Text(verbatim: "\(step + 1)/\(stepCount)")
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textSecondary)
                     .frame(width: 30)
@@ -92,11 +100,17 @@ struct OnboardingView: View {
             .padding(.bottom, 10)
 
             TabView(selection: $step) {
-                profileStep.tag(0)
-                goalStep.tag(1)
-                setupStep.tag(2)
-                injuriesStep.tag(3)
-                programStep.tag(4)
+                if fullFlow {
+                    profileStep.tag(0)
+                    goalStep.tag(1)
+                    setupStep.tag(2)
+                    injuriesStep.tag(3)
+                    programStep.tag(4)
+                } else {
+                    goalStep.tag(0)
+                    setupStep.tag(1)
+                    programStep.tag(2)
+                }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .animation(.spring(response: 0.35), value: step)
@@ -259,6 +273,15 @@ struct OnboardingView: View {
     var goalStep: some View {
         ScrollView {
             VStack(spacing: 14) {
+                if !fullFlow {
+                    PayaMark(size: 64).padding(.top, 16)
+                    // Optional, so it is not a question: the greeting uses it.
+                    TextField(NCopy.t("Your name (optional)", "Adın (istəyə bağlı)"), text: $name)
+                        .font(.pulse(size: 16, weight: .semibold))
+                        .textInputAutocapitalization(.words)
+                        .payaCard(padding: 14)
+                        .padding(.horizontal, 20)
+                }
                 VStack(spacing: 4) {
                     Text("What's your goal?")
                         .font(.title2.bold())
@@ -331,7 +354,7 @@ struct OnboardingView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                     Button {
-                        withAnimation { step = 2 }
+                        withAnimation { step = setupIndex }
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
@@ -442,7 +465,7 @@ struct OnboardingView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                     Button {
-                        withAnimation { step = 3 }
+                        withAnimation { step = fullFlow ? 3 : programIndex }
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
@@ -631,7 +654,7 @@ struct OnboardingView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                     Button {
-                        withAnimation { step = 4 }
+                        withAnimation { step = programIndex }
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
@@ -902,6 +925,21 @@ struct OnboardingView: View {
                         .padding(.horizontal, 20)
                 }
 
+                if !fullFlow {
+                    // Dec 30: the questions left out of the quick start, all still here.
+                    Button {
+                        Haptics.light()
+                        fullFlow = true
+                        step = 0
+                    } label: {
+                        Text(verbatim: NCopy.t("Add more about me (name, body, injuries)",
+                                               "Özün haqqında əlavə et (ad, bədən, zədələr)"))
+                            .font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(Color(hex: "2563EB"))
+                            .frame(minHeight: 44)
+                    }
+                }
+
                 Button {
                     finish(installing: nil)
                 } label: {
@@ -968,8 +1006,10 @@ struct OnboardingView: View {
 
     private func finish(installing template: ProgramTemplate?) {
         // 1. Create the profile
+        // Dec 30: the quick start has no name question; Profile lets them set it later.
+        let typedName = name.trimmingCharacters(in: .whitespaces)
         let profile = ProfileStore.add(
-            name: name.trimmingCharacters(in: .whitespaces),
+            name: typedName.isEmpty ? NCopy.t("Friend", "Dost") : typedName,
             context: modelContext
         )
         profile.setAge(age)
