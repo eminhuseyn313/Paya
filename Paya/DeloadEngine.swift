@@ -85,8 +85,18 @@ enum DeloadEngine {
         for session in sessions where session.date > windowStart {
             weeks.insert(GymWeek.start(of: session.date))
         }
-        // Exclude sessions during an active/expired deload week itself
-        let weeksTrained = weeks.count
+        // Dec 30 (Emin: "Ardıcıl 23 həftə" next to "Məşq bloku Həftə 2"): it counted every week with a
+        // workout since the very first one, gaps included. Now it counts weeks IN A ROW, back from this week
+        // (this week may still be open). A week with no training already acted as a rest week.
+        let cal = GymWeek.calendar
+        var cursor = GymWeek.start(of: .now)
+        if !weeks.contains(cursor), let prev = cal.date(byAdding: .day, value: -7, to: cursor) { cursor = prev }
+        var weeksTrained = 0
+        while weeks.contains(cursor) {
+            weeksTrained += 1
+            guard let prev = cal.date(byAdding: .day, value: -7, to: cursor) else { break }
+            cursor = prev
+        }
 
         let due = weeksTrained >= 5
         let reason: String

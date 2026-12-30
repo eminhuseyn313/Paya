@@ -319,6 +319,8 @@ enum NotifyGate {
     static let deferredKey = "nc_deferred"
 
     /// A planned notification that the shared check moved later. Re-planning code leaves these alone.
+    /// When a moved notification was first planned (Dec 30), so a dose reminder can't drift into the morning.
+    static let origKey = "nc_orig_ts"
     static func isDeferred(_ r: UNNotificationRequest) -> Bool { (r.content.userInfo[deferredKey] as? String) == "1" }
     static let dailyLimit = 6
     private static let heldKey = "nc_held_v1"
@@ -500,9 +502,19 @@ enum NotifyGate {
             let k = NotifyKind.of(id: r.identifier, userInfo: r.content.userInfo)
             guard s.blocks(k), !k.needsMoving else { continue }
             let later = next.addingTimeInterval(15 * 60)
+            // Dec 30 (Emin: collagen set for night kept reminding in the morning, even after editing it):
+            // a dose reminder that came while you were asleep moved 15 min again and again until you woke.
+            // A dose reminder now moves for 45 minutes at most; while you're asleep after that it is dropped
+            // (tonight's dose never turns into a morning reminder). Other kinds work as before.
+            let orig = (r.content.userInfo[origKey] as? Double).map { Date(timeIntervalSince1970: $0) } ?? next
+            if r.identifier.hasPrefix("dose_"), later.timeIntervalSince(orig) > 45 * 60 {
+                center.removePendingNotificationRequests(withIdentifiers: [r.identifier])
+                continue
+            }
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: later)
             let moved = (r.content.mutableCopy() as? UNMutableNotificationContent) ?? UNMutableNotificationContent()
             moved.userInfo[deferredKey] = "1"   // schedulers that re-plan keep a moved one as it is
+            moved.userInfo[origKey] = orig.timeIntervalSince1970
             center.removePendingNotificationRequests(withIdentifiers: [r.identifier])
             try? await center.add(UNNotificationRequest(identifier: r.identifier, content: moved,
                                                         trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))

@@ -94,20 +94,20 @@ struct WeeklyPlanCard: View {
 
                         HStack(spacing: 4) {
                             Circle().fill(Pulse.hydration).frame(width: 6, height: 6)
-                            Text("\(trainingDays) training")
+                            Text(verbatim: NCopy.f("%lld training", "%lld məşq", trainingDays))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         HStack(spacing: 4) {
                             Circle().fill(Pulse.surfaceElevatedFallback).frame(width: 6, height: 6)
-                            Text("\(restDays) rest")
+                            Text(verbatim: NCopy.f("%lld rest", "%lld istirahət", restDays))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         if completed > 0 {
                             HStack(spacing: 4) {
                                 Circle().fill(Pulse.positive).frame(width: 6, height: 6)
-                                Text("\(completed) done")
+                                Text(verbatim: NCopy.f("%lld done", "%lld edildi", completed))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.positive)
                             }
@@ -160,11 +160,22 @@ struct WeeklyPlanCard: View {
 
             // Determine if this is a training day based on the user's schedule
             // Simple heuristic: spread training days evenly across the week
-            let isTrainingDay = profileDays.isEmpty
-                ? assignedDay(weekday: weekday, trainingDaysCount: trainingDaysCount)
-                : profileDays.contains(weekday)
+            // Dec 30 (Emin's screenshot: this card showed 1 training day while the week strip above showed
+            // three): when your days have weekdays (the same ones the week strip uses), use them.
+            let pinned = dayRotation.filter { $0.weekday > 0 }
+            let isTrainingDay: Bool
+            let pick: DaySnapshot?
+            if !pinned.isEmpty {
+                pick = pinned.first { $0.weekday == weekday }
+                isTrainingDay = pick != nil
+            } else {
+                isTrainingDay = profileDays.isEmpty
+                    ? assignedDay(weekday: weekday, trainingDaysCount: trainingDaysCount)
+                    : profileDays.contains(weekday)
+                pick = isTrainingDay ? dayForWeekday(weekday: weekday, days: dayRotation, trainingDaysCount: trainingDaysCount) : nil
+            }
 
-            if isTrainingDay, let assigned = dayForWeekday(weekday: weekday, days: dayRotation, trainingDaysCount: trainingDaysCount) {
+            if isTrainingDay, let assigned = pick {
                 plans.append(DayPlan(
                     dayLabel: dayLabel,
                     isToday: isToday,
@@ -187,7 +198,7 @@ struct WeeklyPlanCard: View {
                     isRest: true,
                     isCompleted: false,
                     icon: "bed.double.fill",
-                    shortLabel: "Rest",
+                    shortLabel: nil,   // Dec 30: the bed icon says it; "İstira…" was cut off
                     backgroundColor: Pulse.surfaceElevatedFallback,
                     iconColor: .secondary.opacity(0.5),
                     todayColor: .secondary

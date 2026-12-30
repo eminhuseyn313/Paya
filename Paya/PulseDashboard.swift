@@ -237,6 +237,8 @@ struct PulseDashboardView: View {
                     FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
                     // Backlog GG 11A (Dec 26): carousel; first card is the Gym Duo card (3A duel / 3B board), unchanged,
                     // then one card per group challenge, then "+ New challenge".
+                    // Dec 30: Gym Duo back as its own card (it disappeared inside the carousel), then group challenges.
+                    CrewHomeCard()
                     ChallengeCarousel()
                     WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
                     homeTiles

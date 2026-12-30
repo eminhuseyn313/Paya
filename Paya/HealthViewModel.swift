@@ -15,6 +15,8 @@ class HealthViewModel {
     // Apple Health snapshot
     var applHealthSleepHours: Double? = nil
     var applHealthRestingHR: Int? = nil
+    /// Dec 30: true when Rest HR was worked out from plain heart-rate readings (no daily value from the watch).
+    var restingHRIsEstimate = false
     var applHealthHRV: Double? = nil
     var applHealthEnergyBurned: Double? = nil
     /// True when Active Energy has no reading and the number is estimated from today's steps.
@@ -112,6 +114,14 @@ class HealthViewModel {
 
         applHealthSleepHours = sleepVal
         applHealthRestingHR = hrResult?.value
+        // Dec 30: watches that write only plain heart rate (Amazfit / Zepp) get an estimate.
+        if hrResult == nil, let est = await manager.fetchRestingHREstimate() {
+            applHealthRestingHR = est.value
+            restingHRTimestamp = est.sampleDate
+            restingHRIsEstimate = true
+        } else {
+            restingHRIsEstimate = false
+        }
         applHealthHRV = hrvResult?.value
         applHealthSteps = stepsVal
         if let energyVal {
@@ -131,7 +141,7 @@ class HealthViewModel {
         applHealthRespiratoryRate = respResult?.value
 
         // Store sample timestamps for freshness display
-        restingHRTimestamp = hrResult?.sampleDate
+        restingHRTimestamp = hrResult?.sampleDate ?? (restingHRIsEstimate ? restingHRTimestamp : nil)
         hrvTimestamp = hrvResult?.sampleDate
         bloodOxygenTimestamp = spo2Result?.sampleDate
         respiratoryRateTimestamp = respResult?.sampleDate

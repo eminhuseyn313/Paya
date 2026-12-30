@@ -41,32 +41,27 @@ enum VolumeAlertEngine {
         )
         guard let sessions = try? context.fetch(desc), sessions.count >= 3 else { return nil }
 
-        // Bucket sessions by ISO week
-        var weeklyVolume: [Int: Double] = [:]
-        for session in sessions {
-            let weekNum = calendar.component(.weekOfYear, from: session.date)
-            let year = calendar.component(.yearForWeekOfYear, from: session.date)
-            let key = year * 100 + weekNum
-            let vol = sessionVolume(session)
-            weeklyVolume[key, default: 0] += vol
+        // Dec 30 (Emin's screenshot: "100% aşağıdır (0 kq, ortalama 22109 kq)" on a Wednesday): a part of
+        // this week was compared with whole past weeks, and an empty week said "-100%". Now this week so far
+        // is compared with the SAME days of the 4 weeks before (Mon–Wed vs Mon–Wed), and nothing is said
+        // until something is logged this week.
+        let cal = GymWeek.calendar
+        let thisWeek = GymWeek.start(of: now)
+        let daysIn = max(1, (cal.dateComponents([.day], from: thisWeek, to: now).day ?? 0) + 1)
+        guard daysIn >= 3, !DeloadEngine.isDeloadActive else { return nil }
+        func volume(weekStart: Date) -> Double {
+            guard let end = cal.date(byAdding: .day, value: daysIn, to: weekStart) else { return 0 }
+            return sessions.filter { $0.date >= weekStart && $0.date < end }.reduce(0) { $0 + sessionVolume($1) }
         }
-
-        let sortedWeeks = weeklyVolume.sorted { $0.key < $1.key }
-        guard sortedWeeks.count >= 2 else { return nil }
-
-        guard let currentWeekEntry = sortedWeeks.last else { return nil }
-        let currentWeek = currentWeekEntry.value
-        // Average of prior weeks (up to 4)
-        let priorWeeks = sortedWeeks.dropLast().suffix(4)
-        let avgVolume = priorWeeks.reduce(0.0) { $0 + $1.value } / Double(priorWeeks.count)
-
+        let currentWeek = volume(weekStart: thisWeek)
+        guard currentWeek > 0 else { return nil }
+        let prior: [Double] = (1...4).compactMap { k in
+            cal.date(byAdding: .day, value: -7 * k, to: thisWeek).map { volume(weekStart: $0) }
+        }.filter { $0 > 0 }
+        guard prior.count >= 2 else { return nil }
+        let avgVolume = prior.reduce(0, +) / Double(prior.count)
         guard avgVolume > 0 else { return nil }
-
         let ratio = currentWeek / avgVolume
-
-        // Only alert on current week if we're past Wednesday (enough data)
-        let weekday = calendar.component(.weekday, from: now)
-        guard weekday >= 4 else { return nil }  // Wed=4 in gregorian
 
         if ratio < 0.75 {
             return .drop(currentVol: currentWeek, avgVol: avgVolume, pctDrop: (1 - ratio) * 100)

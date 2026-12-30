@@ -129,6 +129,9 @@ final class WatchSessionManager: NSObject {
     var watchHeartRate: Int? = nil
     /// When the last watch HR sample arrived — used for freshness checks.
     var watchHeartRateTimestamp: Date? = nil
+    /// Dec 30: newest heart rate in Apple Health from a non-Apple watch (e.g. "Zepp"), last 12 h.
+    var otherWearableName: String? = nil
+    var otherWearableDate: Date? = nil
 
     // MARK: - Connection status (observable)
 
@@ -175,8 +178,19 @@ final class WatchSessionManager: NSObject {
                 ($0.sourceRevision.productType ?? "").hasPrefix("Watch")
             }
             let date = watchSample?.endDate
+            // Dec 30: another watch (Amazfit via Zepp, Garmin, Fitbit…) writing heart rate to Apple Health.
+            let other = (samples ?? []).first {
+                !($0.sourceRevision.productType ?? "").hasPrefix("Watch")
+                    && !$0.sourceRevision.source.bundleIdentifier.lowercased().hasPrefix("com.apple")
+            }
+            let otherName = other?.sourceRevision.source.name
+            let otherDate = other?.endDate
             guard let self else { return }
-            Task { @MainActor [self] in self.lastWatchSampleDate = date }
+            Task { @MainActor [self] in
+                self.lastWatchSampleDate = date
+                self.otherWearableName = otherName
+                self.otherWearableDate = otherDate
+            }
         }
         store.execute(q)
     }

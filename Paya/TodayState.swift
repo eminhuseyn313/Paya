@@ -45,6 +45,11 @@ struct TodayState: Equatable {
         }
     }
 
+    /// Rest only because today isn't a planned training day; the body itself is fine (Dec 30).
+    var isPlannedRestOnly: Bool {
+        call == .rest && !flare && readiness != .recover
+    }
+
     var call: Call {
         if flare { return .rest }
         if readiness == .recover { return .rest }
@@ -68,6 +73,9 @@ struct TodayState: Equatable {
         if stressHigh { base -= 8 }
         if deloadActive { base -= 6 } else if deloadDue { base -= 3 }
         switch call {
+        // Dec 30 (Emin: "illogicality in the recovery indicator"): a rest day on the calendar dropped the
+        // number to 40 although the body was fine. The plan's rest day changes the advice, not the number.
+        case .rest where isPlannedRestOnly: break
         case .rest: base = min(base, flare ? 40 : 46)
         case .easy: base = min(max(base, 50), 74)
         case .asPlanned, .push: base = max(base, 75)

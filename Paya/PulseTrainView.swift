@@ -996,7 +996,10 @@ struct PulseTrainView: View {
                     HStack(spacing: 8) {
                         let call = appState.todayState.call
                         if call == .easy || call == .rest {
-                            TrainChip(text: Tr.f("%@ · why?", call.word),
+                            // Dec 30: on a planned rest day say it is the plan, not your body.
+                            TrainChip(text: appState.todayState.isPlannedRestOnly
+                                      ? NCopy.t("Rest day in your plan · why?", "Planda istirahət günü · niyə?")
+                                      : Tr.f("%@ · why?", call.word),
                                       icon: call.icon, tint: Pulse.energyText) { showTrainWhy = true }
                         }
                         if vm.fullExerciseCountBeforeQuickMode == nil {

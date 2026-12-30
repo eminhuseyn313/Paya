@@ -64,25 +64,25 @@ struct ChallengeCarousel: View {
         VStack(spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
-                    CrewHomeCard()   // Gym Duo: photo duel / board, unchanged, always the first card
-                        .containerRelativeFrame(.horizontal)
-                        .id(0)
+                    // Dec 30 (Emin: "Gym Duo disappeared" in the last build): Gym Duo is its own card on Home
+                    // again (PulseDashboard, above this carousel), so it can never be lost inside the swipe row.
+                    // Page 0 is now the first group challenge.
                     ForEach(Array(list.enumerated()), id: \.element.id) { i, c in
                         ChallengeHomeCard(challenge: c, myPicture: myPicture) { open = IDBox(id: c.id) }
                             .containerRelativeFrame(.horizontal)
-                            .id(i + 1)
+                            .id(i)
                     }
                     if service.isSignedIn {
                         NewChallengeCard { showNew = true }
                             .containerRelativeFrame(.horizontal)
-                            .id(list.count + 1)
+                            .id(list.count)
                     }
                 }
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $page)
-            let pages = list.count + (service.isSignedIn ? 2 : 1)
+            let pages = list.count + (service.isSignedIn ? 1 : 0)
             if pages > 1 {
                 HStack(spacing: 6) {
                     ForEach(0..<pages, id: \.self) { i in

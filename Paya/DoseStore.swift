@@ -625,10 +625,18 @@ enum DoseReminders {
         syncTask = Task {
             let c = UNUserNotificationCenter.current()
             let planIds = Set(plan.map(\.identifier))
+            // Dec 30: a moved reminder only stays while its dose still exists at that time. After an edit
+            // (morning → night) or a delete, the old moved one is removed too.
+            let planSlots = Set(plan.compactMap { $0.content.userInfo[slotKey] as? String })
             let old = await c.pendingNotificationRequests()
                 // Backlog NC: a reminder the shared check moved later (you were driving or asleep) stays,
                 // unless the new plan has the same reminder.
-                .filter { !NotifyGate.isDeferred($0) || planIds.contains($0.identifier) }
+                .filter { r in
+                    guard NotifyGate.isDeferred(r) else { return true }
+                    if planIds.contains(r.identifier) { return true }
+                    guard let slot = r.content.userInfo[slotKey] as? String else { return false }
+                    return !planSlots.contains(slot)
+                }
                 .map(\.identifier)
                 .filter { $0.hasPrefix("dose_") && !$0.hasSuffix("_refill") && !$0.hasSuffix("_event") }   // workout reminders (T5) stay   // also clears the old repeating ones
             guard !Task.isCancelled else { return }

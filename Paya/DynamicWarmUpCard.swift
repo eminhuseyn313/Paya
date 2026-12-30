@@ -36,6 +36,42 @@ struct WarmUpDrill: Identifiable {
     }
 }
 
+// Dec 30 (screenshot: English labels under Azerbaijani names): words shown under each drill.
+private let warmUpAz: [String: String] = [
+        "Adductor stretch": "Bud içi uzanma",
+        "Ankle mobility": "Topuq hərəkəti",
+        "Bicep activation": "Biseps oyanışı",
+        "Chest activation": "Sinə oyanışı",
+        "Chest/Shoulders": "Sinə və çiyin",
+        "Core activation": "Gövdə oyanışı",
+        "Elbow mobility": "Dirsək hərəkəti",
+        "General warm-up": "Ümumi qızınma",
+        "Glute activation": "Sağrı oyanışı",
+        "Glute med activation": "Yan sağrı oyanışı",
+        "Hamstring activation": "Arxa bud oyanışı",
+        "Hip flexion": "Omba bükülməsi",
+        "Hip flexor stretch": "Omba önü uzanma",
+        "Hip mobility": "Omba hərəkəti",
+        "Lower body activation": "Alt bədən oyanışı",
+        "Overhead mobility": "Baş üstü hərəkət",
+        "Quad activation": "Ön bud oyanışı",
+        "Quad/glute activation": "Ön bud və sağrı oyanışı",
+        "Rear delts/upper back": "Arxa çiyin və kürək",
+        "Rotator cuff": "Çiyin içi əzələlər",
+        "Scapula stability": "Kürək sabitliyi",
+        "Shoulder ROM": "Çiyin hərəkət genişliyi",
+        "Shoulder girdle": "Çiyin qurşağı",
+        "Spine mobility": "Bel hərəkəti",
+        "Spine stability": "Bel sabitliyi",
+        "Tricep activation": "Triseps oyanışı",
+        "Upper body mobility": "Üst bədən hərəkəti",
+        "Wrist/forearm": "Bilək və ön qol",
+        "Activation": "Oyanış",
+        "Mobility": "Hərəkət",
+        "Dynamic": "Dinamik",
+]
+private func warmUpWord(_ en: String) -> String { NCopy.t(en, warmUpAz[en] ?? en) }
+
 private let drillDatabase: [String: [WarmUpDrill]] = [
     "chest": [
         WarmUpDrill(name: "Band pull-aparts", sets: "2×15", muscleTarget: "Chest/Shoulders", icon: "figure.flexibility", type: .activation),
@@ -100,6 +136,11 @@ struct DynamicWarmUpCard: View {
 
     @State private var drills: [WarmUpDrill] = []
     @State private var muscleGroups: [String] = []
+    /// Each muscle once, in the app's language ("quads" and "quadriceps" were both "Ön bud").
+    private var targetNames: [String] {
+        var seen = Set<String>()
+        return muscleGroups.map { MuscleName.t($0.capitalized) }.filter { seen.insert($0.lowercased()).inserted }
+    }
     @State private var estimatedMinutes = 5
     @State private var hasSession = false
 
@@ -132,18 +173,24 @@ struct DynamicWarmUpCard: View {
 
                     // Target muscles
                     if !muscleGroups.isEmpty {
-                        HStack(spacing: 4) {
-                            Text("Targeting:")
-                                .font(.pulse(size: 13, weight: .bold))
-                                .foregroundColor(Pulse.textTertiary)
-                            ForEach(muscleGroups, id: \.self) { group in
-                                Text(group.capitalized)
-                                    .font(.pulse(.caption))
-                                    .foregroundColor(Pulse.positive)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Pulse.positive.opacity(0.08))
-                                    .clipShape(Capsule())
+                        // Dec 30 (screenshot: chips squeezed to one letter per line, "Ön bud" twice):
+                        // one swipeable row, each muscle once, never wrapped.
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                Text("Targeting:")
+                                    .font(.pulse(size: 13, weight: .bold))
+                                    .foregroundColor(Pulse.textTertiary)
+                                    .fixedSize()
+                                ForEach(targetNames, id: \.self) { name in
+                                    Text(verbatim: name)
+                                        .font(.pulse(size: 13, weight: .semibold))
+                                        .foregroundColor(Pulse.positive)
+                                        .lineLimit(1).fixedSize()
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(Pulse.positive.opacity(0.08))
+                                        .clipShape(Capsule())
+                                }
                             }
                         }
                     }
@@ -176,7 +223,7 @@ struct DynamicWarmUpCard: View {
                 HStack(spacing: 6) {
                     Text(drill.name)
                         .font(.pulse(size: 13, weight: .bold))
-                    Text(drill.type.rawValue)
+                    Text(verbatim: warmUpWord(drill.type.rawValue))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(drillTypeColor(drill.type))
                         .padding(.horizontal, 4)
@@ -184,8 +231,8 @@ struct DynamicWarmUpCard: View {
                         .background(drillTypeColor(drill.type).opacity(0.1))
                         .clipShape(Capsule())
                 }
-                Text(drill.muscleTarget)
-                    .font(.pulse(.caption))
+                Text(verbatim: warmUpWord(drill.muscleTarget))
+                    .font(.pulse(size: 13))
                     .foregroundColor(Pulse.textTertiary)
             }
 

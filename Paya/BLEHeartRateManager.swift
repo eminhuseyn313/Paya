@@ -104,6 +104,15 @@ class BLEHeartRateManager: NSObject {
         }
 
         connectionState = .scanning
+        // Dec 30 (Emin: wife's Amazfit HR not showing): a watch that another app (Zepp) keeps
+        // connected to the phone does not advertise, so a scan never finds it. Ask iOS for
+        // devices that are already connected and offer heart rate, and list them first.
+        for p in centralManager.retrieveConnectedPeripherals(withServices: [Self.heartRateServiceUUID]) {
+            peripheralsByUUID[p.identifier] = p
+            if !discoveredDevices.contains(where: { $0.id == p.identifier }) {
+                discoveredDevices.insert(DiscoveredDevice(id: p.identifier, name: p.name ?? Tr.t("Unknown HR Monitor"), rssi: 0), at: 0)
+            }
+        }
         centralManager.scanForPeripherals(
             withServices: [Self.heartRateServiceUUID],
             options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
@@ -237,7 +246,8 @@ extension BLEHeartRateManager: CBCentralManagerDelegate {
             let device = DiscoveredDevice(id: id, name: name, rssi: rssiValue)
             if !self.discoveredDevices.contains(where: { $0.id == id }) {
                 self.discoveredDevices.append(device)
-                self.discoveredDevices.sort { $0.rssi > $1.rssi }
+                // Already-connected devices (rssi 0, Dec 30) stay on top.
+                self.discoveredDevices.sort { ($0.rssi == 0 ? 1 : 0, $0.rssi) > ($1.rssi == 0 ? 1 : 0, $1.rssi) }
             }
         }
     }

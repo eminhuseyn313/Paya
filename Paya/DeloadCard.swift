@@ -74,7 +74,7 @@ struct DeloadCard: View {
                 Text("Deload recommended")
                     .font(.pulse(size: 15, weight: .bold))
                 Spacer()
-                Text("Week \(s.weeksTrained)")
+                Text(verbatim: NCopy.f("%lld wk in a row", "%lld həftə ardıcıl", s.weeksTrained))
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textSecondary)
             }

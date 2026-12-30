@@ -226,6 +226,7 @@ struct PulseHealthView: View {
         .sheet(isPresented: $showMorningNote) { MorningBriefView() }
         .onAppear {
             vm.bodyWeightKg = appState.profile.currentWeightKg
+            WatchSessionManager.shared.refreshWearSignal()   // Dec 30: also finds other watches' heart rate (background query)
             vm.load(context: modelContext)
             notesText = vm.todaysLog?.notes ?? ""
             // The heavy part runs at most once every 20 s (tab switching used to redo all of it each time).
@@ -502,6 +503,13 @@ struct PulseHealthView: View {
             return SourceState(label: Tr.f("Live · %@", hasBLE ? "BLE" : "Watch"),
                                icon: "waveform.path.ecg", color: Pulse.positive, live: true)
         }
+        // Dec 30 (wife's Amazfit): another watch's heart rate in Apple Health counts as a source,
+        // instead of "No watch".
+        if watch.wearState != .worn, let name = watch.otherWearableName, let ts = watch.otherWearableDate,
+           Date().timeIntervalSince(ts) < 12 * 3600 {
+            return SourceState(label: NCopy.f("%@ · last reading %@", "%@ · son ölçmə %@", name, ts.clock24),
+                               icon: "heart.fill", color: Pulse.recovery, live: false)
+        }
         guard watch.hasActivated else {
             return SourceState(label: Tr.t("Checking…"), icon: "applewatch", color: Pulse.textSecondary, live: false)
         }
@@ -714,7 +722,10 @@ struct PulseHealthView: View {
                     // Lower than your own baseline = better recovered; a sustained rise
                     // can flag strain or illness (Buchheit 2014, Front Physiol 5:73).
                     polarity: .lowerBetter, deltaFormat: "%+.0f bpm",
-                    freshness: HealthFreshness.label(for: vm.restingHRTimestamp),
+                    // Dec 30: say when the value is worked out from plain readings (Amazfit and others).
+                    freshness: vm.restingHRIsEstimate
+                        ? [HealthFreshness.label(for: vm.restingHRTimestamp), NCopy.t("estimate", "təxmini")].compactMap { $0 }.joined(separator: " · ")
+                        : HealthFreshness.label(for: vm.restingHRTimestamp),
                     showsClock: !HealthFreshness.isToday(vm.restingHRTimestamp),
                     action: {
                         whyItem = tileWhy(

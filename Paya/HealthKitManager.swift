@@ -329,6 +329,22 @@ class HealthKitManager {
         }
     }
 
+    // MARK: - Resting heart rate estimate (Dec 30)
+    // Apple Watch writes a daily "resting heart rate"; other watches (Amazfit via Zepp, and others)
+    // usually write only plain heart-rate readings, so the Rest HR tile stayed empty for them.
+    // Estimate it from the last 24 h of readings: the middle of the lowest tenth.
+    func fetchRestingHREstimate() async -> TimestampedValue<Int>? {
+        guard SourcePrefs.appleHealthOn else { return nil }
+        let samples = await fetchHeartRateSamples(since: Date().addingTimeInterval(-24 * 3600))
+        guard samples.count >= 20 else { return nil }
+        let sorted = samples.map(\.bpm).sorted()
+        let low = Array(sorted.prefix(max(3, sorted.count / 10)))
+        guard !low.isEmpty else { return nil }
+        let mid = low[low.count / 2]
+        guard let last = samples.last?.date else { return nil }
+        return TimestampedValue(value: Int(mid.rounded()), sampleDate: last)
+    }
+
     // MARK: - Intraday heart rate samples
     // Time-stamped series (not just the latest value) — needed to correlate
     // heart-rate behavior against when meals/water were actually logged.
