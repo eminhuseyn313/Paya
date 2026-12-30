@@ -1215,16 +1215,16 @@ Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could 
 5. "Those screens are chaos" (Məşq) — plain bugs fixed (warm-up chips one letter per line, "Ön bud" twice, English drill labels, second week card ignoring your real days, "1 training · 6 rest" English, "İstira…" cut). One redesign mock waits on his picks/OK.
 
 ## Dec 30 — new feature (end of list; Emin picks the order)
-- "Add feature that ability to lock notification on the application of the phone, like Instagram, X" — NOT STARTED, mock with A/B: https://claude.ai/artifact/9dWLRhsVbe498rVBrCJdDf
+- "Add feature that ability to lock notification on the application of the phone, like Instagram, X" — DONE in code (B now, A after Apple approval, see below), mock with A/B: https://claude.ai/artifact/9dWLRhsVbe498rVBrCJdDf
   - Already in the code (FocusModeManager / FocusModeSettingsView): blocks chosen apps during a workout with Apple's Screen Time API, but switched off because Paya isn't signed with Apple's Family Controls capability. Works in development once the capability is added; TestFlight/App Store need Apple's approval request from his account.
   - Other way, no approval: iOS Fitness Focus silences chosen apps' notifications during workouts; Paya would show the one-time setup.
 - Dec 30 (Emin, live workout screenshot): "show in the circle next exercise with its screens ... mini circles ... click and start it" — Emin picked A (Sıra). DONE in code, not compiled (LiveExerciseQueue). First mock rejected ("2 options looked the same", emojis). v2 with real exercise pictures, two different designs (A round photo queue, Future/Fitbod; B big next-exercise preview, NTC/Fitness+): https://claude.ai/artifact/6Smi7n5eJLZ4aWrW8PB6Ri. Header repeats move to the Məşq redesign.
 - Dec 30: "Apple Music should be complementary ... turned on, off" — DONE in code: the music player shows only when switched on in the workout's ••• menu (off by default, remembered). Not compiled.
 
 ## Dec 30 — tester feedback (friend who uses Strong), via Emin
-1. "başlanğıcda çox sual soruşursan" (too many questions at the start) — onboarding has 5 steps / ~12 questions. Options in the Məşq redesign mock: 2 questions now (goal, equipment), the rest later; or keep 5 with Keç. Waits on Emin.
+1. "başlanğıcda çox sual soruşursan" (too many questions at the start) — onboarding has 5 steps / ~12 questions. Emin picked "2 sual": DONE in code (see Dec 30 picks below).
 2. "Strong işlədirəm, UI çox sadədir, nə qədər sadə olsa o qədər rahat" — the new Məşq design follows Strong's simplicity.
-3. "Start empty workout tapa bilmədim ... içinə bir-iki exercise əlavə etmək istəyirdim" — Paya has no empty-workout start today (only "Train anyway" with a planned day). The new design has "+ Boş məşq başla" under today's card. Not built until Emin picks.
+3. "Start empty workout tapa bilmədim ... içinə bir-iki exercise əlavə etmək istəyirdim" — Paya has no empty-workout start today (only "Train anyway" with a planned day). DONE in code: "+ Boş məşq başla" under today's card (see Dec 30 picks below).
 - Emin on the first Məşq redesign mock: "So bad, so unprof" — redone from scratch (Strong / Fitbod / Hevy based, real photos, iPhone-size screens), same link https://claude.ai/artifact/TFNk5tx7f9SYmfo566ZJrF.
 
 ## Dec 30 — Emin's picks on Məşq mock v2 ("Dizayn: Bəyəndim / Başlanğıc sualları: 2 sual / Qızınma: Birləşdir / Qeyd kartları: Birləşdir / Yol xəritəsi: Birləşdir"; he saw only screen 1)
@@ -1235,8 +1235,8 @@ Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could 
 - Qeyd kartları: Birləşdir — DONE: Set hədəfi + Yüngül həftə + Həcm in one "Qeydlər" card, one line each; a tap opens the full old card with its buttons.
 - Yol xəritəsi: Birləşdir — DONE: "AI nə görür" moved into the Zal yol xəritəsi card; "Yol xəritən" opened the same roadmap as "Harada olduğun", so one row covers both.
 - Not built: "Hazırsan · N" pill and "Əzələlər dinc" (the score ring on the card already shows readiness; muscle freshness has no data source yet).
-- Screen 2 (Məşq zamanı) — NOT built; its own phone-size page for his OK: https://claude.ai/artifact/U74g4hqGAUcUSsdWi71vBQ
-- App lock (notification lock): order (before/after this) and A/B still wait on Emin.
+- Screen 2 (Məşq zamanı) — his OK came ("Bəyəndim / Cədvəl / Böyük"), DONE in code, see below. Page: https://claude.ai/artifact/U74g4hqGAUcUSsdWi71vBQ
+- App lock (notification lock): picked "Yol: B", "İkisi də: Bəli", DONE in code, see below.
 - Dec 30: Emin's picks on screen 2 ("Məşq zamanı: Bəyəndim / Set cədvəli: Cədvəl / Böyük şəkil: Böyük") — DONE in code, not compiled:
   - Böyük şəkil: the exercise's own two library photos, 220 pt tall, alternating, name + "Set n / N" + muscle on the photo; tap still opens the muscle map. Moves with no photo keep the old small card.
   - Set cədvəli: during a workout done and coming sets are table rows under SET · ƏVVƏL · KQ · TƏKRAR · ✓ (same words as the plan table). Tap the numbers to edit, ✓ undoes a done set; PR, effort, 1RM, heart rate and effort chips still show under the newest set. The set being done keeps its big +/− controls and log button. Setting key paya_live_set_table (on).
@@ -1244,3 +1244,10 @@ Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could 
 - Dec 30: app lock — Emin picked "Yol: B" and "İkisi də: Bəli" (B now, A after Apple says yes). DONE in code, not compiled:
   - B: "Məşqdə tətbiqləri kilidlə" screen (Sağlamlıq › Daha çox, Ayarlar › Xatırlatmalar, and a new "Məşqdə tətbiqləri sustur" row on Məşq) shows the 3 iOS Fitness Focus steps, "Ayarları aç" and "Qurdum". iOS silences the other apps; Paya can't do it itself. Auto-start needs the workout on Apple Watch (not tested whether iOS starts Fitness Focus for Paya's watch workout); without a watch, Fitness is turned on in Control Center.
   - A: the Screen Time block code is on the same screen, unchanged. It needs Apple's Family Controls (Distribution) approval: his request at developer.apple.com/contact/request/family-controls-distribution. When Apple's email comes, the capability goes into Paya.entitlements (one line, done by Claude) — adding it before then breaks TestFlight signing.
+
+## Dec 30 — sweep for the gym-day build (Emin: "finish everything in the backlog ... everything I told you when I was out of the tokens")
+Every message of his from Dec 26 to now was read again on the main chat. Each list has its own section above with a status per item:
+Dec 26 (8 items), Dec 27 morning (9 items), Dec 27 picks (4), Dec 27 "Gym Duo slow", Dec 27 evening (6 points), Dec 29 (library add + Dec 28 workout text), Dec 30 (Amazfit, collagen, Gym Duo, recovery logic, Məşq chaos, app lock, next-exercise circles, Apple Music, tester feedback, mock picks, screen 2 picks, app lock picks). All are coded; none waits on code.
+- Fixed in this pass: a past workout filled from text saved set types as "drop" instead of the app's "dropSet" (drop / AMRAP marks would not show in History). Now the same values as live sets.
+- Compile read of every Swift change since Dec 28 (30 files): names, labels and types checked against their definitions. No compiler here, so Xcode is the real check.
+- Still waiting on Emin, not code: Gym Guide picks (separate page), Apple Family Controls request (app lock A), push key, Fitbit Google project, 4 body images, MoveKit licence.

@@ -345,7 +345,8 @@ struct RetroactiveWorkoutView: View {
                     isCompleted: true,
                     rpe: 0
                 )
-                setLog.setTypeRaw = setEntry.setType
+                // Same raw values as live sets: "dropSet", "amrap", "" for a working set.
+                setLog.setTypeRaw = setEntry.setType == "drop" ? "dropSet" : (setEntry.setType == "amrap" ? "amrap" : "")
                 modelContext.insert(setLog)
                 setLog.exercise = exerciseLog
             }
