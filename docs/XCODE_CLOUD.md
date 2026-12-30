@@ -20,6 +20,7 @@ Emin, Dec 30: "while I'm far away from home you can build, test and send to test
 5. App Store Connect → Apps → Paya → Xcode Cloud → Settings → Build Number → Next build number: 1000 (your Mac used ~611, the number has to go up).
 
 ## After that
-- Every change I push to the build branch → cloud build → TestFlight (internal: you). External testers (your wife, testers) still only on your word.
+- Dec 30 13:08, Emin: "Enable it for the external testing users." His workflow "Paya TestFlight" sends every build of the build branch to the external group "Family Friends testing".
+- So every push to feature/health-tracking-and-ux-falxux reaches real testers. Unfinished work stays on claude/* branches; it goes to the build branch only after the checks pass. Marketing version (1.0) changes only on Emin's word.
 - Free plan: 25 build hours a month with the Apple Developer Program. One Paya build is roughly 15–25 minutes.
 - If a cloud build fails, the result shows on the GitHub commit; I read it and fix it. Not checked yet: confirmed after the first cloud build.
