@@ -1009,6 +1009,10 @@ struct ExerciseCardView: View {
     private var liveSets: some View {
         let lastCompleted = state.sets.lastIndex(where: { $0.isCompleted })
         VStack(spacing: 6) {
+            // Gym Guide 1A (Emin: "İlk çəki təklifi: A Set sətrində"): a first-time move gets one tap to a starting weight.
+            if showsWeight, vm.previousData(for: exercise) == nil, !state.sets.contains(where: { $0.isCompleted }) {
+                FirstWeightChip(vm: vm, exercise: exercise, bodyKg: appState.profile.currentWeightKg)
+            }
             // Dec 30 (Emin: "Set cədvəli: Cədvəl"): during a workout the sets read as a table, Hevy style:
             // SET · KEÇƏN · KQ · TƏKRAR · ✓. The set being done keeps its big controls and log button.
             if liveTable && state.sets.count > 1 {

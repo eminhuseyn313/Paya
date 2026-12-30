@@ -46,6 +46,8 @@ class TrainViewModel {
     /// every rebuild loses all previous weight history and the user sees
     /// template start weights instead of their actual last-used weights.
     private var previousSessionDataByName: [String: PreviousExerciseData] = [:]
+    /// Gym Guide 1A: how many different moves have history (a rough "how long you've trained").
+    var knownExerciseCount: Int { previousSessionDataByName.count }
     /// For an exercise with NO history of its own: the closest exercise the person HAS done
     /// (same muscle, same equipment, similar move). Only a starting point, never "last time".
     struct SimilarHistory { var name: String; var kg: Double; var reps: Int; var startKg: Double }

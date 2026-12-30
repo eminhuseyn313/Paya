@@ -87,6 +87,8 @@ struct ShareCardData {
     var zoneMinutes: [Double] = []         // 5 values, Z1...Z5
     var restRatio: Double?                 // avg rest seconds per set when known
     var muscleSets: [(muscle: String, sets: Int)] = []
+    /// Gym Guide 6B: sets per muscle across this week's gym workouts.
+    var weekMuscleSets: [(muscle: String, sets: Int)] = []
 
     // week / lifetime
     var weekDays: [Bool] = Array(repeating: false, count: 7)   // Mon...Sun

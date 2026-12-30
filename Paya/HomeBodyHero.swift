@@ -724,20 +724,23 @@ struct HomeMuscleSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(verbatim: name).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                Spacer()
-                Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text(verbatim: name).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44)
+                }
+                setsBand
+                recoveryBand
+                actionButton
+                // Gym Guide 3A (Emin: "Əzələyə toxun: A 3 tab"): warm-up, exercises and stretches for this muscle.
+                MuscleMovesTabs(region: region).padding(.top, 4)
             }
-            setsBand
-            recoveryBand
-            actionButton
+            .padding(.horizontal, HomeSpace.edge).padding(.top, 16).padding(.bottom, 12)
         }
-        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
-        .frame(maxHeight: .infinity, alignment: .top)
         .background(Pulse.canvasFallback.ignoresSafeArea())
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
 

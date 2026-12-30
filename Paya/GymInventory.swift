@@ -8,7 +8,19 @@ import SwiftData
 
 enum GymGear: String, CaseIterable, Identifiable, Codable {
     case barbell, dumbbell, cable, smith, legPress, hackSquat, legMachine, pecDeck, pullupBar, dipBars, kettlebell, otherMachine
+    // Gym Guide 5B (Emin: "Daha çox avadanlıq: B Qruplu siyahı"): 14 more, shown in groups.
+    case trapBar, ezBar, band, trx, plyoBox, sled, abWheel, fitball, medBall, jumpRope, preacherBench, hyperextension, adductor, treadmill
     var id: String { rawValue }
+
+    /// Groups for the list (free weights, machines, bodyweight, small tools, cardio).
+    struct GearGroup: Identifiable { let title: String; let items: [GymGear]; var id: String { title } }
+    static var groups: [GearGroup] {
+        [GearGroup(title: NCopy.t("Free weights", "Sərbəst çəki"), items: [.barbell, .dumbbell, .kettlebell, .trapBar, .ezBar]),
+         GearGroup(title: NCopy.t("Machines", "Aparatlar"), items: [.cable, .smith, .legPress, .hackSquat, .legMachine, .pecDeck, .preacherBench, .hyperextension, .adductor, .otherMachine]),
+         GearGroup(title: NCopy.t("Bodyweight", "Bədən çəkisi"), items: [.pullupBar, .dipBars]),
+         GearGroup(title: NCopy.t("Small tools", "Kiçik alətlər"), items: [.band, .trx, .plyoBox, .abWheel, .fitball, .medBall]),
+         GearGroup(title: NCopy.t("Cardio", "Kardio"), items: [.treadmill, .sled, .jumpRope])]
+    }
 
     var title: String {
         switch self {
@@ -24,6 +36,20 @@ enum GymGear: String, CaseIterable, Identifiable, Codable {
         case .dipBars: return NCopy.t("Dip bars", "Brus")
         case .kettlebell: return NCopy.t("Kettlebell", "Girya")
         case .otherMachine: return NCopy.t("Other machines", "Digər aparatlar")
+        case .trapBar: return NCopy.t("Trap bar", "Trap bar")
+        case .ezBar: return NCopy.t("EZ bar", "EZ ştanq")
+        case .band: return NCopy.t("Resistance band", "Rezin lent")
+        case .trx: return NCopy.t("TRX straps", "TRX")
+        case .plyoBox: return NCopy.t("Plyo box", "Plyo qutu")
+        case .sled: return NCopy.t("Sled", "Sled")
+        case .abWheel: return NCopy.t("Ab wheel", "Ab təkəri")
+        case .fitball: return NCopy.t("Swiss ball", "Fitbol")
+        case .medBall: return NCopy.t("Medicine ball", "Medbol")
+        case .jumpRope: return NCopy.t("Jump rope", "Kəndir")
+        case .preacherBench: return NCopy.t("Preacher bench", "Preacher skamya")
+        case .hyperextension: return NCopy.t("Back extension", "Hiperekstenziya")
+        case .adductor: return NCopy.t("Adductor machine", "Adduktor aparatı")
+        case .treadmill: return NCopy.t("Treadmill", "Qaçış zolağı")
         }
     }
 
@@ -41,6 +67,20 @@ enum GymGear: String, CaseIterable, Identifiable, Codable {
         case .dipBars: return "figure.core.training"
         case .kettlebell: return "scalemass.fill"
         case .otherMachine: return "gearshape.2.fill"
+        case .trapBar: return "hexagon"
+        case .ezBar: return "line.diagonal"
+        case .band: return "lasso"
+        case .trx: return "arrow.down.to.line"
+        case .plyoBox: return "shippingbox.fill"
+        case .sled: return "figure.strengthtraining.functional"
+        case .abWheel: return "circle.circle"
+        case .fitball: return "circle.fill"
+        case .medBall: return "basketball.fill"
+        case .jumpRope: return "figure.jumprope"
+        case .preacherBench: return "chair.fill"
+        case .hyperextension: return "figure.core.training"
+        case .adductor: return "figure.cooldown"
+        case .treadmill: return "figure.run"
         }
     }
 
@@ -48,6 +88,14 @@ enum GymGear: String, CaseIterable, Identifiable, Codable {
     static func needed(by exercise: String) -> GymGear? {
         let n = exercise.lowercased()
         if n.contains("smith") { return .smith }
+        if n.contains("trap bar") || n.contains("hex bar") { return .trapBar }
+        if n.contains("ez bar") || n.contains("ez-bar") || n.contains("ez curl") { return .ezBar }
+        if n.contains("preacher") { return .preacherBench }
+        if n.contains("hyperextension") || n.contains("back extension") { return .hyperextension }
+        if n.contains("adductor") || n.contains("abductor") { return .adductor }
+        if n.contains("trx") || n.contains("suspension") { return .trx }
+        if n.contains("box jump") { return .plyoBox }
+        if n.contains("ab wheel") || n.contains("ab roller") { return .abWheel }
         if n.contains("leg press") { return .legPress }
         if n.contains("hack squat") { return .hackSquat }
         if n.contains("leg curl") || n.contains("leg extension") { return .legMachine }
@@ -57,7 +105,7 @@ enum GymGear: String, CaseIterable, Identifiable, Codable {
         case .barbell: return .barbell
         case .dumbbell: return .dumbbell
         case .kettlebell: return .kettlebell
-        case .band: return nil
+        case .band: return .band
         case .machine: return .otherMachine
         case .bodyweight:
             if n.contains("dip") { return .dipBars }
@@ -113,9 +161,19 @@ struct GymInventoryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                LazyVGrid(columns: columns, spacing: HomeSpace.gridGap) {
-                    ForEach(GymGear.allCases) { g in tile(g) }
+            VStack(alignment: .leading, spacing: HomeSpace.cardGap) {
+                // Gym Guide 5B: grouped list with a switch per item (was 12 tiles).
+                ForEach(GymGear.groups) { group in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: group.title.uppercased())
+                            .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                            .padding(.bottom, 6)
+                        VStack(spacing: 0) {
+                            ForEach(group.items) { g in row(g) }
+                        }
+                        .padding(.horizontal, HomeSpace.cardPadding)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceFallback))
+                    }
                 }
                 if let result {
                     HStack(spacing: 8) {
@@ -150,6 +208,20 @@ struct GymInventoryView: View {
             .padding(.horizontal, 16).padding(.bottom, 8)
         }
         .onAppear { missing = GymInventory.missing }
+    }
+
+    private func row(_ g: GymGear) -> some View {
+        let on = !missing.contains(g)
+        return Toggle(isOn: Binding(get: { on }, set: { v in
+            Haptics.light()
+            if v { missing.remove(g) } else { missing.insert(g) }
+            result = nil
+        })) {
+            Label { Text(verbatim: g.title).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary) }
+                icon: { Image(systemName: g.symbol).foregroundColor(on ? Pulse.energy : Pulse.textTertiary) }
+        }
+        .tint(Pulse.energy)
+        .frame(minHeight: 48)
     }
 
     private func tile(_ g: GymGear) -> some View {

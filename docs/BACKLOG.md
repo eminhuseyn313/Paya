@@ -1289,3 +1289,20 @@ Dec 26 (8 items), Dec 27 morning (9 items), Dec 27 picks (4), Dec 27 "Gym Duo sl
    - Stress "–" with no reason: says "Saat məlumatı lazımdır".
 4. Emin 15:46: "the problem is not related to the design of the ring, but the pixels space between the cards and UX items ... bring some experts to review all the spaces" — DONE in code, not compiled. Audit of his 9 screens: card gaps were 12/16/17/29/32/33 pt because hidden cards still took a 16 pt gap. One spacing system (HomeSpacing.swift): edge 16 (was 20), card to card 16 only while a card shows (`.homeSlot()` on every Home card, LazyVStack spacing 0), card inside 16, tile grid 12 (was 10), the walk/start button attached 12 pt under the load card, "Daha çox kart" inner gap 16, list end ~100 pt (was ~140). Before/after on his own screenshots: https://claude.ai/artifact/Wr2BJMD8t4tiHrX76K1zLg.
    - "current ring design doesn't give me any insight. Maybe we should change it" — separate pick on that page (Dəyiş / Saxla). The ring mock (TfgBV1qjwxbU8cZ1ramW7G) stays for the shape if he picks Dəyiş.
+5. Emin 15:53 "Halqa: Dəyiş · Change to bar" — DONE in code, not compiled: "Bugünkü yük" bar with the target zone (Hazırlıq sets it), one line ("Hədəfə X% qalıb" / "Bu günün hədəfindəsən" / "Hədəfdən çoxdur"), "hədəf X–100%". Readiness ring removed from this card only (Hazırlıq stays in the right column).
+6. Emin 15:53 "You should be adding this for all screens ... checking gaps between cards" — DONE in code, not compiled. Same spacing rule on every screen (HomeSpacing.swift: `.homeSlot()` gives a gap only below views that show):
+   - Əsas: done earlier (16 edge, 16 between cards, 12 tiles, button attached 12).
+   - Məşq (Məşq/Proqram/Tarixçə and the workout screen list): hidden rows no longer leave 16 pt holes; Proqram cards 16 apart (were 14); warm-up sheet 16 (was 14).
+   - Qidalanma, Sağlamlıq, İrəliləyiş: same, hidden cards take no space.
+   - Week sheet, exercise details, Sağlamlıq/Məşq "Daha çox kart": same; fold-out inner gap 16 (was 12).
+   - Every tile grid in the app: 12 pt (was 10), 16 files.
+   - Screen edge 16 pt on 29 full screens that used 20 (onboarding, Sağlamlıq journey, water, bathroom log, lifestyle plan, workout done, health profile).
+   - Workout done screen: edge 16 (was 24).
+   - Rule for me from now: every screen and every mock gets a spacing check (gaps between cards, inside cards, edge) in the expert review, without being asked.
+## GG2 — Gym Guide ideas (Emin 15:48 picks, 15:53 "All of them") — all DONE in code, not compiled
+1. "İlk çəki təklifi: A Set sətrində" — a first-time move shows "Təklif · 12,5 kq × 12" above its sets; one tap fills the open sets. From a similar move with history (same muscle and equipment, 80%), else body weight × equipment share × training time. (GymGuideParts.swift, ExerciseCardView liveSets)
+2. "Məşqdən sonra dartılma: A Bitişdə kart" — workout done screen: "Soyuma · N dəq" card with up to 4 library stretches (photos) for the muscles worked, 30 s each; "Başla" runs a 30-second timer per stretch.
+3. "Əzələyə toxun: A 3 tab" — tap a muscle on Home: İsınma · Hərəkət · Dartılma tabs with photos; Hərəkət filtered Bədən / Hantel / Zal. Sheet can go full height.
+4. "Sevdiyin qidalardan yemək: B Bu gün nə yeyim?" — Qidalanma Bu gün: protein and kcal left, one meal from the foods you log most (a protein food + one more), "Qeyd et" logs both, "Başqa" shows the next pair. No AI.
+5. "Daha çox avadanlıq: B Qruplu siyahı" — Zalım: grouped list with switches (Sərbəst çəki, Aparatlar, Bədən çəkisi, Kiçik alətlər, Kardio), 14 new items (trap bar, EZ ştanq, rezin lent, TRX, plyo qutu, sled, ab təkəri, fitbol, medbol, kəndir, preacher skamya, hiperekstenziya, adduktor aparatı, qaçış zolağı). Plan swaps work for the new ones too.
+6. "Paya üçün pulsuz veb alət: B Paylaşma şəkli" — new share card "Bu həftənin əzələsi": body lit by this week's sets, "Bu həftə sinə · 12 set", "Paya · App Store-da yüklə" line. The download link itself needs the App Store page once Paya is live.

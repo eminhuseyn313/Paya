@@ -80,11 +80,13 @@ struct SessionCelebrationView: View {
 
             if let d = data {
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 16) {
+                    VStack(spacing: HomeSpace.cardGap) {
                         hero(d)
                         content(d)
+                        // Gym Guide 2A (Emin: "Məşqdən sonra dartılma: A Bitişdə kart"): stretches for what you worked.
+                        if isCelebration { CoolDownCard(session: session) }
                     }
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, HomeSpace.edge)
                     .padding(.top, 48)
                     .padding(.bottom, 24)
                 }

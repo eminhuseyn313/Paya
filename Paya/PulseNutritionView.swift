@@ -612,6 +612,8 @@ struct PulseNutritionView: View {
     private var todaySection: some View {
         // Brought back on Emin's "Do all" (24 Dec): the "next food" suggestion, as before 22 Dec.
         NextFoodCard(vm: vm, onOpenSearch: { showQuickAdd = true }, onOpenPlate: { showPlate = true })
+        // Gym Guide 4B (Emin: "Sevdiyin qidalardan yemək: B Bu gün nə yeyim?"): a meal from the foods you log most.
+        WhatToEatCard(vm: vm)
         GroceryListRow { showGrocery = true }   // backlog W6 A
 
         // Loading indicator

@@ -79,6 +79,13 @@ enum ShareCardDataBuilder {
         }
         d.weekSessions = Set(weekGym.map { cal.startOfDay(for: $0.date) }).count
         d.weekVolumeKg = weekGym.reduce(0) { $0 + vol($1) }
+        var weekMuscle: [String: Int] = [:]
+        for s in weekGym {
+            for ex in s.exercises where !ex.muscleGroup.isEmpty {
+                weekMuscle[ex.muscleGroup, default: 0] += ex.sets.filter { $0.isCompleted && !$0.isWarmUp }.count
+            }
+        }
+        d.weekMuscleSets = weekMuscle.filter { $0.value > 0 }.sorted { $0.value > $1.value }.map { (muscle: $0.key, sets: $0.value) }
 
         // month heat-map + longest run of consecutive trained days
         if let month = cal.dateInterval(of: .month, for: ref) {

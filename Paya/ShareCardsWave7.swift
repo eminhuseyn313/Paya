@@ -10,7 +10,12 @@ enum ShareCardsWave7 {
         var together = ShareCardSpec(id: "406", name: NCopy.t("Training together", "Birlikdə məşq"), wave: 7, needs: [.duel]) { s, d, _ in
             s == .a ? together6A(d) : together6B(d) }
         together.extra = { ($0.todayMyVol ?? 0) > 0 && ($0.todayFriendVol ?? 0) > 0 }
+        // Gym Guide 6B (Emin: "Paya üçün pulsuz veb alət: B Paylaşma şəkli"): this week's top muscle, with the body.
+        var weekMuscle = ShareCardSpec(id: "407", name: NCopy.t("This week's muscle", "Bu həftənin əzələsi"), wave: 7, needs: [.week]) { _, d, _ in
+            weekMuscle7(d) }
+        weekMuscle.extra = { !$0.weekMuscleSets.isEmpty }
         return [
+            weekMuscle,
             together,
             ShareCardSpec(id: "417", name: NCopy.t("Weekly duel", "Həftəlik duel"), wave: 7, needs: [.duel]) { s, d, _ in
                 s == .a ? duel17A(d) : duel17B(d) },
@@ -319,6 +324,28 @@ enum ShareCardsWave7 {
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "E8C77A").opacity(0.6), lineWidth: 1.5).padding(-6))
         }
     }
+
+    static func weekMuscle7(_ d: ShareCardData) -> AnyView {
+        let top = d.weekMuscleSets.first
+        return scCard(NCopy.t("This week's muscle", "Bu həftənin əzələsi"), bg: scBG(SC.ink)) {
+            VStack(spacing: 12) {
+                SCBodyFigure(sets: d.weekMuscleSets, hot: SC.lime)
+                    .frame(maxWidth: .infinity).frame(height: 300)
+                if let top {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(verbatim: NCopy.f("This week %@", "Bu həftə %@", Tr.t(top.muscle).lowercased()))
+                            .font(SC.big(26)).lineLimit(1).minimumScaleFactor(0.7)
+                        Spacer()
+                        Text(verbatim: d.n(NCopy.f("%lld sets", "%lld set", top.sets))).font(SC.big(26)).foregroundColor(SC.lime)
+                    }
+                }
+                Spacer(minLength: 0)
+                Text(verbatim: NCopy.t("Paya · get it on the App Store", "Paya · App Store-da yüklə"))
+                    .font(SC.mono(12)).foregroundColor(.white.opacity(0.7))
+            }
+            .foregroundColor(.white)
+        }
+    }
 }
 
 
@@ -359,4 +386,5 @@ enum StarSign {
                   "Eyni saat, eyni yer, hər həftə.", "Yenə yeni hərəkət uydurdu.", "Kardio üçün gəldi, saunada qaldı."]
         return NCopy.t(en[i], az[i])
     }
+
 }
