@@ -1251,3 +1251,8 @@ Dec 26 (8 items), Dec 27 morning (9 items), Dec 27 picks (4), Dec 27 "Gym Duo sl
 - Fixed in this pass: a past workout filled from text saved set types as "drop" instead of the app's "dropSet" (drop / AMRAP marks would not show in History). Now the same values as live sets.
 - Compile read of every Swift change since Dec 28 (30 files): names, labels and types checked against their definitions. No compiler here, so Xcode is the real check.
 - Still waiting on Emin, not code: Gym Guide picks (separate page), Apple Family Controls request (app lock A), push key, Fitbit Google project, 4 body images, MoveKit licence.
+
+## Dec 30 — Emin, Proqram tab (screenshot 14:43)
+1. "When I click on add button for one, then I go to click on other add button, the first one turn into the previous version" — DONE in code, not compiled. Cause: the screen and the plan kept one "applied" slot and one undo for all suggestions, so a second Tətbiq et took the first one's place. Now each suggestion keeps its own applied state and its own Geri al (also in the Zal yol xəritəsi sheet); undoing one only puts back what that one changed.
+2. "no action, no logic" (Yüngül həftə row) — a row Paya can't apply now shows an arrow and opens its text. A real "Başla" (7-day light plan) is a pick on the Proqram mock.
+3. "this screen is so outdated, so bad, so unprofessional" — mock with 2 genuinely different designs (A Strong/Hevy program list, B Fitbod "this week" by muscle) and 4 picks: https://claude.ai/artifact/7QazZxi9CM3kzGv8PvTvug. Nothing removed in either. Not built until he picks.
