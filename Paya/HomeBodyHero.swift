@@ -14,6 +14,11 @@ struct HomeBodyHero: View {
     /// H3: Hazırlıq row above the switch and the five rings under the body live inside this card.
     var top: AnyView? = nil
     var footer: AnyView? = nil
+    /// Dec 30 (Emin, Home B): when set, the body sits on the left and this column of today's numbers on the
+    /// right; `top` (streak · Mərhələ) moves under them next to one "+ Əlavə et" with `addActions`.
+    var side: AnyView? = nil
+    var addActions: [HomeAddAction] = []
+    private var compact: Bool { side != nil }
     /// Bərpa proqnozu: hours ahead (0...48) the body is shown at in Recovery mode.
     @State private var forecastHours: Double = 0
     /// Dec 27: the body breathes only for 6 s after Home opens or the view changes.
@@ -198,7 +203,7 @@ struct HomeBodyHero: View {
 
     private var ownArt: Bool { BodyArt.ownAvailable }
     /// Prototype H3 shows the body 235 pt wide (420 pt tall); the old artwork keeps 360 pt.
-    private var figureH: CGFloat { ownArt ? 420 : 360 }
+    private var figureH: CGFloat { compact ? (ownArt ? 330 : 300) : (ownArt ? 420 : 360) }
     private var figureW: CGFloat { ownArt ? figureH * BodyArt.ownSize.width / BodyArt.ownSize.height : figureH * 160 / 340 }
 
     /// Chip position in the figure's own points.
@@ -238,9 +243,10 @@ struct HomeBodyHero: View {
     }
 
     private var chips: some View {
-        let layout = ownArt ? chipLayout : [:]
+        // Home B: the column of numbers sits where the side labels went, so labels stay on their muscle.
+        let layout = ownArt && !compact ? chipLayout : [:]
         return ZStack {
-            if ownArt {
+            if ownArt && !compact {
                 Path { path in
                     for (_, v) in layout {
                         path.move(to: v.muscle)
@@ -362,49 +368,28 @@ struct HomeBodyHero: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if let top { top }
-            Picker("", selection: $mode) {
-                ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .task { await BodyFit.shared.ensure() }   // backlog Z1 A: joints for pictures saved before this update
-
-            ZStack(alignment: .topTrailing) {
-                ZStack {
-                    if ownArt { depthLight }
-                    // Dec 27 (Emin: "qarın geri qalır button 10-15 saniyə latency ilə işləyir"): the body redrew
-                    // 8 times a second for as long as any muscle was recovering (almost always), which kept the
-                    // main thread busy and made taps wait. Now it breathes for 6 s after Home opens or the view
-                    // changes, then stays still; colours are worked out once per redraw, not per frame.
-                    let frameColors = colors, frameWeak = weak, framePulsing = pulsing, frameLevels = levels
-                    let animate = !framePulsing.isEmpty && !reduceMotion && scenePhase == .active && picked == nil && pulseOn
-                    ZStack {
-                        // A · Canlı bədən: recovering muscles pulse slowly (paused with Reduce Motion).
-                        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: !animate)) { tl in
-                            let wave = animate ? 0.72 + 0.28 * (0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 2.4)) : 1.0
-                            BodyFigure(isFront: front, regionColors: frameColors, fillOpacity: 0.85, height: figureH,
-                                       onTapRegion: { r in picked = r; Haptics.select() }, art: .own, weakRegions: frameWeak,
-                                       regionLevels: Self.pulse(frameLevels, framePulsing, wave))
-                                .shadow(color: ownArt ? Color(hex: "60A5FA").opacity(0.18) : .clear, radius: 12)
-                        }
-                        if !BodyModel3D.isAvailable { chips }
+            if compact {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(spacing: 4) {
+                        figureView
+                        flipButton
                     }
-                    .rotation3DEffect(.degrees(turn), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+                    .frame(width: figureW + 12)
+                    if let side { side.frame(maxWidth: .infinity) }
                 }
-                .frame(maxWidth: .infinity)
-                Button {
-                    flip()
-                } label: {
-                    Label(Tr.t(front ? "Front" : "Back"), systemImage: "arrow.triangle.2.circlepath")
-                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                        .padding(.horizontal, 12).frame(minHeight: 44)
-                        .background(Capsule().fill(Pulse.surfaceFallback))
+                modePicker
+            } else {
+                if let top { top }
+                modePicker
+                ZStack(alignment: .topTrailing) {
+                    figureView
+                        .frame(maxWidth: .infinity)
+                    flipButton
                 }
-                .buttonStyle(.plain)
             }
 
-            if !ownArt {
-                // No own body picture yet: one small way in to make it.
+            if !ownArt && !compact {
+                // No own body picture yet: one small way in to make it (Home B: inside "+ Əlavə et").
                 Button { showBodyWizard = true; Haptics.select() } label: {
                     Label(BodyPictureText.addOwn, systemImage: "plus")
                         .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energy)
@@ -433,7 +418,7 @@ struct HomeBodyHero: View {
                 }
                 .buttonStyle(.plain)
             }
-            if let s = setlessGym {
+            if !compact, let s = setlessGym {
                 Button { addToSession = s; Haptics.select() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "plus.circle.fill").foregroundColor(Pulse.energy)
@@ -449,6 +434,7 @@ struct HomeBodyHero: View {
                 }
                 .buttonStyle(.plain)
             }
+            if compact { addRow }
             if let footer { footer }
         }
         .sheet(item: $addToSession) { s in SessionEditView(session: s) }
@@ -472,6 +458,86 @@ struct HomeBodyHero: View {
             pulseOn = true
             try? await Task.sleep(nanoseconds: 6_000_000_000)
             pulseOn = false
+        }
+    }
+
+    private var modePicker: some View {
+        Picker("", selection: $mode) {
+            ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .task { await BodyFit.shared.ensure() }   // backlog Z1 A: joints for pictures saved before this update
+    }
+
+    private var flipButton: some View {
+        Button {
+            flip()
+        } label: {
+            Label(Tr.t(front ? "Front" : "Back"), systemImage: "arrow.triangle.2.circlepath")
+                .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                .padding(.horizontal, 12).frame(minHeight: 44)
+                .background(Capsule().fill(Pulse.surfaceFallback))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var figureView: some View {
+        ZStack {
+            if ownArt { depthLight }
+            // Dec 27 (Emin: "qarın geri qalır button 10-15 saniyə latency ilə işləyir"): the body redrew
+            // 8 times a second for as long as any muscle was recovering (almost always), which kept the
+            // main thread busy and made taps wait. Now it breathes for 6 s after Home opens or the view
+            // changes, then stays still; colours are worked out once per redraw, not per frame.
+            let frameColors = colors, frameWeak = weak, framePulsing = pulsing, frameLevels = levels
+            let animate = !framePulsing.isEmpty && !reduceMotion && scenePhase == .active && picked == nil && pulseOn
+            ZStack {
+                // A · Canlı bədən: recovering muscles pulse slowly (paused with Reduce Motion).
+                TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: !animate)) { tl in
+                    let wave = animate ? 0.72 + 0.28 * (0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 2.4)) : 1.0
+                    BodyFigure(isFront: front, regionColors: frameColors, fillOpacity: 0.85, height: figureH,
+                               onTapRegion: { r in picked = r; Haptics.select() }, art: .own, weakRegions: frameWeak,
+                               regionLevels: Self.pulse(frameLevels, framePulsing, wave))
+                        .shadow(color: ownArt ? Color(hex: "60A5FA").opacity(0.18) : .clear, radius: 12)
+                }
+                if !BodyModel3D.isAvailable { chips }
+            }
+            .rotation3DEffect(.degrees(turn), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+        }
+    }
+
+    /// Home B: streak · Mərhələ on the left, one "+ Əlavə et" on the right. The dot shows a workout still without sets.
+    private var addRow: some View {
+        HStack(spacing: 8) {
+            if let top { top }
+            Spacer(minLength: 4)
+            Menu {
+                if let s = setlessGym {
+                    Button { addToSession = s; Haptics.select() } label: {
+                        Label(Tr.f("Strength · %lld min · no sets logged", s.durationMinutes), systemImage: "dumbbell.fill")
+                    }
+                }
+                ForEach(addActions) { a in
+                    Button { a.run() } label: { Label(a.title, systemImage: a.icon) }
+                }
+                if !ownArt {
+                    Button { showBodyWizard = true; Haptics.select() } label: { Label(BodyPictureText.addOwn, systemImage: "person.crop.rectangle") }
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus").font(.pulse(size: 15, weight: .bold))
+                    Text(verbatim: NCopy.t("Add", "Əlavə et")).font(.pulse(size: 15, weight: .semibold))
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 16).frame(minHeight: 44)
+                .background(Capsule().fill(Pulse.energy))
+                .overlay(alignment: .topTrailing) {
+                    if setlessGym != nil {
+                        Circle().fill(Pulse.warning).frame(width: 10, height: 10)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: 2, y: -2)
+                    }
+                }
+            }
+            .accessibilityLabel(Text(verbatim: NCopy.t("Add", "Əlavə et")))
         }
     }
 
@@ -509,11 +575,11 @@ struct HomeBodyHero: View {
         ZStack {
             Circle()
                 .fill(RadialGradient(colors: [Color(hex: "2DD4BF").opacity(0.20), .clear], center: .center, startRadius: 0, endRadius: 150))
-                .frame(width: 300, height: 300)
+                .frame(width: compact ? 200 : 300, height: compact ? 200 : 300)
                 .offset(y: -40)
             Ellipse()
                 .fill(RadialGradient(colors: [Color.black.opacity(0.6), .clear], center: .center, startRadius: 0, endRadius: 85))
-                .frame(width: 170, height: 22)
+                .frame(width: compact ? 120 : 170, height: 22)
                 .offset(y: figureH / 2 - 8)
         }
         .allowsHitTesting(false)

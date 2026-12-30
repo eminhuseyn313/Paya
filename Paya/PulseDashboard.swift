@@ -202,8 +202,8 @@ struct PulseDashboardView: View {
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: Pulse.homeGap) {
 
-                    Group {
-                        // 1. Greeting
+                    VStack(spacing: 0) {
+                        // 1. Greeting (Dec 30: the dose card sits in the same block, so a hidden one adds no gap)
 
                         // 2. Today's call (the only verdict in the app). The rings are gone:
                         // recovery lives inside "Why" on the call card.
@@ -216,16 +216,17 @@ struct PulseDashboardView: View {
                             }
                         }
 
+                        // Backlog T5 · Home A (Emin, 24 Dec): a dose due now sits on top; hidden otherwise.
+                        HomeDoseDueCard()
                     }
 
-                    // Backlog T5 · Home A (Emin, 24 Dec): a dose due now sits on top; hidden otherwise.
-                    HomeDoseDueCard()
                     // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
                     if adaptiveProfile.isLearning(now: .now) { learningPill }
                     // 4-week Check-up made in the background: a small pill, at most once a day.
                     CheckupReadyPill { showCheckup = true }
                     // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
-                    HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
+                    // Dec 30 (Emin, Home B): body left, today's numbers right (sleep added), one "+ Əlavə et".
+                    HomeBodyHero(top: AnyView(heroChips), side: AnyView(homeStatColumn), addActions: homeAddActions)
                     IllnessWatchCard()
                     // Same Hazırlıq number as the hero (it printed the raw engine score: "Hazırlıq 80" next to the hero's 40).
                     ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D8
@@ -242,17 +243,7 @@ struct PulseDashboardView: View {
                     ChallengeCarousel()
                     WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
                     homeTiles
-                    HomeQuickLog(
-                        kinds: [.food, .weight, .water, .feel], more: [],
-                        onFood: { showFoodQuickPicker = true },
-                        onWater: {
-                            waterTodayMl = WaterStore.addWater(250, context: modelContext)
-                            Haptics.light()
-                            appState.dataRefreshTrigger = UUID()
-                        },
-                        onWeight: { showWeightEntry = true },
-                        onFeel: { showCheckIn = true }
-                    )
+                    // Dec 30 (Emin, "Plus düymələri: Bir düymə"): the Log row (Yemək · Çəki · Su · Hiss) is inside "+ Əlavə et" on the body card.
                     homeList
 
                     // Brought back on Emin's "Do all" (24 Dec): the daily "why" pattern card and the
@@ -445,6 +436,61 @@ struct PulseDashboardView: View {
                   value: steps > 0 ? "\(Int(steps))" : "—", progress: steps / 10000,
                   tint: Pulse.positive, action: { ringKind = HomeRingKind(id: "steps") })
         ])
+    }
+
+    /// Home B column: Hazırlıq, Yuxu, Məşq, Zülal, Su, Addım. Same taps as the rings; sleep opens Sağlamlıq.
+    private var homeStatColumn: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = Double(max(1, viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG))
+        let water = Double(waterTodayMl)
+        let steps = Double(viewModel.appleHealthSteps ?? 0)
+        let score = appState.todayState.score
+        let ready = appState.hasFreshToday
+        let readyTint = ready ? Pulse.scoreTint(.recovery, Double(score)) : Pulse.textTertiary
+        let sleep = SleepSource.lastNight(fallback: viewModel.appleHealthSleep)
+        return HomeStatColumn(stats: [
+            .init(id: "rec", icon: "heart.fill", title: NCopy.t("Readiness", "Hazırlıq"),
+                  value: ready ? "\(score)" : "…", sub: ready ? appState.todayState.scoreWord : nil,
+                  progress: ready ? Double(score) / 100 : 0, tint: readyTint, learning: true,
+                  action: { showReadinessDetail = true }),
+            .init(id: "sleep", icon: "moon.stars.fill", title: NCopy.t("Sleep", "Yuxu"),
+                  value: sleep.map { DurationText.hm($0) } ?? "—", progress: (sleep ?? 0) / 8,
+                  tint: Color(hex: "6366F1"), action: { selectedTab = 3 }),
+            .init(id: "train", icon: "dumbbell.fill", title: Tr.t("Workout"),
+                  value: "\(weekDoneCount)/\(weekPlannedCount)", sub: Tr.t("this week"),
+                  progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                  tint: Pulse.energy, action: { ringKind = HomeRingKind(id: "train") }),
+            .init(id: "protein", icon: "fork.knife", title: Tr.t("Protein"),
+                  value: "\(Int(protein))", sub: "/ \(Int(proteinTarget)) " + NCopy.t("g", "q"),
+                  progress: protein / proteinTarget, tint: Pulse.nutrition,
+                  action: { ringKind = HomeRingKind(id: "protein") }),
+            .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
+                  value: num1(water / 1000), sub: "/ " + num1(2.5) + " L", progress: water / 2500, tint: Pulse.hydration,
+                  // Owner (22 Dec): one tap adds 250 ml; details on long press.
+                  action: {
+                      waterTodayMl = WaterStore.addWater(250, context: modelContext)
+                      appState.dataRefreshTrigger = UUID()
+                  },
+                  longPress: { ringKind = HomeRingKind(id: "water") }),
+            .init(id: "steps", icon: "figure.walk", title: Tr.t("Steps"),
+                  value: steps > 0 ? "\(Int(steps))" : "—", progress: steps / 10000,
+                  tint: Pulse.positive, action: { ringKind = HomeRingKind(id: "steps") })
+        ])
+    }
+
+    /// Everything the old Log row and the "+" chips did, behind one "+ Əlavə et".
+    private var homeAddActions: [HomeAddAction] {
+        [
+            .init(id: "food", icon: "fork.knife", title: Tr.t("Meal tile")) { BehaviourLog.record("quickLog", "food"); showFoodQuickPicker = true },
+            .init(id: "water", icon: "drop.fill", title: Tr.t("Add 250 ml")) {
+                BehaviourLog.record("quickLog", "water")
+                waterTodayMl = WaterStore.addWater(250, context: modelContext)
+                Haptics.light()
+                appState.dataRefreshTrigger = UUID()
+            },
+            .init(id: "weight", icon: "scalemass.fill", title: Tr.t("Weight")) { BehaviourLog.record("quickLog", "weight"); showWeightEntry = true },
+            .init(id: "feel", icon: "face.smiling", title: Tr.t("Feeling")) { BehaviourLog.record("quickLog", "feel"); showCheckIn = true }
+        ]
     }
 
     /// One detail sheet per ring (kart pəncərəsi A · Halqa): ring, number, one line, one hero action.
@@ -1375,6 +1421,13 @@ extension PulseDashboardView {
             }
             .buttonStyle(.plain)
             Spacer(minLength: 4)
+            heroChips
+        }
+    }
+
+    /// Week streak (→ Bu həftə) and Mərhələ (→ Mən). Home B shows them next to "+ Əlavə et".
+    var heroChips: some View {
+        HStack(spacing: 8) {
             Button { showWeekSheet = true } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "flame.fill").foregroundColor(Pulse.energy)

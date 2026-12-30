@@ -31,6 +31,8 @@ struct HomeDoseDueCard: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: slot?.id)
+        // Dec 30 (Emin: gap under the greeting): sits with the greeting, so its space only shows when a dose is due.
+        .padding(.top, (slot != nil || justTook != nil) ? 12 : 0)
         .task {
             reload()
             if await DoseAnchors.refresh() { DoseReminders.syncAll(context: modelContext) }
