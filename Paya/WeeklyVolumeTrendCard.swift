@@ -54,14 +54,18 @@ struct WeeklyVolumeTrendCard: View {
         }
     }
 
+    /// Dec 30 (the badge said +198% next to "Bu həftə 28.6k · 8 həftəlik orta 21.7k"): the badge now compares
+    /// this week with the same 8-week average the line below shows, so the two always agree (+32% there).
     private var trend: Double? {
-        let data = weeklyData.filter { $0.value > 0 }
-        guard data.count >= 2,
-              let previous = data.dropLast().last,
-              let current = data.last,
-              previous.value > 0 else { return nil }
-        return ((current.value - previous.value) / previous.value) * 100
+        let data = weeklyData
+        let active = data.filter { $0.value > 0 }
+        guard active.count >= 2, let current = data.last, current.value > 0 else { return nil }
+        let avg = data.map(\.value).reduce(0, +) / Double(active.count)
+        guard avg > 0 else { return nil }
+        return ((current.value - avg) / avg) * 100
     }
+
+    private var shownLabels: Set<String> { Set(weeklyData.filter { $0.weeksAgo % 3 == 0 }.map(\.label)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -116,10 +120,14 @@ struct WeeklyVolumeTrendCard: View {
                     }
                 }
             }
+            // Dec 30 (Emin's screenshot: "7 dek14 dek" touching): Charts ignored the value list for text labels,
+            // so each label is drawn only for every 3rd week, counted from this week (3 labels, never touching).
             .chartXAxis {
-                AxisMarks(values: weeklyData.filter { $0.weeksAgo % 3 == 0 }.map(\.label)) { _ in
-                    AxisValueLabel(collisionResolution: .greedy)
-                        .font(.pulse(.caption))
+                AxisMarks { value in
+                    if let s = value.as(String.self), shownLabels.contains(s) {
+                        AxisValueLabel(centered: true, collisionResolution: .greedy)
+                            .font(.pulse(.caption))
+                    }
                 }
             }
             .chartPlotStyle { $0.padding(.top, 6) }

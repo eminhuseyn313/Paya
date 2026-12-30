@@ -197,6 +197,22 @@ final class CrewService {
     private var olderFetchedFor: String? = nil
     private var olderRows: [CrewDailyRow] = []
 
+    /// Dec 30 (Emin: "Gym Duo app açılanda yüklənməmiş olur"): called when the app opens or comes back, so the
+    /// card has its numbers before Home scrolls to it (Home is a lazy list: the card's own load waited for that).
+    /// Coming back after a minute or more asks the server again; a failed load tries once more after 3 s.
+    func warmUp(context: ModelContext) async {
+        guard isSignedIn else { return }
+        loadCacheIfNeeded()
+        let stale = lastSuccess.map { Date().timeIntervalSince($0) > 60 } ?? true
+        await refresh(context: context, force: stale)
+        if lastSuccess == nil || lastError != nil {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled else { return }
+            await refresh(context: context, force: true)
+        }
+        await ChallengeService.shared.refresh(context: context)
+    }
+
     func refresh(context: ModelContext, force: Bool = false) async {
         guard api.userId != nil, api.isSignedIn else { crew = nil; people = []; hasLoadedOnce = true; return }
         loadCacheIfNeeded()
@@ -324,7 +340,8 @@ final class CrewService {
 
     /// Shows the saved copy at once (call on appear, before the server answers).
     func loadCacheIfNeeded() {
-        guard !cacheTried else { return }
+        // Dec 30: before sign-in has finished there is no user id yet; try again later instead of never.
+        guard !cacheTried, api.userId != nil else { return }
         cacheTried = true
         guard crew == nil, people.isEmpty, let uid = api.userId, let url = Self.cacheURL,
               let data = try? Data(contentsOf: url),   // preflight-ok: one small file (a few KB), read once per launch

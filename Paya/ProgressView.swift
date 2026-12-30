@@ -604,10 +604,13 @@ struct WeeklyVolumeChart: View {
                     )
                     .cornerRadius(6)
                 }
-                .frame(height: 80)
+                .frame(height: 120)
+                // Dec 30 (Emin's screenshot: "19 okt26 okt2 noy…" ran into each other): a label every 3rd week,
+                // day + short month, and labels that would still touch are dropped.
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .weekOfYear)) {
-                        AxisValueLabel(format: .dateTime.month().day())
+                    AxisMarks(values: .stride(by: .weekOfYear, count: 3)) {
+                        AxisGridLine().foregroundStyle(Color.clear)
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated), collisionResolution: .greedy)
                             .font(.pulse(.caption))
                     }
                 }
@@ -627,7 +630,8 @@ struct WeeklyVolumeChart: View {
                             .foregroundColor(Pulse.hydration)
                         Text(Tr.f("%.0f %@ this week · %d sessions",
                                     vol, Tr.t(unit),
-                                    latest.sessionCount))
+                                    latest.sessionCount)
+                             .replacingOccurrences(of: String(format: "%.0f", vol), with: Int(vol.rounded()).formatted()))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }

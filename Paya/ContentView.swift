@@ -163,6 +163,9 @@ struct ContentView: View {
                 AppleEffortSync.run(context: modelContext)   // N12: effort into Apple Fitness (once per session)
                 // Morning Brief: look for fresh sleep every time the app opens (does nothing while off).
                 Task { await MorningBrief.shared.refresh(.foreground) }
+                // Dec 30 (Emin: "Gym Duo app açılanda yüklənməmiş olur"): Home is a lazy list, so the Gym Duo card
+                // only started loading when it scrolled into view. Load it as soon as the app is open.
+                if client.authState == .signedIn { Task { await CrewService.shared.warmUp(context: modelContext) } }
                 // Re-check Pro access on every foreground — catches cases where
                 // the developer email check didn't fire during initial launch
                 PurchaseManager.shared.checkDeveloperAccess()
@@ -220,6 +223,7 @@ struct ContentView: View {
                 }
                 UserDefaults.standard.set(uid, forKey: key)
                 runCloudRestore()
+                Task { await CrewService.shared.warmUp(context: modelContext) }   // Dec 30: Gym Duo ready before Home shows it
             }
         }
         .task {
@@ -232,6 +236,7 @@ struct ContentView: View {
                     UserDefaults.standard.set(uid, forKey: "paya_last_signed_in_user")
                 }
                 runCloudRestore()
+                Task { await CrewService.shared.warmUp(context: modelContext) }   // Dec 30: Gym Duo ready before Home shows it
             }
         }
     }

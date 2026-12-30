@@ -1383,3 +1383,10 @@ Spec: /mnt/project-files/paya-redesign-dec30/SEVEN-SCREENS-SPEC.md (design sessi
 - 8B Food list: chips Hamısı · Yerli · Səhər · Ət · Süd · Şirin + old categories; 4-column icon grid, name under; "Yeni" badge for 14 days. 12 new foods (kətə, xəngəl, fəsəli, sabzı qovurma, çığırtma, küftə bozbaş, lahmacun, pide, mantı, borş, sırnik, tərxun; macros checked 4P+4C+9F), şəkərbura already existed. AZ names added: balıq, qızılbalıq, omlet, kolbasa, sosiska, mərcimək, şaftalı, fıstıq, kəsmik, dönər, qarabaşaq, mürəbbə. WAITING: his list of foods he couldn't find.
 - Nothing on the build branch. Waiting for his "send".
 - Dec 30 evening: Emin said 'Send the build now'. 447c285 on the build branch, Xcode Cloud archive SUCCESS (21 warnings). Waiting on his screenshots of the 7 screens.
+
+## Dec 30, 23:23 Baku — Emin's 4 points from the new build
+1. "Gym dou app açılanda yüklənməmiş olur" — CAUSE: Home is a lazy list, so the Gym Duo card only started loading when it scrolled into view; the saved copy was also skipped for good if it was tried before sign-in finished. FIX (coded, not compiled): CrewService.warmUp() runs when the app opens, after sign-in and every time the app comes back (asks the server again after 60 s, retries once after 3 s on failure, then group challenges); the saved copy is tried again once the user id is known.
+2. "screendə insana click edəndə o visual pro versiyada maraqlı insightlarla açılmalıdı" — tap the body figure on Məşq → Pro insights. With the design session for mocks.
+3. "həftəlik trendlər səhifəsi textlər bir birinə girib" — FIX (coded): Həftəlik cəmi yük: a date every 3rd week ("2 noy", "23 noy", "14 dek"), touching labels dropped, chart 120 pt high, "28 570 kq". Həftəlik trendlər: labels only every 3rd week (Charts had ignored the list), and the badge now compares this week with the same 8-week average shown below it (was +198% vs last week next to "8 həftəlik orta 21.7k"; now about +32%).
+4. "məşq yaşını maraqlı screen etmək olar" — better Məşq yaşı screen. With the design session for mocks.
+- His screenshot confirms the Məşq flame + ••• buttons still render inside one iOS 26 pill (noted for his review).
