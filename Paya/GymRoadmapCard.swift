@@ -335,7 +335,8 @@ struct GymRoadmapCard: View {
     private static func key(_ p: GymRoadmapPriority) -> String { p.kind + "|" + (p.target ?? "") }
 
     private func isApplied(_ p: GymRoadmapPriority) -> Bool {
-        undoAvailable && RoadmapApply.canApply(p) && appliedKey == Self.key(p)
+        // Dec 30: each suggestion has its own applied state, so applying a second one keeps the first.
+        undoAvailable && RoadmapApply.canApply(p) && RoadmapApply.isApplied(p)
     }
 
     private func priorities(_ m: GymRoadmapMessage) -> some View {
@@ -410,7 +411,7 @@ struct GymRoadmapCard: View {
                 .buttonStyle(.plain)
                 .accessibilityValue(open ? Tr.t("Expanded") : Tr.t("Collapsed"))
                 if applied {
-                    pill(Tr.t("Undo"), filled: false) { undoLast() }
+                    pill(Tr.t("Undo"), filled: false) { undoOne(p) }
                         .accessibilityLabel(Tr.t("Undo"))
                 } else if canApply {
                     pill(DeepL10n.t("Apply", az: "Tətbiq et", tr: "Uygula", ru: "Применить"), filled: true) { apply(p) }
@@ -447,6 +448,13 @@ struct GymRoadmapCard: View {
             appliedNote = Tr.f("Applied to: %@", r.summary); Haptics.light()
         } else { appliedNote = Tr.t("Nothing to change in your plan") }
         undoAvailable = RoadmapApply.hasUndo
+    }
+
+    private func undoOne(_ p: GymRoadmapPriority) {
+        RoadmapApply.undo(p, context: modelContext)
+        undoAvailable = RoadmapApply.hasUndo
+        appliedNote = Tr.t("Undone")
+        Haptics.select()
     }
 
     private func undoLast() {

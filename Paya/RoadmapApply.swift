@@ -8,14 +8,36 @@ enum RoadmapApply {
     struct Change: Codable { var code: String; var exerciseId: String; var oldSets: Int; var oldRepMin: Int; var oldRepMax: Int }
     struct Result { var summary: String }
 
-    private static let undoKey = "roadmap_apply_undo_v1"
+    private static let undoKey = "roadmap_apply_undo_v1"        // before Dec 30: one undo for everything
+    // Dec 30 (Emin: "Tətbiq et" on a second suggestion turned the first one back): each suggestion keeps its
+    // own applied state and its own undo, saved by kind + target, so several can be applied at once.
+    private static let undoMapKey = "roadmap_apply_undo_v2"
+
+    static func key(_ p: GymRoadmapPriority) -> String { "\(p.kind)|\((p.target ?? "").lowercased())" }
+
+    private static func loadMap() -> [String: [Change]] {
+        var map: [String: [Change]] = [:]
+        if let data = UserDefaults.standard.data(forKey: undoMapKey),
+           let m = try? JSONDecoder().decode([String: [Change]].self, from: data) { map = m }
+        if let old = UserDefaults.standard.data(forKey: undoKey),
+           let changes = try? JSONDecoder().decode([Change].self, from: old) { map["legacy|"] = changes }
+        return map
+    }
+    private static func saveMap(_ map: [String: [Change]]) {
+        UserDefaults.standard.removeObject(forKey: undoKey)
+        if map.isEmpty { UserDefaults.standard.removeObject(forKey: undoMapKey); return }
+        if let data = try? JSONEncoder().encode(map) { UserDefaults.standard.set(data, forKey: undoMapKey) }
+    }
 
     static func canApply(_ p: GymRoadmapPriority) -> Bool {
         guard p.target != nil else { return false }
         return ["add_set", "remove_set", "rep_range"].contains(p.kind)
     }
 
-    static var hasUndo: Bool { UserDefaults.standard.data(forKey: undoKey) != nil }
+    /// Any suggestion applied and not undone.
+    static var hasUndo: Bool { !loadMap().isEmpty }
+    /// This suggestion is applied and can be undone.
+    static func isApplied(_ p: GymRoadmapPriority) -> Bool { loadMap()[key(p)] != nil }
 
     /// Makes the day a custom session first (copy of the built-in one), then edits sets or reps.
     @MainActor
@@ -57,22 +79,45 @@ enum RoadmapApply {
         }
         guard !changes.isEmpty else { return nil }
         try? context.save()
-        if let data = try? JSONEncoder().encode(changes) { UserDefaults.standard.set(data, forKey: undoKey) }
+        var map = loadMap()
+        map[key(p)] = changes
+        saveMap(map)
         return Result(summary: Array(Set(touched)).sorted().joined(separator: ", "))
     }
 
+    /// Undo one suggestion. Only what that suggestion changed goes back (sets for a set change, reps for a
+    /// rep change), so undoing one never wipes another that touched the same exercise.
+    @MainActor
+    static func undo(_ p: GymRoadmapPriority, context: ModelContext) {
+        var map = loadMap()
+        guard let changes = map[key(p)] else { return }
+        restore(changes, sets: p.kind != "rep_range", reps: p.kind == "rep_range", context: context)
+        map[key(p)] = nil
+        saveMap(map)
+    }
+
+    /// Undo everything still applied (used where one Undo button covers all).
     @MainActor
     static func undo(context: ModelContext) {
-        guard let data = UserDefaults.standard.data(forKey: undoKey),
-              let changes = try? JSONDecoder().decode([Change].self, from: data) else { return }
+        let map = loadMap()
+        for (k, changes) in map {
+            let isReps = k.hasPrefix("rep_range|")
+            let legacy = k == "legacy|"
+            restore(changes, sets: legacy || !isReps, reps: legacy || isReps, context: context)
+        }
+        saveMap([:])
+    }
+
+    @MainActor
+    private static func restore(_ changes: [Change], sets: Bool, reps: Bool, context: ModelContext) {
         for c in changes {
             guard let session = CustomSessionStore.fetch(code: c.code, context: context) else { continue }
             for ex in session.exercises where ex.exerciseId == c.exerciseId {
-                ex.sets = c.oldSets; ex.repMin = c.oldRepMin; ex.repMax = c.oldRepMax
+                if sets { ex.sets = c.oldSets }
+                if reps { ex.repMin = c.oldRepMin; ex.repMax = c.oldRepMax }
             }
         }
         try? context.save()
-        UserDefaults.standard.removeObject(forKey: undoKey)
     }
 
     private static func matches(_ group: String, _ target: String) -> Bool {

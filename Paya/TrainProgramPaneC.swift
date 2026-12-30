@@ -155,8 +155,8 @@ struct TrainProgramPaneC: View {
     @State private var loading = false
     @State private var failure: AIFailure?
     @State private var openPriority: Int?
-    @State private var appliedIndex: Int?
-    @State private var appliedNote: String?
+    // Dec 30: each suggestion has its own applied state (RoadmapApply.isApplied) and note, keyed by suggestion.
+    @State private var appliedNotes: [String: String] = [:]
     @State private var blockStatus: PeriodizationEngine.BlockStatus?
     @State private var prepSheet: PrepSheet?
     @State private var showShares = false
@@ -358,7 +358,7 @@ struct TrainProgramPaneC: View {
             if openPriority == i {
                 Text(verbatim: p.detail).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if appliedIndex == i, let n = appliedNote {
+                if let n = appliedNotes[RoadmapApply.key(p)] {
                     Text(verbatim: n).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -368,27 +368,26 @@ struct TrainProgramPaneC: View {
 
     @ViewBuilder
     private func applyChip(_ i: Int, _ p: GymRoadmapPriority) -> some View {
-        if appliedIndex == i {
+        let k = RoadmapApply.key(p)
+        if RoadmapApply.isApplied(p) {
             HStack(spacing: 6) {
                 Label(Tr.t("Applied"), systemImage: "checkmark")
                     .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.positive)
-                if RoadmapApply.hasUndo {
-                    Button(Tr.t("Undo")) {
-                        RoadmapApply.undo(context: modelContext)
-                        appliedIndex = nil; appliedNote = Tr.t("Undone"); Haptics.light()
-                        Task { try? await Task.sleep(nanoseconds: 16_000_000); vm.buildExerciseStates(context: modelContext) }   // Dec 26: let the tap finish drawing first (one frame)
-                    }
-                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                    .frame(minHeight: 44)
+                Button(Tr.t("Undo")) {
+                    RoadmapApply.undo(p, context: modelContext)
+                    appliedNotes[k] = Tr.t("Undone"); Haptics.light()
+                    Task { try? await Task.sleep(nanoseconds: 16_000_000); vm.buildExerciseStates(context: modelContext) }   // Dec 26: let the tap finish drawing first (one frame)
                 }
+                .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                .frame(minHeight: 44)
             }
         } else if RoadmapApply.canApply(p) {
             Button {
                 if let r = RoadmapApply.apply(p, context: modelContext) {
-                    appliedIndex = i; appliedNote = Tr.f("Applied to: %@", r.summary); Haptics.light()
+                    appliedNotes[k] = Tr.f("Applied to: %@", r.summary); Haptics.light()
                     Task { try? await Task.sleep(nanoseconds: 16_000_000); vm.buildExerciseStates(context: modelContext) }   // Dec 26: let the tap finish drawing first (one frame)
                 } else {
-                    openPriority = i; appliedIndex = nil; appliedNote = nil
+                    openPriority = i; appliedNotes[k] = nil
                     failureNote = Tr.t("Nothing to change in your plan")
                 }
             } label: {
@@ -399,6 +398,13 @@ struct TrainProgramPaneC: View {
                     .frame(minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(PulsePress())
+        } else {
+            // Dec 30 (Emin: "no action, no logic"): a suggestion Paya can't apply by itself (e.g. Yüngül həftə)
+            // now shows that it opens, and the opened text says what it means.
+            Image(systemName: openPriority == i ? "chevron.up" : "chevron.down")
+                .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                .frame(width: 44, height: 44)
+                .accessibilityHidden(true)
         }
     }
 
@@ -501,7 +507,7 @@ struct TrainProgramPaneC: View {
             if let m = GymRoadmapMessage.fromServerJSON(text, fill: rules) {
                 message = m
                 GymRoadmapStore.save(m)
-                appliedIndex = nil
+                appliedNotes = [:]
             } else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
         } catch is AIQuota.QuotaError {
             failure = AIFailure(kind: .quota, text: AIQuota.shared.calmMessage, code: "quota")
