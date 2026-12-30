@@ -168,14 +168,18 @@ struct DayConfigCard: View {
                         .foregroundColor(day.color)
                 }
 
-                VStack(spacing: 6) {
-                    TextField("Name", text: $day.name)
-                        .font(.subheadline.weight(.semibold))
-                        .onChange(of: day.name) { _, _ in onChanged() }
-                    TextField("Focus (subtitle)", text: $day.focus)
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
-                        .onChange(of: day.focus) { _, _ in onChanged() }
+                VStack(alignment: .leading, spacing: 6) {
+                    // Dec 30 (screenshot: "Full body A", "Squat-dominant" while the app says "Bütün bədən A"):
+                    // the fields show the name in the app language; the saved name changes only when you type.
+                    TextField(Tr.t("Name"), text: Binding(
+                        get: { DayText.name(day.name) },
+                        set: { new in if new != DayText.name(day.name) { day.name = new; onChanged() } }))
+                        .font(.pulse(size: 16, weight: .semibold))
+                    TextField(Tr.t("Focus (subtitle)"), text: Binding(
+                        get: { DayText.focus(day.focus) },
+                        set: { new in if new != DayText.focus(day.focus) { day.focus = new; onChanged() } }))
+                        .font(.pulse(size: 14))
+                        .foregroundColor(Pulse.textSecondary)
                 }
 
                 if canDelete {
@@ -194,7 +198,7 @@ struct DayConfigCard: View {
                 // Weekday picker
                 Menu {
                     ForEach(weekdays, id: \.0) { value, label in
-                        Button(label) {
+                        Button(Tr.t(label)) {
                             day.weekday = value
                             onChanged()
                         }
@@ -203,8 +207,8 @@ struct DayConfigCard: View {
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
                             .font(.pulse(.caption))
-                        Text(day.weekdayName)
-                            .font(.pulse(.caption))
+                        Text(verbatim: Tr.t(day.weekdayName))
+                            .font(.pulse(size: 14))
                         Image(systemName: "chevron.down")
                             .font(.pulse(.micro))
                     }
@@ -215,8 +219,11 @@ struct DayConfigCard: View {
                     .clipShape(Capsule())
                 }
 
-                // Color picker
-                HStack(spacing: 6) {
+                Spacer()
+            }
+            // Dec 30 (screenshot: colour dots ran off the right edge and pushed the card left): own row, swipeable.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 2) {
                     ForEach(TrainingDayStore.presetColors, id: \.self) { hex in
                         Button {
                             day.colorHex = hex
@@ -224,7 +231,7 @@ struct DayConfigCard: View {
                         } label: {
                             Circle()
                                 .fill(Color(hex: hex))
-                                .frame(width: 20, height: 20)
+                                .frame(width: 26, height: 26)
                                 .overlay(
                                     Circle().stroke(
                                         day.colorHex == hex ? Color.primary : .clear,
@@ -236,7 +243,6 @@ struct DayConfigCard: View {
 }
                     }
                 }
-                Spacer()
             }
         }
         .payaCard(padding: 12)

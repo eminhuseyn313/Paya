@@ -298,11 +298,14 @@ struct TrainLiveHero: View {
         // alternating like the exercise cards. A tap still opens the muscle map. No photo → the old card.
         let lib = ExerciseLibraryMatcher.match(name: exercise.name)
         let urls = lib?.imageURLs ?? []
-        if !urls.isEmpty || lib?.thumbnailURL != nil || lib?.localIllustrationAssetName != nil {
-            bigPhoto(lib: lib, urls: urls)
-        } else {
-            smallCard
+        Group {
+            if !urls.isEmpty || lib?.thumbnailURL != nil || lib?.localIllustrationAssetName != nil {
+                bigPhoto(lib: lib, urls: urls)
+            } else {
+                smallCard
+            }
         }
+        .onAppear { ExerciseDatabase.shared.loadIfNeeded() }   // Dec 30: photos need the exercise library; it was only loaded when the library screen opened
     }
 
     private func bigPhoto(lib: Exercise?, urls: [URL]) -> some View {

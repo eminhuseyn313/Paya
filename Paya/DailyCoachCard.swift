@@ -965,23 +965,12 @@ struct DailyCoachSharesSheet: View {
                         Text("You are in rule-based mode, so nothing is sent. If you turn AI feedback on, this is exactly what would be sent.")
                             .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                     }
-                    Text(verbatim: text.isEmpty ? "…" : text)
-                        .font(.pulse(size: 13, weight: .regular, design: .monospaced))
-                        .foregroundColor(Pulse.textPrimary)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .textSelection(.enabled)
+                    // Dec 30 (Emin's screenshot: raw JSON): plain rows; the exact JSON is folded under them.
+                    SharedDataList(json: text)
                     if model.roadmapOn {
                         Text("Gym roadmap: standard exercise names and rounded totals only.")
                             .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
-                        Text(verbatim: roadmapText.isEmpty ? "…" : roadmapText)
-                            .font(.pulse(size: 13, weight: .regular, design: .monospaced))
-                            .foregroundColor(Pulse.textPrimary)
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .textSelection(.enabled)
+                        SharedDataList(json: roadmapText)
                     }
                     Text("Never sent: your name, email, dates, food names, custom exercise names, notes, photos, your exact weight, raw wristband readings, or the name of any condition.")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)

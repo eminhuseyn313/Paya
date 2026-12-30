@@ -1366,7 +1366,10 @@ extension PulseDashboardView {
                             .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                         Text(verbatim: ready ? appState.todayState.scoreWord : "…")
                             .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: true, vertical: false)   // Dec 30: "Bərpa g…" was cut; the chips give way
                     }
+                    .layoutPriority(1)
                 }
                 .frame(minHeight: 44)
             }

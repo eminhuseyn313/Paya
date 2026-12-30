@@ -37,6 +37,7 @@ struct TrainPhotoStrip: View {
                 Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+        .onAppear { ExerciseDatabase.shared.loadIfNeeded() }   // Dec 30: photos need the exercise library; it was only loaded when the library screen opened
     }
 }
 
@@ -74,7 +75,8 @@ struct TrainProgramDays: View {
     var body: some View {
         if !others.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: NCopy.t("YOUR PROGRAM", "PROQRAMIN"))
+                // Dec 30: today's day is the card above, so this list is the other days.
+                Text(verbatim: NCopy.t("OTHER DAYS", "DİGƏR GÜNLƏR"))
                     .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                 ForEach(others, id: \.code) { day in
                     Button { Haptics.light(); onSelect(day) } label: {
@@ -333,10 +335,13 @@ struct ProgramDayCards: View {
             .buttonStyle(PulsePress())
         }
         .task(id: days.map(\.code).joined()) { load() }
+        .onAppear { ExerciseDatabase.shared.loadIfNeeded() }   // Dec 30: photos need the exercise library; it was only loaded when the library screen opened
     }
 
     private func card(_ day: DaySnapshot) -> some View {
-        let moves = info[day.code] ?? []
+        // Dec 30 (screenshot "26 hərəkət · ~225 dəq"): a workout uses at most 8 moves of the day (the rest wait
+        // in the day's list), so the card counts what a workout really is.
+        let moves = Array((info[day.code] ?? []).prefix(8))
         let sets = moves.reduce(0) { $0 + $1.sets }
         return HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 2).fill(day.color).frame(width: 4)

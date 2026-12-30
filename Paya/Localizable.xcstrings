@@ -12833,7 +12833,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bird dog"
+            "value" : "Diz üstə qol-ayaq açma"
           }
         }
       }
@@ -17569,7 +17569,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dead bug"
+            "value" : "Arxası üstə qol-ayaq açma"
           }
         }
       }
@@ -66093,8 +66093,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Qaldırmadan əvvəl hərəkətli qızınma statik uzanmadan üstündür (Fradkin 2010, Behm və Chaouachi 2011)."
+            "state" : "translated",
+            "value" : "Ağırlıqdan əvvəl hərəkətli qızınma statik uzanmadan yaxşıdır."
           }
         }
       }
@@ -97838,6 +97838,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk dəfə %lld kq qaldırdın"
+          }
+        }
+      }
+    },
+    "Sunday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazar"
+          }
+        }
+      }
+    },
+    "Monday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazar ertəsi"
+          }
+        }
+      }
+    },
+    "Tuesday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çərşənbə axşamı"
+          }
+        }
+      }
+    },
+    "Wednesday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çərşənbə"
+          }
+        }
+      }
+    },
+    "Thursday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cümə axşamı"
+          }
+        }
+      }
+    },
+    "Friday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cümə"
+          }
+        }
+      }
+    },
+    "Saturday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şənbə"
+          }
+        }
+      }
+    },
+    "Unassigned" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün seçilməyib"
           }
         }
       }

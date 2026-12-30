@@ -58,6 +58,7 @@ struct LiveExerciseQueue: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .pulseSurface()
+        .onAppear { ExerciseDatabase.shared.loadIfNeeded() }   // Dec 30: photos need the exercise library; it was only loaded when the library screen opened
     }
 
     private func circle(_ ex: ExerciseDefinition, number: Int, frame: Int) -> some View {

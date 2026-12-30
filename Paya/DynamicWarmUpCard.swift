@@ -139,7 +139,10 @@ struct DynamicWarmUpCard: View {
     /// Each muscle once, in the app's language ("quads" and "quadriceps" were both "Ön bud").
     private var targetNames: [String] {
         var seen = Set<String>()
-        return muscleGroups.map { MuscleName.t($0.capitalized) }.filter { seen.insert($0.lowercased()).inserted }
+        // Dec 30 (screenshot: "Core (ma…" cut off): the part in brackets is dropped before translating.
+        return muscleGroups
+            .map { MuscleName.t(($0.components(separatedBy: " (").first ?? $0).capitalized) }
+            .filter { seen.insert($0.lowercased()).inserted }
     }
     @State private var estimatedMinutes = 5
     @State private var hasSession = false
@@ -238,7 +241,9 @@ struct DynamicWarmUpCard: View {
 
             Spacer()
 
-            Text(drill.sets)
+            // Dec 30 (screenshot: "2×8 each"): set words in the app language.
+            Text(verbatim: NCopy.t(drill.sets, drill.sets.replacingOccurrences(of: " each", with: " hər tərəf")
+                                                     .replacingOccurrences(of: "s", with: " san")))
                 .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textTertiary)
         }
