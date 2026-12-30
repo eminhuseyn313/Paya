@@ -150,7 +150,7 @@ struct MonthWrappedCard: View {
                         .foregroundColor(Pulse.textPrimary)
                         .monospacedDigit()
                         // Backlog S1: the month count says what it counts.
-                        .numberSource(title: NCopy.t("Workouts this month", "Bu ay məşqlər"),
+                        .numberSource(title: NCopy.t("Workouts this month", "Bu ayın məşqləri"),
                                       source: NCopy.t("Every workout saved in Paya this month: your program days plus Apple Fitness, Watch and manual ones (grey). A day with two workouts counts twice.",
                                                       "Bu ay Paya-da saxlanan bütün məşqlər: proqram günlərin, Apple Fitness, Watch və əl ilə yazılanlar (boz). İki məşqli gün iki dəfə sayılır."),
                                       meaning: NCopy.t("The same count the month story uses.", "Ayın hekayəsi də bu sayı göstərir."))

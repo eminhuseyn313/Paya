@@ -127,7 +127,7 @@ struct CrewHomeCard: View {
     private var loadingCard: some View {
         HStack(spacing: 10) {
             ProgressView().tint(Pulse.textSecondary)
-            Text(verbatim: NCopy.t("Loading Gym Duo…", "Gym Duo yüklənir…"))
+            Text(verbatim: NCopy.t("Loading Gym Duo…", "Zal yoldaşı yüklənir…"))
                 .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary)
             Spacer()
         }

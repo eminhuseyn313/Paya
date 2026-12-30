@@ -483,7 +483,7 @@ struct MorningBriefView: View {
                 } label: {
                     HStack(spacing: 8) {
                         if checking { ProgressView().tint(Pulse.onFill) }
-                        Text(verbatim: NCopy.t("Turn on morning brief", "Səhər xülasəsini aç")).font(.pulse(size: 17, weight: .semibold))
+                        Text(verbatim: NCopy.t("Turn on morning brief", "Səhər icmalını aç")).font(.pulse(size: 17, weight: .semibold))
                     }
                     .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity, minHeight: 52)

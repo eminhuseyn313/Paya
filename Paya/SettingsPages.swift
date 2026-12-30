@@ -747,7 +747,7 @@ struct DevicesSettingsPage: View {
                             isOn: $airpodsHR)
                 STile(icon: "figure.run", tint: Pulse.energy, title: NCopy.t("Cardio plan to Apple Watch", "Kardio planı Apple Watch-a"),
                       sub: NCopy.t("Intervals in the Workout app", "İntervallar Workout tətbiqində")) { showWorkoutKit = true }
-                STile(icon: "waveform.path.ecg", tint: Pulse.recovery, title: NCopy.t("Fitbit HRV", "Fitbit HRV"),
+                STile(icon: "waveform.path.ecg", tint: Pulse.recovery, title: NCopy.t("Fitbit HRV", "Fitbit nəbz dəyişkənliyi"),
                       sub: "Google Health",
                       value: GoogleHealthHRV.shared.lastHRV.map { "\(Int($0.rounded())) ms" }) { showGoogleHRV = true }
             }

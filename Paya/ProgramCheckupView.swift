@@ -126,7 +126,7 @@ struct ProgramCheckupView: View {
             tile(enoughData ? readyRecs.count : nil,
                  DeepL10n.t("Ready", az: "Hazırsan", tr: "Hazırsın", ru: "Готов"), Pulse.positive)
             tile(enoughData ? plateauRecs.count : nil,
-                 DeepL10n.t("Stuck", az: "İlişib", tr: "Takıldı", ru: "Застой"), Pulse.warning)
+                 DeepL10n.t("Stuck", az: "Dayanıb", tr: "Takıldı", ru: "Застой"), Pulse.warning)
             tile(openGaps.count,
                  DeepL10n.t("Gaps", az: "Boşluq", tr: "Eksik", ru: "Пробелы"), Pulse.ai)   // every missing muscle, not only the ones that fit a day
         }
@@ -244,7 +244,7 @@ struct ProgramCheckupView: View {
 
     private var plateauCard: some View {
         VStack(alignment: .leading, spacing: 4) {
-            cardHeader(DeepL10n.t("Stuck lifts", az: "İlişən hərəkətlər", tr: "Takılan hareketler", ru: "Застрявшие упражнения"),
+            cardHeader(DeepL10n.t("Stuck lifts", az: "Dayanan hərəkətlər", tr: "Takılan hareketler", ru: "Застрявшие упражнения"),
                        icon: "arrow.triangle.2.circlepath", tint: Pulse.warning, count: plateauRecs.count)
             ForEach(Array(plateauRecs.enumerated()), id: \.element.id) { i, rec in
                 if i > 0 { Divider().opacity(0.4) }

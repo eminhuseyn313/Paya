@@ -219,9 +219,9 @@ struct MuscleMovesTabs: View {
 
     private func tabTitle(_ t: Tab) -> String {
         switch t {
-        case .warm: return NCopy.t("Warm-up", "İsınma")
+        case .warm: return NCopy.t("Warm-up", "Qızınma")
         case .moves: return NCopy.t("Exercises", "Hərəkət")
-        case .stretch: return NCopy.t("Stretch", "Dartılma")
+        case .stretch: return NCopy.t("Stretch", "Dartınma")
         }
     }
     private func gearTitle(_ g: Gear) -> String {

@@ -297,7 +297,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld gün qalıb. Doldurmaq vaxtıdır."
+            "value": "%lld gün qalıb. Yenisini almaq vaxtıdır."
           }
         },
         "en": {
@@ -1317,7 +1317,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Köhnə görünüş"
+            "value": "Klassik görünüş"
           }
         },
         "en": {
@@ -1453,7 +1453,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dəvət yaranmadı. İnterneti yoxla."
+            "value": "Dəvət yaradılmadı. İnterneti yoxla."
           }
         },
         "en": {
@@ -2507,7 +2507,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yaxında partnyor axtarılır"
+            "value": "Yaxında məşq yoldaşı axtarılır"
           }
         },
         "en": {
@@ -2524,7 +2524,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uduzan bir banka protein alır"
+            "value": "Uduzan bir banka zülal tozu alır"
           }
         },
         "en": {
@@ -2541,7 +2541,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uduzan kofe alır"
+            "value": "Uduzan qəhvə alır"
           }
         },
         "en": {
@@ -3034,7 +3034,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partnyor"
+            "value": "Məşq yoldaşı"
           }
         },
         "en": {
@@ -3051,7 +3051,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir telefonda partnyorla"
+            "value": "Bir telefonda məşq yoldaşı ilə"
           }
         },
         "en": {
@@ -3068,7 +3068,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partnyorun adı"
+            "value": "Məşq yoldaşının adı"
           }
         },
         "en": {
@@ -3357,7 +3357,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doldur"
+            "value": "Ehtiyatı yenilə"
           }
         },
         "en": {
@@ -3374,7 +3374,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doldurma təqvimi"
+            "value": "Ehtiyat təqvimi"
           }
         },
         "en": {
@@ -3850,7 +3850,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son dəfədən"
+            "value": "Keçən dəfədən bəri"
           }
         },
         "en": {
@@ -3867,7 +3867,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başlanğıcdan"
+            "value": "Başlanğıcdan bəri"
           }
         },
         "en": {
@@ -3901,7 +3901,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keçdi"
+            "value": "Keçildi"
           }
         },
         "en": {
@@ -4173,7 +4173,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Məşq günlərini görəcəklər. Həcmi və setləri görüb-görməyəcəklərini sən seçirsən."
+            "value": "Məşq günlərini görəcəklər. Cəmi yükü və setləri görüb-görməyəcəklərini sən seçirsən."
           }
         },
         "en": {
@@ -4530,7 +4530,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Həcm"
+            "value": "Qaldırılan çəki"
           }
         },
         "en": {
@@ -4547,7 +4547,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Həcm, kq"
+            "value": "Qaldırılan çəki, kq"
           }
         },
         "en": {
@@ -5431,7 +5431,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Karbo"
+            "value": "Karbohidrat"
           }
         },
         "en": {
@@ -5907,7 +5907,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "bərpa · %lld döyüntü"
+            "value": "bərpa · %lld döyüntü/dəq"
           }
         },
         "en": {
@@ -5992,7 +5992,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@-dən bəri"
+            "value": "%@ tarixindən bəri"
           }
         },
         "en": {

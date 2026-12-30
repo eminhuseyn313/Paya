@@ -121,7 +121,7 @@ class RestTimerManager {
         // (it already counts down and taps at 3-2-1-0); the phone stays silent, so you never get two.
         if WatchSessionManager.shared.isWatchReachable { return }
         let content = UNMutableNotificationContent()
-        content.title = NCopy.t("Rest is over", "İstirahət bitdi")
+        content.title = NCopy.t("Rest is over", "Fasilə bitdi")
         content.body = NCopy.f("Next set: %@", "Növbəti set: %@", exerciseName)
         content.sound = .default
         content.interruptionLevel = .timeSensitive

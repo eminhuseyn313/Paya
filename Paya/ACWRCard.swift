@@ -413,9 +413,9 @@ private enum WorkloadZone {
         case .optimal:
             return DeepL10n.t("building steadily", az: "yük sabit artır", tr: "yük düzenli artıyor", ru: "нагрузка растёт ровно")
         case .caution:
-            return DeepL10n.t("consider an easier day", az: "yüngül gün düşün", tr: "daha hafif bir gün düşün", ru: "стоит взять лёгкий день")
+            return DeepL10n.t("consider an easier day", az: "yüngül gün et", tr: "daha hafif bir gün düşün", ru: "стоит взять лёгкий день")
         case .danger:
-            return DeepL10n.t("consider a lighter week", az: "yüngül həftə düşün", tr: "daha hafif bir hafta düşün", ru: "стоит взять лёгкую неделю")
+            return DeepL10n.t("consider a lighter week", az: "yüngül həftə et", tr: "daha hafif bir hafta düşün", ru: "стоит взять лёгкую неделю")
         }
     }
 

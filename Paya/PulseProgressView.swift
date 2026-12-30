@@ -1041,7 +1041,7 @@ struct PulseProgressView: View {
                 DeepTile(title: Tr.t("PR Timeline"), color: Pulse.nutrition, summary: { await DeepSummary.prTimeline(viewModel.allSessions, modelContext) }) {
                     PRTimelineCard(sessions: viewModel.allSessions)
                 }
-                DeepTile(title: DeepL10n.t("Personal bests", az: "Şəxsi ən yaxşılar", tr: "Kişisel rekorlar", ru: "Личные рекорды"), color: Pulse.nutrition, summary: { await DeepSummary.personalBestTimeline(viewModel.allSessions, modelContext) }) {
+                DeepTile(title: DeepL10n.t("Personal bests", az: "Şəxsi rekordlar", tr: "Kişisel rekorlar", ru: "Личные рекорды"), color: Pulse.nutrition, summary: { await DeepSummary.personalBestTimeline(viewModel.allSessions, modelContext) }) {
                     PersonalBestTimelineCard()
                 }
                 DeepTile(title: Tr.t("Volume PRs"), color: Pulse.nutrition, summary: { await DeepSummary.volumePR(viewModel.allSessions, modelContext, appState) }) {

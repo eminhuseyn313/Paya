@@ -30,7 +30,7 @@ enum ShareCardsWave7 {
         ]
     }
 
-    private static func friend(_ d: ShareCardData) -> String { d.friendName ?? NCopy.t("Partner", "Partnyor") }
+    private static func friend(_ d: ShareCardData) -> String { d.friendName ?? NCopy.t("Partner", "Məşq yoldaşı") }
     private static func t(_ kg: Double?) -> String { kg.map { String(format: $0 >= 10000 ? "%.0f" : "%.1f", $0 / 1000) + " t" } ?? "–" }
     /// Leader by gym days, then volume. nil = tie.
     private static func meAhead(_ d: ShareCardData) -> Bool? {
@@ -46,7 +46,7 @@ enum ShareCardsWave7 {
         return scCard(NCopy.t("Training together", "Birlikdə məşq"), dark: false, bg: scBG([SC.lime, SC.coral], .leading, .trailing)) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(d.dateText.uppercased()).font(SC.mono(12)).opacity(0.7)
-                Text(NCopy.t("Trained together", "Məşq birlikdə")).font(SC.big(44)).minimumScaleFactor(0.6)
+                Text(NCopy.t("Trained together", "Birlikdə məşq etdik")).font(SC.big(44)).minimumScaleFactor(0.6)
                 HStack(alignment: .top) {
                     VStack(alignment: .leading) {
                         Text(NCopy.t("Me", "Mən")).font(SC.mono(12)); Text(d.n(t(me))).font(SC.big(30))
@@ -160,14 +160,14 @@ enum ShareCardsWave7 {
         let line = lead == nil ? NCopy.t("Tied so far", "Hələlik bərabər") : (lead! ? NCopy.f("%@ cooks", "%@ bişirir", friend(d)) : NCopy.t("I cook", "Mən bişirirəm"))
         return scCard(NCopy.t("Loser cooks", "Uduzan bişirir"), dark: false, bg: scBG(SC.paper)) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(NCopy.t("Loser cooks on Friday.", "Uduzan Cümə bişirir.")).font(SC.big(46)).minimumScaleFactor(0.6)
+                Text(NCopy.t("Loser cooks on Friday.", "Uduzan cümə günü bişirir.")).font(SC.big(46)).minimumScaleFactor(0.6)
                 HStack {
                     Text(NCopy.t("Me", "Mən")).font(SC.mono(12)); Spacer(); Text(friend(d).uppercased()).font(SC.mono(12)).lineLimit(1)
                 }
                 row(NCopy.t("Gym days", "Zal günü"), d.n("\(d.duelMyDays)"), d.n("\(d.duelFriendDays)"))
                 if let a = d.duelMyVol, let b = d.duelFriendVol { row(NCopy.t("Lifted", "Qaldırılıb"), d.n(t(a)), d.n(t(b))) }
                 Spacer()
-                Text(d.hideNumbers ? NCopy.t("Loser cooks on Friday.", "Uduzan Cümə bişirir.") : line).font(SC.big(28))
+                Text(d.hideNumbers ? NCopy.t("Loser cooks on Friday.", "Uduzan cümə günü bişirir.") : line).font(SC.big(28))
                     .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                     .background(SC.lime).clipShape(RoundedRectangle(cornerRadius: 14))
             }
@@ -184,7 +184,7 @@ enum ShareCardsWave7 {
             : meAhead(d) == false ? NCopy.f("%@ is ahead. For now.", "%@ öndədir. Hələlik.", friend(d)) : NCopy.t("Neck and neck.", "Baş-başa.")
         return scCard(NCopy.t("Loser cooks", "Uduzan bişirir"), dark: false, bg: scBG(SC.lime)) {
             VStack(alignment: .leading, spacing: 18) {
-                Text(d.hideNumbers ? NCopy.t("Loser cooks on Friday.", "Uduzan Cümə bişirir.") : headline).font(SC.big(44)).minimumScaleFactor(0.6)
+                Text(d.hideNumbers ? NCopy.t("Loser cooks on Friday.", "Uduzan cümə günü bişirir.") : headline).font(SC.big(44)).minimumScaleFactor(0.6)
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Rectangle().fill(SC.ink).frame(height: 4).offset(y: 0)

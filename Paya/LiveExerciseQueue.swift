@@ -24,7 +24,7 @@ struct LiveExerciseQueue: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: NCopy.t("UP NEXT · tap to switch", "SIRA · toxun və keç"))
+            Text(verbatim: NCopy.t("UP NEXT · tap to switch", "NÖVBƏTİ · toxun və keç"))
                 .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(Pulse.textSecondary)
             ScrollViewReader { proxy in

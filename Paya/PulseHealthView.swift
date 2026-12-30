@@ -918,9 +918,9 @@ struct PulseHealthView: View {
             TrainLinkRow(icon: "applewatch", tint: Color(hex: "60A5FA"), title: Tr.t("Devices and reminders"),
                          value: HSDevices.count > 0 ? "\(HSDevices.count)" : nil, grouped: true) { eSheet = .devices }
             TrainLinkRow(icon: "person.2.fill", tint: Pulse.textSecondary, title: Tr.t("Experts, questions and your week"), grouped: true) { eSheet = .experts }
-            // Dec 27 (Emin's pick 2 B): "Harada olduğun" = you compared with people your age, from cards Paya already has.
+            // Dec 27 (Emin's pick 2 B): "Səviyyən" = you compared with people your age, from cards Paya already has.
             TrainLinkRow(icon: "chart.bar.xaxis", tint: Pulse.positive,
-                         title: NCopy.t("Where you stand", "Harada olduğun"), grouped: true) { eSheet = .standing }
+                         title: NCopy.t("Where you stand", "Səviyyən"), grouped: true) { eSheet = .standing }
         }
     }
 

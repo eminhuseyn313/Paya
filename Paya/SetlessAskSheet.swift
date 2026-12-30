@@ -19,7 +19,7 @@ struct SetlessAskSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(verbatim: NCopy.t("Which exercises did you do?", "Hansı hərəkətləri etdin?"))
                 .font(.pulse(size: 22, weight: .bold)).foregroundColor(Pulse.textPrimary)
-            Text(verbatim: NCopy.f("Strength · %lld min · from Apple Fitness", "Qüvvə · %lld dəq · Apple Fitness-dən", session.durationMinutes))
+            Text(verbatim: NCopy.f("Strength · %lld min · from Apple Fitness", "Güc · %lld dəq · Apple Fitness-dən", session.durationMinutes))
                 .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
             if let plan, !plan.sortedExercises.isEmpty {
                 Button { addPlanned(plan); done(true) } label: {
@@ -35,7 +35,7 @@ struct SetlessAskSheet: View {
                 .buttonStyle(.plain)
             }
             Button { done(true) } label: {
-                Text(verbatim: NCopy.t("Choose them myself", "Özüm seçim"))
+                Text(verbatim: NCopy.t("Choose them myself", "Özüm seçəcəyəm"))
                     .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.ink.opacity(0.06)))

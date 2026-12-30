@@ -19,7 +19,7 @@ extension DeepSummary {
     }
 
     private static func bpmUnit() -> String {
-        DeepL10n.t("bpm", az: "döy/dəq", tr: "atım/dk", ru: "уд/мин")
+        DeepL10n.t("bpm", az: "döyüntü/dəq", tr: "atım/dk", ru: "уд/мин")
     }
 
     private static func minUnit() -> String {
@@ -333,8 +333,8 @@ extension DeepSummary {
             unit = DeepL10n.t("motivation", az: "motivasiya", tr: "motivasyon", ru: "мотивация")
             line = DeepL10n.t("Motivation matters most", az: "Ən çox motivasiya təsir edir", tr: "En çok motivasyon etkiliyor", ru: "Сильнее всего влияет настрой")
         default:
-            unit = DeepL10n.t("soreness", az: "ağrı", tr: "ağrı", ru: "боль")
-            line = DeepL10n.t("Soreness matters most", az: "Ən çox ağrı təsir edir", tr: "En çok ağrı etkiliyor", ru: "Сильнее всего влияет боль")
+            unit = DeepL10n.t("soreness", az: "əzələ ağrısı", tr: "əzələ ağrısı", ru: "боль")
+            line = DeepL10n.t("Soreness matters most", az: "Ən çox əzələ ağrısı təsir edir", tr: "En çok ağrı etkiliyor", ru: "Сильнее всего влияет боль")
         }
         let shownLine = abs(biggest.diff) > 5
             ? line
@@ -475,7 +475,7 @@ extension DeepSummary {
         let unit: String
         if inVal == 0 {
             value = FoodNum.int(targetVal)
-            unit = DeepL10n.t("kcal target", az: "kkal hədəf", tr: "kkal hedef", ru: "ккал цель")
+            unit = DeepL10n.t("kcal target", az: "kkal hədəfi", tr: "kkal hedef", ru: "ккал цель")
         } else if leftVal >= 0 {
             value = FoodNum.int(leftVal)
             unit = DeepL10n.t("kcal left", az: "kkal qalıb", tr: "kkal kaldı", ru: "ккал осталось")

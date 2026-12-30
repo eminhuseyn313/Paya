@@ -37,7 +37,7 @@ extension DeepSummary {
         case "H. Pull": return DeepL10n.t("Horizontal pull", az: "Üfüqi çəkmə", tr: "Yatay çekme", ru: "Горизонтальная тяга")
         case "V. Pull": return DeepL10n.t("Vertical pull", az: "Şaquli çəkmə", tr: "Dikey çekme", ru: "Вертикальная тяга")
         case "Squat": return DeepL10n.t("Squat", az: "Squat", tr: "Squat", ru: "Присед")
-        case "Hinge": return DeepL10n.t("Hip hinge", az: "Bel bükümü", tr: "Kalça menteşe", ru: "Тяга бёдрами")
+        case "Hinge": return DeepL10n.t("Hip hinge", az: "Çanaqdan əyilmə", tr: "Kalça menteşe", ru: "Тяга бёдрами")
         default: return Tr.t(label)
         }
     }
@@ -48,7 +48,7 @@ extension DeepSummary {
         case "Elite": return DeepL10n.t("Elite", az: "Elit", tr: "Elit", ru: "Элита")
         case "Advanced": return DeepL10n.t("Advanced", az: "Təcrübəli", tr: "İleri", ru: "Продвинутый")
         case "Intermediate": return DeepL10n.t("Intermediate", az: "Orta", tr: "Orta", ru: "Средний")
-        default: return DeepL10n.t("Beginner", az: "Başlanğıc", tr: "Başlangıç", ru: "Начальный")
+        default: return DeepL10n.t("Beginner", az: "Yeni başlayan", tr: "Başlangıç", ru: "Начальный")
         }
     }
 
@@ -309,7 +309,7 @@ extension DeepSummary {
 
         let line: String
         if flagged {
-            line = DeepL10n.t("Go easy on the marked area", az: "İşarəli yerə yüngül gün", tr: "İşaretli bölgeye hafif gün", ru: "Полегче с отмеченной зоной")
+            line = DeepL10n.t("Go easy on the marked area", az: "İşarəli nahiyəni yüngül işlət", tr: "İşaretli bölgeye hafif gün", ru: "Полегче с отмеченной зоной")
         } else {
             let low = volumes.filter { $0.zone == .under }.suffix(2).map { DeepL10n.muscle($0.muscleGroup) }
             line = low.isEmpty ? Tr.t("Last 7 days") : "\(Tr.t("Little")): \(low.joined(separator: ", "))"

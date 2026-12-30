@@ -444,7 +444,7 @@ struct CreateSavedMealTemplateSheet: View {
             .frame(minHeight: 44)
             HStack(alignment: .center, spacing: 8) {
                 Text(verbatim: DeepL10n.t("To find your cheapest protein · optional",
-                                          az: "Ən ucuz zülalı tapmaq üçün · ixtiyari",
+                                          az: "Ən ucuz zülalı tapmaq üçün · istəyə bağlı",
                                           tr: "En ucuz proteini bulmak için · isteğe bağlı",
                                           ru: "Чтобы найти самый дешёвый белок · по желанию"))
                     .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)

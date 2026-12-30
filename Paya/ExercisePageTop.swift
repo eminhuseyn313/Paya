@@ -387,8 +387,8 @@ struct StallReasonsSheet: View {
             ("bed.double.fill", NCopy.t("Short sleep", "Az yuxu"), NCopy.t("Aim for 7+ hours before this day.", "Bu gündən əvvəl 7+ saat yat.")),
             ("fork.knife", NCopy.t("Too little food", "Az yemək"), NCopy.t("Hit your protein and eat enough on training days.", "Zülal hədəfini tut, məşq günü yaxşı ye.")),
             ("timer", NCopy.t("Rest too short", "Qısa fasilə"), NCopy.t("Rest 2–3 minutes between heavy sets.", "Ağır setlər arası 2–3 dəq dincəl.")),
-            ("arrow.down.circle", NCopy.t("Tired, not weak", "Yorğunluq"), NCopy.t("One lighter week (about 10% less), then build again.", "Bir həftə 10% yüngül, sonra yenə artır.")),
-            ("arrow.triangle.2.circlepath", NCopy.t("Same reps every time", "Hər dəfə eyni"), NCopy.t("Add one rep before adding weight.", "Çəki artırmadan əvvəl 1 təkrar artır.")),
+            ("arrow.down.circle", NCopy.t("Tired, not weak", "Yorğunsan, zəif deyilsən"), NCopy.t("One lighter week (about 10% less), then build again.", "Bir həftə 10% yüngül, sonra yenə artır.")),
+            ("arrow.triangle.2.circlepath", NCopy.t("Same reps every time", "Hər dəfə eyni təkrar"), NCopy.t("Add one rep before adding weight.", "Çəki artırmadan əvvəl 1 təkrar artır.")),
             ("arrow.left.arrow.right", NCopy.t("Needs a change", "Dəyişiklik lazımdır"), NCopy.t("Swap to a close variation for 3–4 weeks.", "3–4 həftə yaxın variantla əvəz et.")),
         ]
     }

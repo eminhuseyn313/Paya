@@ -43,7 +43,7 @@ struct WorkoutMusicBar: View {
                         .foregroundColor(Pulse.textPrimary).frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(playing ? NCopy.t("Pause", "Dayandır") : NCopy.t("Play", "Oynat")))
+                .accessibilityLabel(Text(playing ? NCopy.t("Pause", "Dayandır") : NCopy.t("Play", "Səsləndir")))
                 Button { tap { Self.sys.skipToNextItem() } } label: {
                     Image(systemName: "forward.fill").font(.system(size: 16, weight: .bold))
                         .foregroundColor(Pulse.textPrimary).frame(width: 44, height: 44)

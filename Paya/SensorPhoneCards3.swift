@@ -265,7 +265,7 @@ final class GoogleHealthHRV {
     }
 
     func connect() {
-        guard !clientId.isEmpty else { status = NCopy.t("Paste the client ID first", "Əvvəl client ID yapışdır"); return }
+        guard !clientId.isEmpty else { status = NCopy.t("Paste the client ID first", "Əvvəl client ID-ni yapışdır"); return }
         let verifier = Self.randomString(64)
         let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
         var c = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
@@ -317,14 +317,14 @@ final class GoogleHealthHRV {
         guard let r = try? await URLSession.shared.data(for: req),
               (r.1 as? HTTPURLResponse)?.statusCode == 200,
               let obj = try? JSONSerialization.jsonObject(with: r.0) else {
-            status = NCopy.t("No HRV from Google yet", "Google-dan hələ HRV gəlmədi"); return
+            status = NCopy.t("No HRV from Google yet", "Google-dan hələ nəbz dəyişkənliyi (HRV) gəlmədi"); return
         }
         if let v = Self.findNumber("averageHeartRateVariabilityMilliseconds", in: obj) {
             lastHRV = v
             UserDefaults.standard.set(v, forKey: "paya_gh_hrv")
             status = ""
         } else {
-            status = NCopy.t("No HRV from Google yet", "Google-dan hələ HRV gəlmədi")
+            status = NCopy.t("No HRV from Google yet", "Google-dan hələ nəbz dəyişkənliyi (HRV) gəlmədi")
         }
     }
 
@@ -399,7 +399,7 @@ struct GoogleHealthHRVView: View {
                             Text(verbatim: "ms").font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                         }
                         .foregroundColor(Pulse.textPrimary)
-                        Text(NCopy.t("Fitbit heart variability (RMSSD), last night", "Fitbit ürək dəyişkənliyi (RMSSD), dünən gecə"))
+                        Text(NCopy.t("Fitbit heart variability (RMSSD), last night", "Fitbit nəbz dəyişkənliyi (RMSSD), dünən gecə"))
                             .font(.pulse(size: 14, weight: .medium)).foregroundColor(Pulse.textSecondary)
                     }
                     if !g.connected {
@@ -429,7 +429,7 @@ struct GoogleHealthHRVView: View {
                 .padding(20)
             }
             .background(Pulse.canvas.ignoresSafeArea())
-            .navigationTitle(NCopy.t("Fitbit HRV", "Fitbit HRV"))
+            .navigationTitle(NCopy.t("Fitbit HRV", "Fitbit nəbz dəyişkənliyi"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(NCopy.t("Close", "Bağla")) { dismiss() } } }
         }

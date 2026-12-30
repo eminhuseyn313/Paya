@@ -31,7 +31,7 @@ struct MyJourneyView: View {
                         pathHero(s)
                         if let next = s.next { pathGroup(NCopy.t("Next milestone", "Növbəti mərhələ")) { nextRow(next) } }
                         if !s.lifts.isEmpty {
-                            pathGroup(NCopy.t("Strength", "Qüvvə")) { ForEach(Array(s.lifts.enumerated()), id: \.offset) { i, l in if i > 0 { rowDivider }; liftRow(l) } }
+                            pathGroup(NCopy.t("Strength", "Güc")) { ForEach(Array(s.lifts.enumerated()), id: \.offset) { i, l in if i > 0 { rowDivider }; liftRow(l) } }
                         }
                         if !s.muscles.isEmpty {
                             pathGroup(NCopy.t("Muscles", "Əzələlər")) { ForEach(Array(s.muscles.enumerated()), id: \.offset) { i, m in if i > 0 { rowDivider }; muscleRow(m) } }
@@ -71,7 +71,7 @@ struct MyJourneyView: View {
                             .buttonStyle(.plain)
                         }
                         Text(verbatim: NCopy.t("Estimated one-rep max, warm-up sets not counted. Muscles: average of the last 4 weeks. An estimate, not medical.",
-                                               "Təxmini bir təkrar maksimumu, isinmə setləri sayılmır. Əzələlər: son 4 həftənin ortalaması. Təxmindir, tibbi deyil."))
+                                               "Təxmini bir təkrar maksimumu, qızınma setləri sayılmır. Əzələlər: son 4 həftənin ortalaması. Təxmindir, tibbi deyil."))
                             .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     } else {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 120)
@@ -117,7 +117,7 @@ struct MyJourneyView: View {
 
     private func pathHero(_ s: JourneySummary) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: NCopy.t("Your path", "Sizin yolunuz")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.ai)
+            Text(verbatim: NCopy.t("Your path", "Sənin yolun")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.ai)
             Text(verbatim: JourneyCopy.coachLine(s, Tr.t))
                 .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -154,7 +154,7 @@ struct MyJourneyView: View {
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Tr.exercise(l.name)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
-                Text(verbatim: NCopy.t("est. 1-rep max · ", "təxmini 1TM · ") + word).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                Text(verbatim: NCopy.t("est. 1-rep max · ", "təxmini 1 təkrar maks. · ") + word).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
             }
             Spacer(minLength: 6)
             JourneyLine(points: l.points, tint: tint).frame(width: 54, height: 22).accessibilityHidden(true)

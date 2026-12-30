@@ -129,8 +129,8 @@ struct CardiacDriftCard: View {
                     .font(.pulse(size: 28, weight: .bold)).monospacedDigit()
                     .foregroundColor(ok ? Pulse.positive : Pulse.warning)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(NCopy.t("Pulse drift", "Nəbz sürüşməsi")).font(.pulse(size: 16, weight: .bold)).foregroundColor(Pulse.textPrimary)
-                    Text(ok ? NCopy.t("Steady: your aerobic base held", "Sabit: aerob baza yaxşıdır")
+                    Text(NCopy.t("Pulse drift", "Nəbzin tədricən artması")).font(.pulse(size: 16, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    Text(ok ? NCopy.t("Steady: your aerobic base held", "Sabit: dözümlülüyün yaxşıdır")
                             : NCopy.t("Pulse rose at the same pace: more easy runs help", "Eyni tempdə nəbz qalxdı: yüngül qaçışlar kömək edər"))
                         .font(.pulse(size: 13, weight: .medium)).foregroundColor(Pulse.textSecondary)
                 }
@@ -198,7 +198,7 @@ enum SensorTrends {
         if let last = await avg(.appleSleepingBreathingDisturbances, .count().unitDivided(by: .hour()), days: 0...1),
            let usual = await avg(.appleSleepingBreathingDisturbances, .count().unitDivided(by: .hour()), days: 2...30) {
             let high = last > usual * 1.5 && last - usual >= 2
-            rows.append(Row(id: "breath", title: NCopy.t("Breathing at night", "Gecə nəfəs"),
+            rows.append(Row(id: "breath", title: NCopy.t("Breathing at night", "Gecə nəfəsalma"),
                             value: String(format: "%.0f", last),
                             note: high ? NCopy.t("More breaks than usual: keep today light", "Adətdən çox fasilə: bu gün yüngül saxla")
                                        : NCopy.t("Breaks per hour, as usual", "Saatda fasilə, adi kimi"),
@@ -534,7 +534,7 @@ struct BodyScanRow: View {
             HStack(spacing: 12) {
                 Image(systemName: "figure.arms.open").foregroundColor(Pulse.ai)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(NCopy.t("Shoulder-to-hip scan", "Çiyin-bud skanı")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Text(NCopy.t("Shoulder-to-hip scan", "Çiyin-omba skanı")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     if let last = BodyScanStore.all().last, last.hipCm > 0 {
                         Text(verbatim: String(format: "%.2f", last.shoulderCm / last.hipCm))
                             .font(.pulse(size: 13, weight: .medium)).foregroundColor(Pulse.textSecondary)

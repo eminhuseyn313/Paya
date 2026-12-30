@@ -88,19 +88,19 @@ struct MobilityCheckInSheet: View {
     @State private var scores: [Int] = []
 
     // Dec 27 (Emin: English on this sheet, "it should be aze"): every word in the app's language.
-    private var labels: [String] { [NCopy.t("Stiff", "Gərgin"), NCopy.t("OK", "Normal"), NCopy.t("Great", "Əla")] }
+    private var labels: [String] { [NCopy.t("Stiff", "Sərt"), NCopy.t("OK", "Normal"), NCopy.t("Great", "Əla")] }
 
     private var tests: [(area: String, icon: String, test: String)] {
         [
             (NCopy.t("Shoulders", "Çiyinlər"), "figure.arms.open",
              NCopy.t("Raise both arms overhead. Do they go straight up without arching your back?",
-                     "İki qolunu başının üstünə qaldır. Belini əymədən düz qalxır?")),
+                     "İki qolunu başının üstünə qaldır. Belini əymədən qollar düz qalxır?")),
             (NCopy.t("Hips", "Omba"), "figure.walk",
              NCopy.t("Stand on one leg for 5 seconds, then squat halfway. Any pinching or stiffness?",
                      "5 saniyə bir ayaq üstə dur, sonra yarım çömbəl. Sıxılma və ya gərginlik var?")),
             (NCopy.t("Ankles", "Topuqlar"), "figure.step.training",
              NCopy.t("Rock onto your toes, then onto your heels. Smooth or stiff?",
-                     "Ayaq barmaqlarına, sonra dabanlarına yırğalan. Rahatdır, yoxsa gərgin?")),
+                     "Ayaq barmaqlarına, sonra dabanlarına yırğalan. Rahatdır, yoxsa sərt?")),
         ]
     }
 

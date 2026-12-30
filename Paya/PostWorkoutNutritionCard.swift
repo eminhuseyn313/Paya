@@ -229,14 +229,14 @@ struct PostWorkoutNutritionCard: View {
             ]
         case .moderate:
             return [
-                PostMeal(emoji: "🥤", name: NCopy.t("Protein shake, rice cakes", "Protein kokteyli, düyü çörəyi"), protein: 25, carbs: 18, fat: 2, kcal: 190),
+                PostMeal(emoji: "🥤", name: NCopy.t("Protein shake, rice cakes", "Zülal kokteyli, düyü çörəyi"), protein: 25, carbs: 18, fat: 2, kcal: 190),
                 PostMeal(emoji: "🥚", name: NCopy.t("Eggs, toast, fruit", "Yumurta, tost, meyvə"), protein: 16, carbs: 40, fat: 12, kcal: 330),
                 PostMeal(emoji: "🥣", name: NCopy.t("Cottage cheese, crackers", "Kəsmik, kraker"), protein: 25, carbs: 29, fat: 8, kcal: 300)
             ]
         case .light:
             return [
-                PostMeal(emoji: "🍫", name: NCopy.t("Protein bar, apple", "Protein batonu, alma"), protein: 20, carbs: 49, fat: 7, kcal: 325),
-                PostMeal(emoji: "🥤", name: NCopy.t("Protein smoothie", "Protein smuzisi"), protein: 32, carbs: 40, fat: 8, kcal: 345),
+                PostMeal(emoji: "🍫", name: NCopy.t("Protein bar, apple", "Zülal batonu, alma"), protein: 20, carbs: 49, fat: 7, kcal: 325),
+                PostMeal(emoji: "🥤", name: NCopy.t("Protein smoothie", "Zülal smuzisi"), protein: 32, carbs: 40, fat: 8, kcal: 345),
                 PostMeal(emoji: "🥚", name: NCopy.t("Boiled eggs, fruit", "Qaynadılmış yumurta, meyvə"), protein: 14, carbs: 28, fat: 11, kcal: 260)
             ]
         }

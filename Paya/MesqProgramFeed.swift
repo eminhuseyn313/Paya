@@ -211,7 +211,7 @@ struct TrainPrepColumns: View {
         let doneCount = (mobilityDone ? 1 : 0) + (focusSetUp ? 1 : 0)
         VStack(alignment: .leading, spacing: HomeSpace.gridGap) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: NCopy.t("Prep", "Hazırlıq"))
+                Text(verbatim: NCopy.t("Prep", "Məşqə hazırlıq"))
                     .font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
                 Text(verbatim: "\(doneCount)/3")

@@ -249,7 +249,7 @@ struct TrainNotesCard: View {
                         if open == "deload" { DeloadCard(onChanged: { onDeloadChanged(); reload() }).padding(.bottom, 8) }
                     }
                     if let t = volumeLine {
-                        line("chart.bar.fill", Pulse.warning, NCopy.t("Volume", "Həcm"), t, key: "volume")
+                        line("chart.bar.fill", Pulse.warning, NCopy.t("Volume", "Cəmi yük"), t, key: "volume")
                         if open == "volume" { VolumeAlertCard().padding(.bottom, 8) }
                     }
                 }
@@ -377,7 +377,7 @@ struct ProgramDayCards: View {
                 Text(verbatim: NCopy.t("Days", "Günlər"))
                     .font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
-                Button(NCopy.t("Edit", "Redaktə")) { Haptics.light(); onEdit() }
+                Button(NCopy.t("Edit", "Dəyiş")) { Haptics.light(); onEdit() }
                     .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.energyText)
                     .frame(minHeight: 44)
             }

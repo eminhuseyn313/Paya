@@ -278,7 +278,7 @@ struct AIConnectionTestSheet: View {
                             passed: OnDeviceCoach.isAvailable,
                             note: OnDeviceCoach.isAvailable
                                 ? NCopy.t("On. Coach notes and reviews are written on the phone, free and private.",
-                                          "Açıqdır. Məşqçi qeydləri və rəylər telefonda yazılır, pulsuz və gizli.")
+                                          "Açıqdır. Məşqçi qeydləri və rəylər telefonda yazılır, pulsuz və məxfi.")
                                 : OnDeviceCoach.unavailableReason))
         s.append(step("Daily health consultant is on", model.isOn,
                       good: "On.", bad: "Turn it on in Settings > Daily health consultant."))
@@ -312,7 +312,7 @@ struct AIConnectionTestSheet: View {
             s.append(AITestStep(title: Tr.t("Phone can reach the server"), passed: false, note: Tr.t("Skipped until you sign in.")))
         }
         let q = AIQuota.shared
-        s.append(AITestStep(title: NCopy.t("Server messages left (recipe and menu links only)", "Server mesajları (yalnız resept və menyu linkləri)"),
+        s.append(AITestStep(title: NCopy.t("Server messages left (recipe and menu links only)", "Qalan server mesajları (yalnız resept və menyu linkləri)"),
                             passed: !q.isFull,
                             note: Tr.f("%lld of %lld left this month", q.remaining, q.limit)))
         steps = s

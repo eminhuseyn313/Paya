@@ -354,7 +354,7 @@ struct DailyCoachCard: View {
 
     /// AI card C: one big number with its word, and a 7-day line (days with no reading are gaps).
     private func bigNumberRow(_ sc: Int) -> some View {
-        let word = sc >= 80 ? NCopy.t("Ready", "Hazırsan") : (sc >= 60 ? NCopy.t("Steady", "Normal") : NCopy.t("Go easy", "Yüngül get"))
+        let word = sc >= 80 ? NCopy.t("Ready", "Hazırsan") : (sc >= 60 ? NCopy.t("Steady", "Normal") : NCopy.t("Go easy", "Yüngül məşq et"))
         let tint = Pulse.scoreTint(.recovery, Double(sc))
         return HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 0) {

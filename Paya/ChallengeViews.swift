@@ -161,7 +161,7 @@ struct ChallengeHomeCard: View {
         case .relay:
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("\(c.relayLength)").font(.pulse(size: 38, weight: .bold)).foregroundColor(Pulse.textPrimary).monospacedDigit()
-                Text(NCopy.t("day chain", "gün zəncir")).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+                Text(NCopy.t("day chain", "günlük zəncir")).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
             }
         case .teams:
             let a = c.teamTotal(0), b = c.teamTotal(1)
@@ -899,7 +899,7 @@ private struct VersusCard: View {
                 HStack {
                     VStack(spacing: 4) { ChallengeAvatar(person: me, size: 52, myPicture: myPicture); Text(NCopy.t("You", "Sən")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary) }
                     Spacer()
-                    Text(NCopy.t("you vs friend", "sən vs dost")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    Text(NCopy.t("you vs friend", "sən — dost")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                     Spacer()
                     VStack(spacing: 4) { ChallengeAvatar(person: friend, size: 52); Text(friend.name).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1) }
                 }
@@ -1033,11 +1033,11 @@ struct ChallengeSharingSheet: View {
                     always(NCopy.t("Active days and score", "Aktiv günlər və xal"))
                     Toggle(NCopy.t("My photo", "Mənim şəklim"), isOn: $photo)
                     Toggle(NCopy.t("Numbers (steps, km, minutes)", "Rəqəmlər (addım, km, dəqiqə)"), isOn: $numbers)
-                    Toggle(NCopy.t("Volume and sets", "Həcm və set"), isOn: $details)
+                    Toggle(NCopy.t("Volume and sets", "Qaldırılan çəki və set"), isOn: $details)
                     Toggle(NCopy.t("Body map", "Bədən xəritəsi"), isOn: $muscles)
                 } footer: {
                     Text(NCopy.t("Only for this challenge, change it any time. Set weights and routes are never shared. My photo is the same switch as in Gym Duo.",
-                                 "Yalnız bu yarış üçün, istənilən an dəyiş. Set çəkisi və marşrut heç vaxt paylaşılmır. Mənim şəklim Gym Duo-dakı ilə eyni açardır."))
+                                 "Yalnız bu yarış üçün, istənilən an dəyiş. Set çəkisi və marşrut heç vaxt paylaşılmır. Mənim şəklim Zal yoldaşındakı ilə eyni açardır."))
                 }
             }
             .font(.pulse(size: 16))

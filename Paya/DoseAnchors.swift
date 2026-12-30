@@ -115,7 +115,7 @@ enum DoseAnchors {
     /// The short reason shown on the Home card and in reminders.
     static func reason(_ s: DoseSlot) -> String {
         switch s.when {
-        case .morning: return NCopy.t("you're up", "oyandın")
+        case .morning: return NCopy.t("you're up", "oyananda")
         case .noon: return NCopy.t("with a meal", "yeməklə")
         case .evening: return NCopy.t("before bed", "yatmazdan əvvəl")
         case .beforeWorkout: return NCopy.t("before workout", "məşqdən əvvəl")

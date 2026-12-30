@@ -1555,9 +1555,9 @@ extension PulseDashboardView {
                            subColor: Pulse.textSecondary,
                            a11y: Tr.t("Record") + ", " + recordValue(record) + (recordFull.isEmpty ? "" : ", " + recordFull)) { selectedTab = 4 }
             HomeRingColumn(kind: .solid(Pulse.energy), fill: Double(flareScore ?? 0) / 100, center: flareScore.map { "\($0)" } ?? "–",
-                           unit: nil, centerColor: Pulse.textPrimary, label: Tr.t("Flare"), sub: flare?.displayName ?? "–",
+                           unit: nil, centerColor: Pulse.textPrimary, label: NCopy.t("Flare risk", "Kəskinləşmə"), sub: flare?.displayName ?? "–",
                            subColor: flare == .high || flare == .elevated ? Pulse.critical : Color(hex: "F5B544"),
-                           a11y: Tr.t("Flare") + ", " + (flare?.displayName ?? "–") + (flareScore.map { " · \($0)" } ?? "")) { showFlareRiskDetail = true }
+                           a11y: Tr.t("Flare risk") + ", " + (flare?.displayName ?? "–") + (flareScore.map { " · \($0)" } ?? "")) { showFlareRiskDetail = true }
             if let st = homeStress {
                 HomeRingColumn(kind: .solid(Pulse.ai), fill: Double(st.score) / 100, center: "\(st.score)", unit: nil,
                                centerColor: Pulse.textPrimary, label: Tr.t("Stress"), sub: Tr.t(st.band.rawValue),

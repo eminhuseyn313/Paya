@@ -104,7 +104,7 @@ final class CrewPhotoStore {
         } catch {
             lastUploadFailed = true
             myNote = NCopy.t("Your photo didn't send. Check the internet; if it keeps failing, the database step isn't done yet.",
-                             "Şəklin göndərilmədi. İnterneti yoxla; təkrarlanırsa, baza addımı hələ edilməyib.")
+                             "Şəklin göndərilmədi. İnterneti yoxla və bir azdan yenə cəhd et.")
             DebugLog.log("crew", "photo upload failed (\(b64.count) chars)")
         }
     }

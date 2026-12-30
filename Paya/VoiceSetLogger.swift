@@ -24,7 +24,7 @@ final class VoiceSetLogger: NSObject {
         dictation.stop()
         pending = apply
         transcript = ""
-        speak(NCopy.t("How many reps?", "Neçə dəfə vurdun?"))
+        speak(NCopy.t("How many reps?", "Neçə təkrar etdin?"))
         listenTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 1_500_000_000)   // let the question finish
             // Wait (up to ~6 s more) while the voice coach is still talking, so the mic doesn't hear it.

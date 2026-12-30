@@ -207,7 +207,7 @@ struct TrainingAgeSourcesSheet: View {
                 Section {
                     row(NCopy.t("Logged in Paya", "Paya-da qeyd"), months(evidence.payaWeeks))
                     row(NCopy.t("Apple Health strength", "Apple Health güc məşqi"), "+" + months(evidence.healthOnlyWeeks))
-                    row(NCopy.t("Your onboarding answer", "Başlanğıc cavabın"), months(evidence.statedWeeks))
+                    row(NCopy.t("Your onboarding answer", "İlk sorğudakı cavabın"), months(evidence.statedWeeks))
                 } footer: {
                     Text(NCopy.t("Only weeks with a workout count. The biggest number is used.",
                                  "Yalnız məşq olan həftələr sayılır. Ən böyük rəqəm götürülür."))

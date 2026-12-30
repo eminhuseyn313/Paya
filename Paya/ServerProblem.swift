@@ -42,7 +42,7 @@ nonisolated enum ServerProblem {
             reason = NCopy.t("Sign in to Paya first (Settings › Account).", "Əvvəl Paya hesabına daxil ol (Ayarlar › Hesab).")
         case .setupMissing:
             reason = NCopy.t("The database step isn't done yet: on the Mac double-click \"4 Copy Database Setup\" and press Run in Supabase.",
-                             "Baza addımı hələ edilməyib: Mac-də \"4 Copy Database Setup\"-a iki dəfə toxun və Supabase-də Run bas.")
+                             "Baza addımı hələ edilməyib: Mac-də \"4 Copy Database Setup\"-a iki dəfə klik et və Supabase-də Run bas.")
         case .refused:
             reason = NCopy.t("The server refused it. Run \"4 Copy Database Setup\" again.",
                              "Server qəbul etmədi. \"4 Copy Database Setup\"-u yenidən işə sal.")

@@ -50,7 +50,7 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         )
         let openDrinks = UNNotificationAction(
             identifier: openDrinksAction,
-            title: NCopy.t("More drinks", "Başqa içki"),
+            title: NCopy.t("More drinks", "Başqa içəcəklər"),
             options: [.foreground]
         )
         let hydrationCategory = UNNotificationCategory(

@@ -24,7 +24,7 @@ struct FocusModeSettingsView: View {
                         .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textSecondary)
                 } header: {
-                    Text(verbatim: NCopy.t("Block apps (A)", "Tətbiqləri bağla (A)"))
+                    Text(verbatim: NCopy.t("Block apps (A)", "Tətbiqləri bağla"))
                 }
 
                 #if canImport(FamilyControls)
@@ -77,7 +77,7 @@ struct FocusModeSettingsView: View {
             }
             Toggle(NCopy.t("I set it up", "Qurdum"), isOn: $focusSet)
         } header: {
-            Text(verbatim: NCopy.t("Workout Focus (B) · works now", "Məşq rejimi (B) · indi işləyir"))
+            Text(verbatim: NCopy.t("Workout Focus (B) · works now", "Məşq rejimi · indi işləyir"))
         } footer: {
             Text(verbatim: NCopy.t("No Apple Watch: turn Fitness on in Control Center before you start.",
                                    "Saat yoxdursa: başlamazdan əvvəl Control Center-dən Fitness-i aç."))
@@ -151,7 +151,7 @@ struct FocusModeSettingsView: View {
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                         Text(verbatim: NCopy.t("Apple hasn't approved this for Paya yet. Use Workout Focus (B) above until then.",
-                                               "Apple hələ Paya-ya icazə verməyib. O vaxta qədər yuxarıdakı Məşq rejimini (B) işlət."))
+                                               "Apple hələ Paya-ya icazə verməyib. O vaxta qədər yuxarıdakı Məşq rejimini işlət."))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                     }

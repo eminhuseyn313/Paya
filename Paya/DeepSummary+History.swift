@@ -120,7 +120,7 @@ extension DeepSummary {
         }
         if title.hasSuffix("Volume Club") {
             let amount = VolumeText.text(kg: Double(target), useLbs: prefersLbs)   // "50 000 kg", never "50t"
-            return DeepL10n.t("\(amount) lifted", az: "Cəmi \(amount)", tr: "Toplam \(amount)", ru: "Всего \(amount)")
+            return DeepL10n.t("\(amount) lifted", az: "Cəmi \(amount) qaldırılıb", tr: "Toplam \(amount)", ru: "Всего \(amount)")
         }
         return DeepL10n.t("\(target) sessions", az: "\(target) məşq", tr: "\(target) antrenman", ru: "\(target) тренировок")
     }
@@ -216,7 +216,7 @@ extension DeepSummary {
             let adv = (best.avg - otherAvg) / otherAvg * 100
             if adv > 3 {
                 let p = String(format: "%.0f", adv)
-                line = DeepL10n.t("\(p)% more weight lifted", az: "\(p)% çox ağırlıq qaldırırsan", tr: "\(p)% daha fazla ağırlık", ru: "На \(p)% больше веса")
+                line = DeepL10n.t("\(p)% more weight lifted", az: "\(p)% çox çəki qaldırırsan", tr: "\(p)% daha fazla ağırlık", ru: "На \(p)% больше веса")
             }
         }
         let bestName: String
@@ -276,7 +276,7 @@ extension DeepSummary {
             unit: sessionsWord(learned),
             spark: [Double(always), Double(usually), Double(sometimes), Double(rarely)].filter { $0 > 0 }.sorted(by: >),
             kind: .split,
-            line: DeepL10n.t("\(always) always, \(rarely) rarely", az: "\(always) həmişə, \(rarely) nadir", tr: "\(always) her zaman, \(rarely) nadiren", ru: "\(always) всегда, \(rarely) редко")
+            line: DeepL10n.t("\(always) always, \(rarely) rarely", az: "\(always) həmişə, \(rarely) nadirən", tr: "\(always) her zaman, \(rarely) nadiren", ru: "\(always) всегда, \(rarely) редко")
         )
     }
 
@@ -369,7 +369,7 @@ extension DeepSummary {
             unit: "",
             spark: dayCounts.map { Double($0) },
             kind: .bars,
-            line: peak.isEmpty ? "" : DeepL10n.t("Busiest hours: ", az: "Ən çox saatlar: ", tr: "En yoğun saatler: ", ru: "Чаще всего: ") + peak
+            line: peak.isEmpty ? "" : DeepL10n.t("Busiest hours: ", az: "Ən sıx saatlar: ", tr: "En yoğun saatler: ", ru: "Чаще всего: ") + peak
         )
     }
 
@@ -404,7 +404,7 @@ extension DeepSummary {
             unit: "",
             spark: dots,
             kind: .dots,
-            line: DeepL10n.t("Still collecting data", az: "Hələ data toplanır", tr: "Hâlâ veri toplanıyor", ru: "Ещё собираем данные")
+            line: DeepL10n.t("Still collecting data", az: "Hələ məlumat toplanır", tr: "Hâlâ veri toplanıyor", ru: "Ещё собираем данные")
         )
     }
 }

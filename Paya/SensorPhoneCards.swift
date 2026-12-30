@@ -286,10 +286,10 @@ struct AirPodsRepCountView: View {
                 HStack(spacing: 16) {
                     Button { bump(-1) } label: { Image(systemName: "minus").frame(width: 56, height: 56) }
                         .background(Circle().fill(Pulse.surfaceElevated))
-                        .accessibilityLabel(NCopy.t("Minus one", "Bir az"))
+                        .accessibilityLabel(NCopy.t("Minus one", "Bir azalt"))
                     Button { bump(1) } label: { Image(systemName: "plus").frame(width: 56, height: 56) }
                         .background(Circle().fill(Pulse.surfaceElevated))
-                        .accessibilityLabel(NCopy.t("Plus one", "Bir çox"))
+                        .accessibilityLabel(NCopy.t("Plus one", "Bir artır"))
                 }
                 .font(.pulse(size: 20, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
@@ -614,7 +614,7 @@ struct FitbitSyncGuideCard: View {
                 .frame(minHeight: 44)
             }
             Text(NCopy.t("Workouts, sleep, steps and heart rate come through. Heart variability doesn't, so readiness uses resting pulse and sleep.",
-                         "Məşq, yuxu, addım və nəbz gəlir. Ürək dəyişkənliyi gəlmir, ona görə hazırlıq sakit nəbz və yuxudan hesablanır."))
+                         "Məşq, yuxu, addım və nəbz gəlir. Nəbz dəyişkənliyi gəlmir, ona görə hazırlıq sakit nəbz və yuxudan hesablanır."))
                 .font(.pulse(size: 13, weight: .medium))
                 .foregroundColor(Pulse.textSecondary)
         }

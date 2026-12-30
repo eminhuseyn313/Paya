@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 //   1/4 Şəkil çək        two photos of the person (front, back), Camera or Photos
 //   2/4 AI ilə şəklin    the prompt to copy (EN / AZ), send photos + prompt to Gemini / ChatGPT
 //   3/4 Nəticəni yüklə   pick the two AI pictures from Photos
-//   4/4 Hazırdır         preview on the muscle map, "Gym Duo-da göstər", save
+//   4/4 Hazırdır         preview on the muscle map, "Zal yoldaşında göstər", save
 // The photos from step 1 stay in memory only (Paya does not save them); they leave the phone
 // only if the person shares them. The saved picture is the one from step 3, after
 // BodyPictureStore cuts it out and fits it to the muscle map's frame.
@@ -24,12 +24,12 @@ enum BodyPictureText {
     static var front: String { DeepL10n.t("Front", az: "Ön", tr: "Ön", ru: "Спереди") }
     static var back: String { DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади") }
     static var withAI: String { DeepL10n.t("Your picture with AI", az: "AI ilə şəklin", tr: "AI ile fotoğrafın", ru: "Твоё фото с ИИ") }
-    static var copyPrompt: String { DeepL10n.t("Copy prompt", az: "Promptu kopyala", tr: "Promptu kopyala", ru: "Скопировать промпт") }
+    static var copyPrompt: String { DeepL10n.t("Copy prompt", az: "Mətni kopyala", tr: "Mətni kopyala", ru: "Скопировать промпт") }
     static var copied: String { DeepL10n.t("Copied", az: "Kopyalandı", tr: "Kopyalandı", ru: "Скопировано") }
-    static var sendBoth: String { DeepL10n.t("Send photos + prompt", az: "Şəkil və promptu göndər", tr: "Fotoğrafları ve promptu gönder", ru: "Отправить фото и промпт") }
+    static var sendBoth: String { DeepL10n.t("Send photos + prompt", az: "Şəkil və mətni göndər", tr: "Fotoğrafları ve promptu gönder", ru: "Отправить фото и промпт") }
     static var upload: String { DeepL10n.t("Upload the result", az: "Nəticəni yüklə", tr: "Sonucu yükle", ru: "Загрузи результат") }
     static var ready: String { DeepL10n.t("Ready", az: "Hazırdır", tr: "Hazır", ru: "Готово") }
-    static var showInDuo: String { DeepL10n.t("Show in Gym Duo", az: "Gym Duo-da göstər", tr: "Gym Duo'da göster", ru: "Показывать в Gym Duo") }
+    static var showInDuo: String { DeepL10n.t("Show in Gym Duo", az: "Zal yoldaşında göstər", tr: "Gym Duo'da göster", ru: "Показывать в Gym Duo") }
     static var save: String { DeepL10n.t("Save", az: "Yadda saxla", tr: "Kaydet", ru: "Сохранить") }
     static var change: String { DeepL10n.t("Change", az: "Dəyiş", tr: "Değiştir", ru: "Изменить") }
     static var delete: String { DeepL10n.t("Delete", az: "Sil", tr: "Sil", ru: "Удалить") }

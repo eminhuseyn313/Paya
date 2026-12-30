@@ -29,7 +29,7 @@ enum ChallengeSport: String, CaseIterable, Identifiable, Codable {
         case .ball: return NCopy.t("Team sports", "Komanda idmanı")
         case .dance: return NCopy.t("Dance", "Rəqs")
         case .hiit: return NCopy.t("HIIT / cardio", "HIIT / kardio")
-        case .all: return NCopy.t("Any movement", "Hər hərəkət")
+        case .all: return NCopy.t("Any movement", "İstənilən hərəkət")
         case .sleep: return NCopy.t("Sleep", "Yuxu")
         case .water: return NCopy.t("Water", "Su")
         }
@@ -113,7 +113,7 @@ enum ChallengeMetric: String, CaseIterable, Identifiable, Codable {
     var title: String {
         switch self {
         case .days: return NCopy.t("Training days", "Məşq günü")
-        case .volume: return NCopy.t("Volume", "Həcm")
+        case .volume: return NCopy.t("Volume", "Cəmi yük")
         case .sets: return NCopy.t("Sets", "Set")
         case .steps: return NCopy.t("Steps", "Addım")
         case .km: return "km"
@@ -185,7 +185,7 @@ enum ChallengeKind: String, Codable, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .race: return NCopy.t("Finish line", "Finiş xətti")
-        case .teams: return NCopy.t("Team vs team", "Komanda vs komanda")
+        case .teams: return NCopy.t("Team vs team", "Komanda komandaya qarşı")
         case .relay: return NCopy.t("Relay chain", "Estafet zənciri")
         }
     }

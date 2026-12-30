@@ -16,7 +16,7 @@ final class VoiceCoach: NSObject {
         var key: String { "voice_coach_\(rawValue)" }
         var title: String {
             switch self {
-            case .rest: return NCopy.t("When rest is over", "İstirahət bitəndə")
+            case .rest: return NCopy.t("When rest is over", "Fasilə bitəndə")
             case .next: return NCopy.t("Next exercise", "Növbəti hərəkət")
             case .record: return NCopy.t("On a new record", "Rekordda")
             case .half: return NCopy.t("Halfway through", "Məşqin yarısında")
@@ -24,9 +24,9 @@ final class VoiceCoach: NSObject {
         }
         var sample: String {
             switch self {
-            case .rest: return NCopy.t("Rest is over. Bench press, 80 kilos, 8 reps.", "İstirahət bitdi. Bench press, 80 kq, 8 dəfə.")
-            case .next: return NCopy.t("Next: Leg press, 120 kilos.", "Növbəti: Leg press, 120 kq.")
-            case .record: return NCopy.t("New record! 105 kilos.", "Yeni rekord! 105 kq.")
+            case .rest: return NCopy.t("Rest is over. Bench press, 80 kilos, 8 reps.", "Fasilə bitdi. Bench press, 80 kilo, 8 təkrar.")
+            case .next: return NCopy.t("Next: Leg press, 120 kilos.", "Növbəti: Leg press, 120 kilo.")
+            case .record: return NCopy.t("New record! 105 kilos.", "Yeni rekord! 105 kilo.")
             case .half: return NCopy.t("Halfway there.", "Yarısını etdin.")
             }
         }
@@ -50,7 +50,7 @@ final class VoiceCoach: NSObject {
     func restOver() {
         guard isOn(.rest) else { return }
         let next = nextSetLine?()
-        speak(NCopy.t("Rest is over.", "İstirahət bitdi.") + (next.map { " " + $0 } ?? ""))
+        speak(NCopy.t("Rest is over.", "Fasilə bitdi.") + (next.map { " " + $0 } ?? ""))
     }
 
     func nextExercise(_ line: String) {
@@ -82,8 +82,12 @@ final class VoiceCoach: NSObject {
         try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .mixWithOthers])
         try? session.setActive(true)
         let u = AVSpeechUtterance(string: text)
-        // iOS has no Azerbaijani voice; Turkish reads Azerbaijani text closely.
-        u.voice = AVSpeechSynthesisVoice(language: NCopy.t("en-US", "tr-TR")) ?? AVSpeechSynthesisVoice(language: "en-US")
+        // Dec 30 (copy audit 9932): an Azerbaijani voice first. iOS ships none today, so Turkish (closest
+        // pronunciation) is the fallback before English, which would read Azerbaijani text much worse.
+        let wanted = NCopy.t("en-US", "az-AZ")
+        u.voice = AVSpeechSynthesisVoice(language: wanted)
+            ?? (wanted == "az-AZ" ? AVSpeechSynthesisVoice(language: "tr-TR") : nil)
+            ?? AVSpeechSynthesisVoice(language: "en-US")
         u.rate = AVSpeechUtteranceDefaultSpeechRate
         synth.speak(u)
     }

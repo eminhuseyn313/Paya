@@ -88,7 +88,7 @@ struct LifestylePlanView: View {
                             .frame(minHeight: 44)
                         }
                     }
-                    lpGroup(NCopy.t("Supplements", "Əlavələr")) {
+                    lpGroup(NCopy.t("Supplements", "Qida əlavələri")) {
                         ForEach(Array(recommendedSupplements.enumerated()), id: \.offset) { i, sp in
                             if i > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
                             VStack(alignment: .leading, spacing: 2) {
@@ -168,11 +168,11 @@ struct LifestylePlanView: View {
         case .hypertrophy: return [NCopy.t("Eat 2 hours before and after training", "Məşqdən 2 saat əvvəl və sonra ye"),
                                    NCopy.t("A protein-rich snack before bed", "Yatmazdan əvvəl zülallı qəlyanaltı")]
         case .strength: return [NCopy.t("Carbs 60–90 min before training", "Məşqdən 60–90 dəq əvvəl karbohidrat"),
-                                NCopy.t("30–40 g protein within 60 min after training", "Məşqdən sonra 60 dəqiqədə 30–40 q zülal")]
+                                NCopy.t("30–40 g protein within 60 min after training", "Məşqdən sonra 60 dəqiqə ərzində 30–40 q zülal")]
         case .endurance: return [NCopy.t("More carbs before long sessions", "Uzun məşqdən əvvəl daha çox karbohidrat"),
                                  NCopy.t("Electrolytes in sessions over 60 min", "60 dəqiqədən uzun məşqdə elektrolit")]
         case .stayFit: return [NCopy.t("Regular meal times", "Sabit yemək vaxtları"),
-                               NCopy.t("Whole foods over supplements", "Əlavələrdən çox tam qidalar")]
+                               NCopy.t("Whole foods over supplements", "Əlavələrdən çox təbii qidalar")]
         }
     }
 

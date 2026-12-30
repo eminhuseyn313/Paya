@@ -198,7 +198,7 @@ struct HealthAdviceRow<MenuItems: View>: View {
             out.append((good, NCopy.f("Readiness %lld", "Hazırlıq %lld", st.score)))
         }
         if appState.flareEngineEnabled {
-            out.append((!st.flare, st.flare ? NCopy.t("Flare risk", "Alovlanma riski") : NCopy.t("No flare", "Alovlanma yox")))
+            out.append((!st.flare, st.flare ? NCopy.t("Flare risk", "Kəskinləşmə riski") : NCopy.t("No flare", "Kəskinləşmə yoxdur")))
         }
         if st.stressHigh { out.insert((false, NCopy.t("Stress high", "Stress yüksək")), at: 0) }
         if st.deloadDue { out.append((false, NCopy.t("Light week due", "Yüngül həftə vaxtı"))) }
