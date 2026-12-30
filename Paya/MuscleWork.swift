@@ -102,3 +102,66 @@ enum MuscleWork {
         }
     }
 }
+
+// MARK: - The sets behind a muscle's number (Dec 30, Emin's pick C on the muscle sheet)
+
+/// One exercise of one workout that counted toward a muscle.
+struct MuscleSetItem: Identifiable {
+    let id = UUID()
+    let name: String
+    /// "70×12", one per counted set ("12" without weight).
+    let sets: [String]
+    /// Sets counted, and what each is worth for this muscle (1 main, 0.5 helper).
+    let count: Int
+    let weight: Double
+    var points: Double { Double(count) * weight }
+}
+
+/// One workout's sets for a muscle.
+struct MuscleDay: Identifiable {
+    let id = UUID()
+    let date: Date
+    let items: [MuscleSetItem]
+}
+
+extension MuscleWork {
+    /// Same counting as `sets(for:)` and the Home week number, split by workout and exercise,
+    /// so the list adds up to the number on the body. Newest workout first.
+    static func breakdown(_ sessions: [TrainingSession], region: BodyRegion, from start: Date, useLbs: Bool) -> [MuscleDay] {
+        var days: [MuscleDay] = []
+        for s in sessions where s.date >= start && GymWeek.isGym(s) {
+            let anyTicked = s.exercises.contains { $0.sets.contains(where: \.isCompleted) }
+            var items: [MuscleSetItem] = []
+            for log in s.exercises.sorted(by: { $0.orderIndex < $1.orderIndex }) {
+                let wt = weights(name: log.exerciseName, muscleGroup: log.muscleGroup)[region] ?? 0
+                guard wt > 0 else { continue }
+                let work = log.sets.filter { !$0.isWarmUp }.sorted { $0.setNumber < $1.setNumber }
+                let ticked = work.filter(\.isCompleted)
+                let counted = (!ticked.isEmpty || anyTicked || !s.isCompleted) ? ticked : work.filter { $0.reps > 0 }
+                guard !counted.isEmpty else { continue }
+                let labels = counted.map { set -> String in
+                    guard set.weightKg > 0 else { return "\(set.reps)" }
+                    return weightText(set.weightKg, useLbs: useLbs) + "×\(set.reps)"
+                }
+                items.append(MuscleSetItem(name: log.exerciseName, sets: labels, count: counted.count, weight: wt))
+            }
+            if !items.isEmpty { days.append(MuscleDay(date: s.date, items: items)) }
+        }
+        return days.sorted { $0.date > $1.date }
+    }
+
+    /// "70", "22,5" (comma in az), in lb when the person uses pounds.
+    static func weightText(_ kg: Double, useLbs: Bool) -> String {
+        let v = useLbs ? kg * 2.20462 : kg
+        let r = (v * 10).rounded() / 10
+        let s = r == r.rounded() ? "\(Int(r))" : "\(r)"
+        return ProgressC3L10n.decimal(s)
+    }
+
+    /// "+3", "+1,5".
+    static func pointsText(_ p: Double) -> String {
+        let r = (p * 2).rounded() / 2
+        let s = r == r.rounded() ? "\(Int(r))" : "\(Int(r.rounded(.down))).5"
+        return "+" + ProgressC3L10n.decimal(s)
+    }
+}

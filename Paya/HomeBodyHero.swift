@@ -75,6 +75,11 @@ struct HomeBodyHero: View {
         return memo
     }
 
+    /// Same start as the week numbers (memoized): the last 7 days before today, and today.
+    private var weekStart: Date {
+        Calendar.current.date(byAdding: .day, value: -7, to: Calendar.current.startOfDay(for: .now)) ?? .now
+    }
+
     private var weekSets: [BodyRegion: Double] { memoized.weekSets }
     private var lastWorked: [BodyRegion: Date] { memoized.lastWorked }
 
@@ -482,7 +487,8 @@ struct HomeBodyHero: View {
         .background(heroBackground)
         .sheet(item: $picked) { r in HomeMuscleSheet(region: r, sets: weekSets[r] ?? 0, recovery: recovery(r),
                                                      last: lastWorked[r], low: goodLow, high: goodHigh,
-                                                     hoursLeft: hoursToRecovered(r), readyAt: readyAt(r)) }
+                                                     hoursLeft: hoursToRecovered(r), readyAt: readyAt(r),
+                                                     days: MuscleWork.breakdown(sessions, region: r, from: weekStart, useLbs: appState.profile.prefersLbs)) }
         .task(id: mode) {
             pulseOn = true
             try? await Task.sleep(nanoseconds: 6_000_000_000)
@@ -692,6 +698,8 @@ struct HomeMuscleSheet: View {
     var hoursLeft: Int? = nil
     /// Last workout + recovery hours (HomeBodyHero.readyAt). nil once recovered.
     var readyAt: Date? = nil
+    /// The workouts and sets behind the week number, newest first (MuscleWork.breakdown).
+    var days: [MuscleDay] = []
     @State private var showPicker = false
 
     private var name: String { Tr.t(region.displayName) }
@@ -764,14 +772,16 @@ struct HomeMuscleSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: HomeSpace.cardGap) {
                 HStack {
                     Text(verbatim: name).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44)
                 }
-                setsBand
-                recoveryBand
+                // Dec 30 (Emin's pick C · İki kart + gün xətti): sets and recovery side by side, then the
+                // workouts behind the number. The old bars are kept below (unused) for reference.
+                statTiles
+                if !days.isEmpty { dayLine }
                 actionButton
                 // Gym Guide 3A (Emin: "Əzələyə toxun: A 3 tab"): warm-up, exercises and stretches for this muscle.
                 MuscleMovesTabs(region: region).padding(.top, 4)
@@ -781,6 +791,139 @@ struct HomeMuscleSheet: View {
         .background(Pulse.canvasFallback.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+    }
+
+    // MARK: C · two tiles
+
+    private func ring(_ value: Double, _ color: Color, _ label: String) -> some View {
+        ZStack {
+            Circle().stroke(Pulse.ink.opacity(0.12), lineWidth: 5)
+            Circle().trim(from: 0, to: CGFloat(min(1, max(0, value))))
+                .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Text(verbatim: label)
+                .font(.pulse(size: label.count > 3 ? 13 : 17, weight: .bold, design: .rounded)).monospacedDigit()
+                .foregroundColor(Pulse.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 4)
+        }
+        .frame(width: 52, height: 52)
+    }
+
+    private func tile<Right: View>(_ title: String, @ViewBuilder content: () -> Right) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: title).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+            content()
+        }
+        .padding(HomeSpace.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Pulse.surfaceFallback))
+    }
+
+    private var statTiles: some View {
+        HStack(alignment: .top, spacing: HomeSpace.gridGap) {
+            tile(DeepL10n.t("Sets · 7 days", az: "Set · 7 gün", tr: "Set · 7 gün", ru: "Подходы · 7 дн.")) {
+                HStack(spacing: 12) {
+                    ring(shownSets / max(1, high), setsColor, "\(setsInt)")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: "\(Int(low))–\(Int(high))").font(.pulse(size: 15, weight: .semibold)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: NCopy.t("good", "yaxşı")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(DeepL10n.t("Sets · last 7 days", az: "Set · son 7 gün", tr: "Set · son 7 gün", ru: "Подходы · 7 дней"))
+            .accessibilityValue("\(setsInt) / \(Int(low))–\(Int(high)) " + setsUnit)
+
+            tile(Tr.t("Recovery")) {
+                if recovery == nil && last == nil {
+                    // Dec 27: say it in words instead of dashes.
+                    Text(verbatim: NCopy.t("Not trained recently, fully rested", "Son vaxtlar işlənməyib, tam dincdir"))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(3)
+                        .frame(minHeight: 52, alignment: .leading)
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 12) {
+                            ring((recovery ?? 0) / 100, recoveryColor, recoveryText.replacingOccurrences(of: " ", with: ""))
+                            VStack(alignment: .leading, spacing: 2) {
+                                if let at = recoveredAt {
+                                    Text(verbatim: NCopy.t("Ready", "Hazır")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                    Text(verbatim: when(at)).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                        .lineLimit(2).minimumScaleFactor(0.85)
+                                } else {
+                                    Text(Tr.t("Recovered")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                }
+                            }
+                        }
+                        if (hoursLeft ?? 0) > 0 {
+                            Text(verbatim: fullRecoveryText).font(.pulse(size: 13)).monospacedDigit()
+                                .foregroundColor(Pulse.textSecondary).lineLimit(2)
+                        }
+                        // "Son məşq" stays when the day line can't show it (last workout older than 7 days).
+                        if days.isEmpty, let last {
+                            Text(verbatim: Tr.t("Last trained") + ": " + when(last)).font(.pulse(size: 13))
+                                .foregroundColor(Pulse.textSecondary).lineLimit(2)
+                        }
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: C · the workouts behind the number
+
+    private var dayLine: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(days.enumerated()), id: \.element.id) { i, day in
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(spacing: 0) {
+                        Circle().fill(i == 0 ? Pulse.energy : Pulse.textTertiary).frame(width: 12, height: 12).padding(.top, 2)
+                        if i < days.count - 1 {
+                            Rectangle().fill(Pulse.ink.opacity(0.14)).frame(width: 2).frame(maxHeight: .infinity)
+                        }
+                    }
+                    .frame(width: 12)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(verbatim: when(day.date)).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        ForEach(day.items) { item in setRow(item) }
+                    }
+                    .padding(.bottom, i < days.count - 1 ? 16 : 0)
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func setRow(_ item: MuscleSetItem) -> some View {
+        let lib = ExerciseLibraryMatcher.match(name: item.name)
+        let hasPicture = lib?.thumbnailURL != nil || lib?.localIllustrationAssetName != nil
+        return HStack(spacing: 12) {
+            Exercise3DThumbnail(name: lib?.name ?? item.name, hasPicture: hasPicture) {
+                if hasPicture {
+                    CachedAsyncImage(url: lib?.thumbnailURL, contentMode: .fill, targetSize: CGSize(width: 96, height: 96),
+                                     localAssetName: lib?.localIllustrationAssetName)
+                } else {
+                    MusclePlaceholder(muscle: lib?.primaryMuscles.first ?? "", iconSize: 20)
+                }
+            }
+            .frame(width: 48, height: 48)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(verbatim: Tr.exercise(item.name)).font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(verbatim: MuscleWork.pointsText(item.points)).font(.pulse(size: 14, weight: .bold, design: .rounded))
+                        .monospacedDigit().foregroundColor(HomeBodyHero.protoGreen)
+                }
+                Text(verbatim: item.sets.joined(separator: " · ")).font(.pulse(size: 13)).monospacedDigit()
+                    .foregroundColor(Pulse.textSecondary).lineLimit(2)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Bar 1 · sets of the last 7 days vs the good range
