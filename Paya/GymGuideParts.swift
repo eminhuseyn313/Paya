@@ -235,7 +235,8 @@ struct MuscleMovesTabs: View {
         let eq = (e.equipment ?? "body only").lowercased()
         switch g {
         case .body: return eq == "body only" || eq == "bands"
-        case .dumbbell: return eq == "dumbbell" || eq == "kettlebells" || eq == "body only"
+        // Dec 30 (Emin's screenshot): "Hantel" listed Bodyweight Walking Lunge first. Body-only moves live under "Bədən".
+        case .dumbbell: return eq == "dumbbell" || eq == "kettlebells"
         case .gym: return true
         }
     }

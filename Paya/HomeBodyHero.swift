@@ -107,6 +107,14 @@ struct HomeBodyHero: View {
         return max(0, Int(left.rounded(.up)))
     }
 
+    /// Dec 30: when the muscle is fully rested = last workout + the hours it needs (was "now + hours left",
+    /// which showed odd minutes like 20:43, the time the sheet was opened).
+    private func readyAt(_ r: BodyRegion) -> Date? {
+        guard let d = lastWorked[r] else { return nil }
+        let at = d.addingTimeInterval(recoveryNeed(r, last: d) * 3600)
+        return at > .now ? at : nil
+    }
+
     /// Number shown on each muscle: sets this week (Həftə), % rested (Bərpa), nothing for Bu gün.
     private func chipText(_ r: BodyRegion) -> String? {
         switch mode {
@@ -242,9 +250,30 @@ struct HomeBodyHero: View {
         return out
     }
 
+    /// Dec 30 (Emin's screenshot: "11" sat on the chest, 12/11/15 crowded the shoulder): where chips sit on the
+    /// muscle itself, a chip that would touch one above it moves down until the two no longer overlap.
+    private var spreadChipSpots: [BodyRegion: CGPoint] {
+        let items = BodyRegion.allCases.compactMap { r -> (BodyRegion, CGPoint)? in
+            guard let p = chipPoint(r), chipText(r) != nil else { return nil }
+            return (r, p)
+        }.sorted { $0.1.y < $1.1.y }
+        var placed: [(BodyRegion, CGPoint)] = []
+        for (r, p) in items {
+            var y = p.y
+            var tries = 0
+            while tries < 8, placed.contains(where: { abs($0.1.x - p.x) < 50 && abs($0.1.y - y) < 28 }) {
+                y += 28
+                tries += 1
+            }
+            placed.append((r, CGPoint(x: p.x, y: min(y, figureH - 14))))
+        }
+        return Dictionary(placed, uniquingKeysWith: { a, _ in a })
+    }
+
     private var chips: some View {
         // Home B: the column of numbers sits where the side labels went, so labels stay on their muscle.
         let layout = ownArt && !compact ? chipLayout : [:]
+        let spread = layout.isEmpty ? spreadChipSpots : [:]
         return ZStack {
             if ownArt && !compact {
                 Path { path in
@@ -264,7 +293,7 @@ struct HomeBodyHero: View {
             }
             ForEach(BodyRegion.allCases) { r in
                 if let spot0 = chipPoint(r), let t = chipText(r) {
-                    let spot = layout[r]?.label ?? spot0
+                    let spot = layout[r]?.label ?? spread[r] ?? spot0
                     Button { picked = r; Haptics.select() } label: {
                         if ownArt {
                             // Prototype H3 chip: dark pill, status-coloured border and number.
@@ -453,7 +482,7 @@ struct HomeBodyHero: View {
         .background(heroBackground)
         .sheet(item: $picked) { r in HomeMuscleSheet(region: r, sets: weekSets[r] ?? 0, recovery: recovery(r),
                                                      last: lastWorked[r], low: goodLow, high: goodHigh,
-                                                     hoursLeft: hoursToRecovered(r)) }
+                                                     hoursLeft: hoursToRecovered(r), readyAt: readyAt(r)) }
         .task(id: mode) {
             pulseOn = true
             try? await Task.sleep(nanoseconds: 6_000_000_000)
@@ -661,6 +690,8 @@ struct HomeMuscleSheet: View {
     let high: Double
     /// Hours until fully recovered (0 = recovered, nil = no recent workout).
     var hoursLeft: Int? = nil
+    /// Last workout + recovery hours (HomeBodyHero.readyAt). nil once recovered.
+    var readyAt: Date? = nil
     @State private var showPicker = false
 
     private var name: String { Tr.t(region.displayName) }
@@ -698,6 +729,7 @@ struct HomeMuscleSheet: View {
 
     /// Expected time the muscle is fully rested (same calc as `hoursLeft`). nil once recovered.
     private var recoveredAt: Date? {
+        if let readyAt { return readyAt }
         guard let h = hoursLeft, h > 0 else { return nil }
         return Date.now.addingTimeInterval(Double(h) * 3600)
     }
@@ -709,7 +741,14 @@ struct HomeMuscleSheet: View {
         if cal.isDateInToday(d) { return DeepL10n.t("Today", az: "Bu gün", tr: "Bugün", ru: "Сегодня") + " " + time }
         if cal.isDateInYesterday(d) { return DeepL10n.t("Yesterday", az: "Dünən", tr: "Dün", ru: "Вчера") + " " + time }
         if cal.isDateInTomorrow(d) { return DeepL10n.t("Tomorrow", az: "Sabah", tr: "Yarın", ru: "Завтра") + " " + time }
-        return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        // Dec 30 (Emin's screenshot "2 yan, Ş., 20:43"): the full weekday within a week, no abbreviations.
+        if let days = cal.dateComponents([.day], from: cal.startOfDay(for: .now), to: cal.startOfDay(for: d)).day,
+           abs(days) < 7 {
+            let idx = (cal.component(.weekday, from: d) + 5) % 7
+            let names = ProgressC3L10n.weekdayFull
+            if idx >= 0 && idx < names.count { return names[idx] + " " + time }
+        }
+        return "\(cal.component(.day, from: d)) " + ProgressC3L10n.monthName(d) + " " + time
     }
 
     private enum Action { case add, ease, good }
