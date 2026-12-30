@@ -78,6 +78,7 @@ struct PulseTrainView: View {
     /// Məşq C: Niyə sheet, full muscle view, ETA chip shows the clock.
     @State private var showTrainWhy = false
     @State private var showTrainMuscles = false
+    @State private var showBodyLive = false   // Dec 30: Bədənim full screen
     @State private var showFinishClock = false
     @State private var showVariantSheet = false   // Dec 30 · 2B
     @State private var showNotesSheet = false     // Dec 30 · 1A: Set hədəfi tile → Qeydlər
@@ -520,6 +521,11 @@ struct PulseTrainView: View {
             }
             .sheet(isPresented: $showTrainWhy) {
                 TrainWhySheet(state: appState.todayState, isLight: isLight) { lightChoice = true }
+            }
+            .fullScreenCover(isPresented: $showBodyLive) {
+                if let vm {
+                    BodyLiveMapView(todayExercises: Array(vm.orderedExercises.prefix(exerciseCap)), dayColor: vm.selectedDay.color)
+                }
             }
             .sheet(isPresented: $showTrainMuscles) {
                 if let vm {
@@ -1164,7 +1170,8 @@ struct PulseTrainView: View {
         VStack(alignment: .leading, spacing: 12) {
             // Məşq C card: his render with today's muscles · name + focus · Hazırlıq ring (→ Niyə).
             HStack(alignment: .center, spacing: 14) {
-                Button { Haptics.light(); showTrainMuscles = true } label: {
+                // Dec 30 (Emin's pick 1 A): the big body picture "Bədənim"; the old muscles sheet opens from inside it.
+                Button { Haptics.light(); showBodyLive = true } label: {
                     TrainDayThumb(exercises: exercises, color: vm.selectedDay.color)
                 }
                 .buttonStyle(.plain)
