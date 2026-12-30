@@ -291,8 +291,56 @@ struct TrainLiveHero: View {
     let setTotal: Int
     let color: Color
     @State private var showMap = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        // Dec 30 (Emin: "Böyük şəkil: Böyük"): the exercise's own library photos, big, the two frames
+        // alternating like the exercise cards. A tap still opens the muscle map. No photo → the old card.
+        let lib = ExerciseLibraryMatcher.match(name: exercise.name)
+        let urls = lib?.imageURLs ?? []
+        if !urls.isEmpty || lib?.thumbnailURL != nil || lib?.localIllustrationAssetName != nil {
+            bigPhoto(lib: lib, urls: urls)
+        } else {
+            smallCard
+        }
+    }
+
+    private func bigPhoto(lib: Exercise?, urls: [URL]) -> some View {
+        Button { Haptics.light(); showMap = true } label: {
+            ZStack(alignment: .bottomLeading) {
+                TimelineView(.periodic(from: .now, by: 1.2)) { ctx in
+                    let frame = (reduceMotion || urls.count < 2) ? 0 : Int(ctx.date.timeIntervalSinceReferenceDate / 1.2) % 2
+                    let url: URL? = urls.isEmpty ? lib?.thumbnailURL : urls[min(frame, urls.count - 1)]
+                    CachedAsyncImage(url: url, contentMode: .fill,
+                                     targetSize: CGSize(width: 400, height: 300),
+                                     localAssetName: lib?.localIllustrationAssetName)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                        .clipped()
+                }
+                LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
+                    .allowsHitTesting(false)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: Tr.exercise(exercise.name))
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(.white)
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                    Text(verbatim: "\(Tr.f("Set %lld / %lld", setNumber, setTotal)) · \(MuscleNames.display(exercise.muscleGroup)) · \(exercise.repRange.display)")
+                        .font(.pulse(size: 14, weight: .semibold)).monospacedDigit().foregroundColor(.white.opacity(0.9))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .padding(14)
+            }
+            .frame(height: 220)
+            .background(Pulse.ink.opacity(0.06))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(Text(verbatim: "\(Tr.exercise(exercise.name)), \(Tr.f("Set %lld / %lld", setNumber, setTotal))"))
+        .sheet(isPresented: $showMap) { TrainMuscleSheet(exercises: [exercise], color: color) }
+    }
+
+    private var smallCard: some View {
         Button { Haptics.light(); showMap = true } label: {
             HStack(spacing: 14) {
                 TrainDayThumb(exercises: [exercise], color: color, height: 96)

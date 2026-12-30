@@ -1237,3 +1237,7 @@ Open: roadmap labels ("1–4", "2/8 əsas hərəkət artır", "0 rekord") could 
 - Not built: "Hazırsan · N" pill and "Əzələlər dinc" (the score ring on the card already shows readiness; muscle freshness has no data source yet).
 - Screen 2 (Məşq zamanı) — NOT built; its own phone-size page for his OK: https://claude.ai/artifact/U74g4hqGAUcUSsdWi71vBQ
 - App lock (notification lock): order (before/after this) and A/B still wait on Emin.
+- Dec 30: Emin's picks on screen 2 ("Məşq zamanı: Bəyəndim / Set cədvəli: Cədvəl / Böyük şəkil: Böyük") — DONE in code, not compiled:
+  - Böyük şəkil: the exercise's own two library photos, 220 pt tall, alternating, name + "Set n / N" + muscle on the photo; tap still opens the muscle map. Moves with no photo keep the old small card.
+  - Set cədvəli: during a workout done and coming sets are table rows under SET · ƏVVƏL · KQ · TƏKRAR · ✓ (same words as the plan table). Tap the numbers to edit, ✓ undoes a done set; PR, effort, 1RM, heart rate and effort chips still show under the newest set. The set being done keeps its big +/− controls and log button. Setting key paya_live_set_table (on).
+  - Already there: timer in the top bar with Bitir, Sıra photo row (his pick A).

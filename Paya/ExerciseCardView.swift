@@ -1006,6 +1006,25 @@ struct ExerciseCardView: View {
     private var liveSets: some View {
         let lastCompleted = state.sets.lastIndex(where: { $0.isCompleted })
         VStack(spacing: 6) {
+            // Dec 30 (Emin: "Set cədvəli: Cədvəl"): during a workout the sets read as a table, Hevy style:
+            // SET · KEÇƏN · KQ · TƏKRAR · ✓. The set being done keeps its big controls and log button.
+            if liveTable && state.sets.count > 1 {
+                HStack(spacing: SetTableLayout.gap) {
+                    Text(Tr.t("SET")).frame(width: SetTableLayout.setCol)
+                    Text(Tr.t("PREV")).frame(width: 72)
+                    if showsWeight {
+                        Text(Tr.t(AssistedExerciseDetector.isAssisted(name: exercise.name) ? "ASSIST" : (useLbs ? "LBS" : "KG")))
+                            .frame(maxWidth: .infinity)
+                    }
+                    Text(Tr.t(exercise.measurement == .timed ? "SEC" : "REPS")).frame(maxWidth: .infinity)
+                    Color.clear.frame(width: SetTableLayout.check, height: 1)
+                }
+                .font(.pulse(size: 13, weight: .bold))
+                .lineLimit(1).minimumScaleFactor(0.85)
+                .foregroundColor(Pulse.textSecondary)
+                .padding(.horizontal, 8)
+                .accessibilityHidden(true)
+            }
             ForEach(state.sets.indices, id: \.self) { i in
                 LiveSetView(
                     vm: vm,
@@ -1015,12 +1034,16 @@ struct ExerciseCardView: View {
                     sessionColor: vm.selectedDayColor,
                     isCurrent: i == currentSetIndex,
                     isLastCompleted: i == lastCompleted,
-                    reason: targetReason
+                    reason: targetReason,
+                    table: liveTable
                 )
                 .id("set_\(exercise.id)_\(i)")
             }
         }
     }
+
+    /// Dec 30: table layout for live sets (his pick). Kept as a setting so the old rows can come back.
+    private var liveTable: Bool { UserDefaults.standard.object(forKey: "paya_live_set_table") as? Bool ?? true }
 
     // MARK: Set table
 
@@ -1768,6 +1791,8 @@ struct LiveSetView: View {
     var isLastCompleted: Bool
     /// Why today's number is what it is (shown behind the (i)).
     var reason: String?
+    /// Dec 30: done and upcoming sets as table rows (SET · KEÇƏN · KQ · TƏKRAR · ✓).
+    var table: Bool = false
 
     @State private var showPad = false
     @State private var padWeight: Double = 0
@@ -1863,9 +1888,9 @@ struct LiveSetView: View {
 
     var body: some View {
         Group {
-            if setState.isCompleted { doneRow }
+            if setState.isCompleted { if table { doneTableRow } else { doneRow } }
             else if isCurrent { hero }
-            else { upcomingRow }
+            else { if table { upcomingTableRow } else { upcomingRow } }
         }
         .contextMenu {
             if setState.isCompleted && !vm.isSimpleMode {
@@ -2820,5 +2845,130 @@ struct CableVariantPicker: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Dec 30 · live set table rows (Emin: "Set cədvəli: Cədvəl")
+// Same data and the same taps as the old rows: a tap on the numbers opens the number pad, the ✓ on a done
+// set undoes it, PR / effort / 1RM / heart rate and the effort chips still show under the newest set.
+
+extension LiveSetView {
+    fileprivate var tablePrevText: String {
+        guard let p = previous, p.rawWeightKg > 0 || p.reps > 0 else { return "—" }
+        if showsWeight && p.rawWeightKg > 0 { return "\(WeightUnit.text(displayWeight(p.rawWeightKg))) × \(p.reps)" }
+        return "\(p.reps)"
+    }
+    fileprivate var tableRepsText: String {
+        isOneSided ? "\(setState.reps)/\(setState.repsRight)" : "\(setState.reps)"
+    }
+
+    fileprivate func tableCells(strong: Bool) -> some View {
+        HStack(spacing: SetTableLayout.gap) {
+            Text(verbatim: setTag ?? "\(setState.setNumber)")
+                .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                .frame(width: SetTableLayout.setCol)
+            Text(verbatim: tablePrevText)
+                .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 72)
+            if showsWeight {
+                Text(verbatim: WeightUnit.text(displayWeight(setState.weightKg)))
+                    .font(.pulse(size: 17, weight: strong ? .bold : .semibold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(strong ? Pulse.textPrimary : Pulse.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity)
+            }
+            Text(verbatim: tableRepsText)
+                .font(.pulse(size: 17, weight: strong ? .bold : .semibold, design: .rounded)).monospacedDigit()
+                .foregroundColor(strong ? Pulse.textPrimary : Pulse.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    var upcomingTableRow: some View {
+        Button(action: openPad) {
+            HStack(spacing: SetTableLayout.gap) {
+                tableCells(strong: false)
+                Image(systemName: "circle")
+                    .font(.pulse(size: 22)).foregroundColor(Pulse.textTertiary)
+                    .frame(width: SetTableLayout.check, height: 44)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: "\(setState.setNumber) · \(valueText)"))
+        .accessibilityHint(Tr.t("Opens the number pad"))
+    }
+
+    var doneTableRow: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: SetTableLayout.gap) {
+                Button(action: openPad) { tableCells(strong: true).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: "\(setState.setNumber) · \(valueText)"))
+                    .accessibilityHint(Tr.t("Opens the number pad"))
+                Button {
+                    withAnimation(.spring(response: 0.25)) { vm.toggleSet(exerciseId: exercise.id, setIndex: setIndex) }
+                    Haptics.light()
+                } label: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.pulse(size: 22, weight: .medium)).foregroundColor(Pulse.positive)
+                        .frame(width: SetTableLayout.check, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PulsePress())
+                .accessibilityLabel(Tr.f("Undo set %d", setState.setNumber))
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 44)
+            .background(Pulse.positive.opacity(0.10))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+
+            // What the old row showed beside the numbers: PR, effort word, 1RM, heart rate.
+            let est = (isLastCompleted || rpeOpen)
+                ? SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: recordReps,
+                                             showsWeight: showsWeight && !isAssistedLift, useLbs: useLbs) : nil
+            let hr = (isLastCompleted || rpeOpen) ? SetStatText.heartRateLine(peak: setState.peakHR, avg: setState.avgHR) : nil
+            if isPR || rpeLabel != nil || est != nil || hr != nil {
+                HStack(spacing: 8) {
+                    if isPR {
+                        HStack(spacing: 2) {
+                            Image(systemName: "arrow.up").font(.pulse(size: 13, weight: .black))
+                            Text("PR").font(.pulse(size: 13, weight: .black))
+                        }
+                        .foregroundColor(Pulse.onFill)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Pulse.positive).clipShape(Capsule())
+                    }
+                    if let label = rpeLabel { Text(verbatim: label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary) }
+                    if let est { Text(verbatim: est).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).lineLimit(1) }
+                    if let hr { Text(verbatim: hr).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).lineLimit(1).minimumScaleFactor(0.8) }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 10)
+            }
+
+            if !vm.isSimpleMode, isLastCompleted || rpeOpen {
+                RPEChipSelector(
+                    rpe: Binding(
+                        get: { setState.rpe },
+                        set: { vm.updateRPE(exerciseId: exercise.id, setIndex: setIndex, rpe: $0) }
+                    )
+                )
+                .padding(.horizontal, 6)
+                .padding(.bottom, 4)
+            }
+
+            if let effort = vm.effortCheck(exerciseId: exercise.id, setIndex: setIndex) {
+                HStack {
+                    SetEffortChip(result: effort, exerciseName: exercise.name)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 6)
+            }
+        }
     }
 }
