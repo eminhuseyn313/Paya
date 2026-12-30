@@ -229,3 +229,23 @@ struct TrainNotesCard: View {
         .buttonStyle(.plain)
     }
 }
+
+/// The three Dec 30 sheets of the Məşq tab, kept out of PulseTrainView's long modifier chain.
+struct MesqExtraSheets: ViewModifier {
+    @Binding var showEmpty: Bool
+    @Binding var showFocus: Bool
+    @Binding var showWarmup: Bool
+    let vm: TrainViewModel?
+    let onPicked: (Exercise) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $showEmpty) {
+                LibraryPickerSheet(addedNames: []) { picked in onPicked(picked) }
+            }
+            .sheet(isPresented: $showFocus) { FocusModeSettingsView() }
+            .sheet(isPresented: $showWarmup) {
+                if let vm { TrainWarmupSheet(vm: vm) }
+            }
+    }
+}

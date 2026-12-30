@@ -679,20 +679,9 @@ struct PulseTrainView: View {
             .sheet(isPresented: $showRetroactiveLog) {
                 RetroactiveWorkoutView()
             }
-            .sheet(isPresented: $showEmptyWorkoutPicker) {
-                // Dec 30: empty workout — pick the first move, the session starts; "Add exercise" adds the rest.
-                LibraryPickerSheet(addedNames: []) { picked in
-                    guard let vm, !vm.isSessionActive else { return }
-                    vm.startEmptyWorkout(first: picked, appState: appState, context: modelContext)
-                    sessionExcluded.removeAll(); hiddenExerciseIds.removeAll()
-                    section = .workout
-                    Haptics.success()
-                }
-            }
-            .sheet(isPresented: $showFocusSettings) { FocusModeSettingsView() }
-            .sheet(isPresented: $showWarmupSheet) {
-                if let vm { TrainWarmupSheet(vm: vm) }
-            }
+            // Dec 30: empty workout, app lock, one Qızınma sheet (in their own modifier to keep this chain short).
+            .modifier(MesqExtraSheets(showEmpty: $showEmptyWorkoutPicker, showFocus: $showFocusSettings,
+                                      showWarmup: $showWarmupSheet, vm: vm, onPicked: startEmptyWorkout))
             .confirmationDialog("Flare day", isPresented: $showFlareToggle, titleVisibility: .visible) {
                 Button(appState.isFlareDay ? Tr.t("Turn off flare day") : Tr.t("Turn on flare day")) {
                     appState.isFlareDay.toggle()
@@ -880,6 +869,15 @@ struct PulseTrainView: View {
     }
 
     /// Under the list: muscle chips with set counts (→ full view), then Plan və Məşqçi, Mənim yolum, library.
+    /// Dec 30: empty workout — the first move is picked, the session starts; "Add exercise" adds the rest.
+    private func startEmptyWorkout(_ picked: Exercise) {
+        guard let vm, !vm.isSessionActive else { return }
+        vm.startEmptyWorkout(first: picked, appState: appState, context: modelContext)
+        sessionExcluded.removeAll(); hiddenExerciseIds.removeAll()
+        section = .workout
+        Haptics.success()
+    }
+
     /// Dec 30 Məşq redesign (mock v2 "1 · Məşq", Emin: "Dizayn: Bəyəndim"): the other program days,
     /// short rows (one Qızınma, mobility check) and one Qeydlər card. Then the fold with the other cards.
     private func mesqLowerSection(vm: TrainViewModel) -> some View {
