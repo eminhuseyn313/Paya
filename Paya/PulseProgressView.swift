@@ -144,7 +144,8 @@ struct PulseProgressView: View {
                 progressBackground
 
                 ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: 16) {
+                    LazyVStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                        Group {
 
                         if viewModel.totalSessionCount == 0 {
                             // Empty state for brand-new users
@@ -182,6 +183,8 @@ struct PulseProgressView: View {
                             }
                             .transition(.opacity)
                         }
+                                            }
+                        .homeSlot()
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)

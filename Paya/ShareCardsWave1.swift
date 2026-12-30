@@ -76,7 +76,7 @@ enum ShareCardsWave1 {
                 Text(t.map { Tr.f("I lifted %lld %@", $0.count, $0.count == 1 ? $0.name : $0.plural) } ?? Tr.t("I lifted a lot"))
                     .font(SC.big(36)).multilineTextAlignment(.center).foregroundColor(SC.ink)
                 if let t, !d.hideNumbers {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 10) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: HomeSpace.gridGap) {
                         ForEach(0..<t.count, id: \.self) { _ in Image(systemName: "car.fill").font(.system(size: 30)).foregroundColor(SC.ink) }
                     }
                 }

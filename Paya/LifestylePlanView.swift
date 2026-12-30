@@ -158,7 +158,7 @@ struct LifestylePlanView: View {
                 .padding(.horizontal, 14).padding(.vertical, 4)
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Pulse.ink.opacity(0.05)))
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
     }
 
     private var timingTips: [String] {

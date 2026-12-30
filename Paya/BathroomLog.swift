@@ -245,7 +245,7 @@ struct BathroomLogSheet: View {
                     }
 
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
                 .padding(.bottom, 20)
             }
             .safeAreaInset(edge: .bottom) {
@@ -260,7 +260,7 @@ struct BathroomLogSheet: View {
                         .foregroundColor(Color.white)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
                 .padding(.bottom, 8)
             }
             .background(Pulse.canvasFallback.ignoresSafeArea())

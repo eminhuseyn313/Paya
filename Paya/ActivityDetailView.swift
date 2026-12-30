@@ -349,7 +349,7 @@ struct ActivityDetailView: View {
         let items = stats(d)
         return Group {
             if !items.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: HomeSpace.gridGap), GridItem(.flexible(), spacing: HomeSpace.gridGap), GridItem(.flexible(), spacing: HomeSpace.gridGap)], spacing: HomeSpace.gridGap) {
                     ForEach(items) { item in
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(alignment: .firstTextBaseline, spacing: 2) {

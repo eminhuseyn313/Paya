@@ -35,7 +35,7 @@ struct AppleHealthCard: View {
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 10)
             } else {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: HomeSpace.gridGap) {
                     HealthMetricCard(
                         icon: "moon.fill",
                         label: Tr.t("Sleep"),

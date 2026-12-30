@@ -314,12 +314,15 @@ struct ExerciseInfoSheet: View {
                     .opacity(0.3)
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: Pulse.homeGap) {
+                VStack(alignment: .leading, spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                    Group {
 
                     cardTopSections
                     cardDetailSections
 
                     Spacer().frame(height: 30)
+                                    }
+                    .homeSlot()
                 }
                 .padding(.top, 12)
             }

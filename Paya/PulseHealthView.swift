@@ -151,7 +151,8 @@ struct PulseHealthView: View {
 
                 ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: Pulse.homeGap) {
+                    VStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                        Group {
 
                         // ━━━ Sağlamlıq E: header · hero (Hazırlıq + Yuxu/Bərpa/Stress) · vitals · check-in · advice · rows ━━━
                         eHeader
@@ -189,6 +190,8 @@ struct PulseHealthView: View {
                         Text(Tr.t("Estimate, not medical advice."))
                             .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                             .frame(maxWidth: .infinity)
+                                            }
+                        .homeSlot()
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)

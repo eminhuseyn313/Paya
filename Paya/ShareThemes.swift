@@ -653,7 +653,7 @@ struct ThemedShareCard: View {
         let names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         return VStack(spacing: 12) {
             Text(Tr.f("%lld this week", c.weekDays.filter { $0 }.count)).font(.system(size: 22, weight: .black, design: .rounded)).foregroundColor(.white)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: HomeSpace.gridGap), count: 3), spacing: 12) {
                 ForEach(0..<7, id: \.self) { i in
                     VStack(spacing: 4) {
                         Text(c.weekDays[i] ? (i % 2 == 0 ? "💪" : "🔥") : "·").font(.system(size: 34)).frame(maxWidth: .infinity).frame(height: 70)

@@ -82,7 +82,8 @@ struct WeekSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Pulse.homeGap) {
+                VStack(alignment: .leading, spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                    Group {
                     Text(verbatim: headline).font(.pulse(size: 24, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
 
                     // Hero: gym days this week vs the goal, one number, one word.
@@ -148,6 +149,8 @@ struct WeekSheet: View {
                             .background(Pulse.energy)
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
+                                    }
+                    .homeSlot()
                 }
                 .padding(16)
             }
@@ -201,12 +204,15 @@ struct WeekDetailSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Pulse.homeGap) {
+                VStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                    Group {
                     switch kind {
                     case .workouts: SessionHistoryCardV2()
                     case .protein: NutritionWeekCard(vm: nutrition, modelContext: modelContext)
                     case .sleep: SleepHypnogramCard()
                     }
+                                    }
+                    .homeSlot()
                 }
                 .padding(16)
             }

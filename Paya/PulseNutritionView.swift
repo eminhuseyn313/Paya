@@ -154,7 +154,8 @@ struct PulseNutritionView: View {
                 nutritionBackground
 
                 ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: Pulse.homeGap) {
+                    LazyVStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                        Group {
 
                         // ━━━ E2 header: Qidalanma · date · ••• ━━━
                         e2Header
@@ -175,6 +176,8 @@ struct PulseNutritionView: View {
                             insightsSection
                         }
 
+                        }
+                        .homeSlot()
                         Spacer().frame(height: Pulse.tabBarClearance - 24) // clear the floating tab bar
                     }
                     .padding(.horizontal, 16)

@@ -122,7 +122,7 @@ struct LiftCollectionSheet: View {
         let have = LiftEquivalentEngine.unlocked
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: HomeSpace.gridGap)], spacing: HomeSpace.gridGap) {
                     ForEach(LiftEquivalentEngine.ladder, id: \.singular) { item in
                         let got = have.contains(item.singular)
                         VStack(spacing: 4) {

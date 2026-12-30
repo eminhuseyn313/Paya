@@ -539,7 +539,7 @@ struct RunFormCard: View {
                     Text(NCopy.t("Running form", "Qaçış forması"))
                         .font(.pulse(size: 17, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: HomeSpace.gridGap) {
                         ForEach(metrics) { tile($0) }
                     }
                     if metrics.contains(where: { $0.usual != nil }) {

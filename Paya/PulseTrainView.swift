@@ -158,7 +158,8 @@ struct PulseTrainView: View {
     @ViewBuilder
     private func trainScrollContent(vm: TrainViewModel, visible: [ExerciseDefinition], activeId: String?,
                                     scrollProxy: ScrollViewProxy, showDock: Bool) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                                        Group {
 
             // ━━━ Session Comparison ━━━
             // Mid-workout it only shows once you have BEATEN last time
@@ -258,7 +259,9 @@ struct PulseTrainView: View {
 
             // Small breathing room only: the dock is a real safe-area inset now.
             Color.clear.frame(height: showDock ? 16 : 96)
-        }
+                                                }
+                                        .homeSlot()
+                                    }
         .padding(.horizontal, 16)
         .padding(.top, 8)
     }

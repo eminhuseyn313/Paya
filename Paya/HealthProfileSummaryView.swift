@@ -104,7 +104,7 @@ struct HealthProfileSummaryView: View {
                                 )
                         )
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                     if let date = profile.healthJourneyCompletedAt {
                         Text("Completed \(date.formatted(date: .abbreviated, time: .omitted))")

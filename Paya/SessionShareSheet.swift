@@ -206,7 +206,7 @@ struct SessionShareSheet: View {
     private var gridSheet: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: HomeSpace.gridGap), count: 3), spacing: 12) {
                     ForEach(pages) { p in
                         Button { page = p; showGrid = false; render(p); trimImages() } label: {
                             VStack(spacing: 4) {

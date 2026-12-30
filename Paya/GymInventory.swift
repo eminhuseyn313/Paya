@@ -109,12 +109,12 @@ struct GymInventoryView: View {
     @State private var missing: Set<GymGear> = []
     @State private var result: Int?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: HomeSpace.gridGap), count: 3)
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                LazyVGrid(columns: columns, spacing: 10) {
+                LazyVGrid(columns: columns, spacing: HomeSpace.gridGap) {
                     ForEach(GymGear.allCases) { g in tile(g) }
                 }
                 if let result {

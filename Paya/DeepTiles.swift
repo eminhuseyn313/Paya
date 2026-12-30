@@ -42,7 +42,7 @@ struct DeepTileGrid<Content: View>: View {
     }
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: HomeSpace.gridGap), GridItem(.flexible(), spacing: HomeSpace.gridGap)],
                   alignment: .leading, spacing: 10) {
             content()
         }

@@ -138,11 +138,14 @@ struct TrainWarmupSheet: View {
 
     var body: some View {
         NutritionCardSheet(title: NCopy.t("Warm-up", "Qızınma")) {
-            VStack(spacing: 14) {
+            VStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+                Group {
                 DynamicWarmUpCard()
                 WarmupCard(routine: DynamicWarmup.routine(dayName: vm.selectedDay.name, exercises: vm.orderedExercises),
                            sessionColor: vm.selectedDay.color, startExpanded: true)
                 SmartWarmUpCard(exercises: vm.orderedExercises, previousData: vm.previousSessionData, startExpanded: true)
+                            }
+                .homeSlot()
             }
         }
     }

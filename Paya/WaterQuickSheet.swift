@@ -148,7 +148,7 @@ struct WaterQuickSheet: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
             .padding(.top, 16)
             .padding(.bottom, 12)
             .background(Pulse.canvasFallback.ignoresSafeArea())

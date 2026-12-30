@@ -244,7 +244,7 @@ struct OnboardingView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
                 }
 
                 Button {
@@ -364,7 +364,7 @@ struct OnboardingView: View {
                             .background(goal.color)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
             }
             .padding(.bottom, 8)
             .background(Pulse.canvasFallback)
@@ -475,7 +475,7 @@ struct OnboardingView: View {
                             .background(Color(hex: "2563EB"))
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
             }
             .padding(.bottom, 8)
@@ -538,7 +538,7 @@ struct OnboardingView: View {
                         .background(Color(hex: "2563EB"))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 Spacer().frame(height: 30)
             }
@@ -601,7 +601,7 @@ struct OnboardingView: View {
                         .background(Color(hex: "059669"))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 Spacer().frame(height: 30)
             }
@@ -645,7 +645,7 @@ struct OnboardingView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
 
                 Spacer().frame(height: 30)
@@ -664,7 +664,7 @@ struct OnboardingView: View {
                             .background(Color(hex: "2563EB"))
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
             }
             .padding(.bottom, 8)
             .background(Pulse.canvasFallback)
@@ -714,7 +714,7 @@ struct OnboardingView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -770,7 +770,7 @@ struct OnboardingView: View {
                         .background(Color(hex: "2563EB"))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 Spacer().frame(height: 30)
             }
@@ -811,7 +811,7 @@ struct OnboardingView: View {
                     notifToggle(icon: "trophy.fill", color: "F59E0B", title: "Milestone celebrations", subtitle: "PRs, streaks, and achievements", isOn: $notifMilestone)
                     notifToggle(icon: "chart.bar.fill", color: "8B5CF6", title: "Weekly digest", subtitle: "Summary of your week every Sunday", isOn: $notifWeeklyDigest)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 Button {
                     applyNotificationPrefs()
@@ -825,7 +825,7 @@ struct OnboardingView: View {
                         .background(Color(hex: "8B5CF6"))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 Button {
                     withAnimation { step = 7 }
@@ -918,7 +918,7 @@ struct OnboardingView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 if let rec = scienceRecommendation {
                     RecommendedProgramCard(recommendation: rec, profile: nil, onInstall: { finish(installing: rec.template) })

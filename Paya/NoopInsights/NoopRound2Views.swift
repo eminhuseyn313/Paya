@@ -182,30 +182,49 @@ struct ReadinessLoadRing: View {
         let loadColor = load < target.lowerBound ? Pulse.hydration : load <= target.upperBound ? Pulse.positive : Pulse.warning
         let pct = target.upperBound > 0 ? Int((load / target.upperBound * 100).rounded()) : 0
         let lowPct = target.upperBound > 0 ? Int((target.lowerBound / target.upperBound * 100).rounded()) : 0
-        VStack(spacing: 12) {
-            ZStack {
-                NoopR2Ring(progress: Double(readiness ?? 0) / 100, color: readiness == nil ? .gray : Pulse.recovery, size: 150, line: 10)
-                NoopR2Ring(progress: load / 21, color: loadColor, size: 114, line: 10)
-                // Target band marks on the inner ring
-                Circle().trim(from: target.lowerBound / 21, to: target.upperBound / 21)
-                    .stroke(Pulse.ink.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [2, 3]))
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: 96, height: 96)
-                // Shown as a share of today's target (100 % = top of the target), Emin's pick B (Dec 23).
-                VStack(spacing: 0) {
-                    Text(verbatim: "\(pct)%")
-                        .font(.pulse(size: 32, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                    Text(NoopL10n.t("of today's target")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                        .multilineTextAlignment(.center).frame(width: 84)
+        // Dec 30 (Emin: the ring "doesn't give me any insight", picked Dəyiş · bar): one bar, today's load against
+        // today's target zone, and one line that says what it means. The target still comes from Hazırlıq.
+        let scaleTop = 120.0
+        let shown = min(Double(pct), scaleTop)
+        let left = max(0, lowPct - pct)
+        let line: String = pct < lowPct
+            ? NCopy.f("%lld%% to go to reach today's target", "Hədəfə %lld%% qalıb", left)
+            : pct <= 100 ? NCopy.t("You're in today's target", "Bu günün hədəfindəsən")
+            : NCopy.t("Above today's target: go easy now", "Hədəfdən çoxdur: indi yüngül keç")
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: NCopy.t("Today's load", "Bugünkü yük"))
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Spacer()
+                Text(verbatim: "\(pct)%")
+                    .font(.pulse(size: 24, weight: .bold, design: .rounded)).monospacedDigit().foregroundColor(Pulse.textPrimary)
+            }
+            GeometryReader { g in
+                let w = g.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Pulse.ink.opacity(0.08))
+                    // target zone (lowPct…100 %)
+                    Rectangle().fill(Pulse.positive.opacity(0.22))
+                        .frame(width: max(0, w * (100 - Double(lowPct)) / scaleTop))
+                        .offset(x: w * Double(lowPct) / scaleTop)
+                    Capsule().fill(loadColor)
+                        .frame(width: max(8, w * shown / scaleTop))
                 }
+                .clipShape(Capsule())
             }
-            HStack(spacing: 14) {
-                Label { Text(readiness.map { NoopL10n.f("Readiness %d", $0) } ?? NoopL10n.t("Readiness")) }
-                    icon: { Circle().fill(Pulse.recovery).frame(width: 8, height: 8) }
-                Label { Text(NoopL10n.f("Target %d–100%%", lowPct)) }
-                    icon: { Circle().fill(loadColor).frame(width: 8, height: 8) }
+            .frame(height: 14)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: NCopy.t("Today's load", "Bugünkü yük") + " \(pct)%, " + line))
+            HStack {
+                Text(verbatim: line).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Spacer(minLength: 8)
+                Text(verbatim: NCopy.f("target %lld–100%%", "hədəf %lld–100%%", lowPct))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
             }
-            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+            if let r = readiness {
+                Text(verbatim: NCopy.f("Target set by Readiness %lld", "Hədəf Hazırlıq %lld-a görədir", r))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+            }
         }
         .frame(maxWidth: .infinity)
         .payaCard(padding: 16)

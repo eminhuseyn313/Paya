@@ -342,7 +342,7 @@ struct SummaryStatsGrid: View {
     let overview: DayOverview
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: HomeSpace.gridGap) {
             StatTile(icon: "figure.walk", value: "\(overview.totalSteps)", label: "Steps today", color: "059669")
             StatTile(icon: "moon.fill", value: overview.sleepHours.map { DurationText.hm($0) } ?? "—", label: "Sleep", color: "8B5CF6")
             StatTile(icon: "fork.knife", value: "\(overview.mealCount)", label: "Meals logged", color: "D97706")

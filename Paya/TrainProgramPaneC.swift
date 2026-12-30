@@ -177,7 +177,8 @@ struct TrainProgramPaneC: View {
         // Dec 30 · design A (Emin: "Proqram dizaynı: A", "Yüngül həftə: Başla düyməsi", "Planı yoxla: Kiçik keçid",
         // "Alətlər: Kafel"): program on top, days as cards, suggestions with a small "Yoxla", prep, roadmap, tool tiles.
         // Everything that was here is still here (programCard's menus became the header's Dəyiş and the tiles).
-        VStack(spacing: 14) {
+        VStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+            Group {
             ProgramHeaderCard(dayCount: vm.availableDays.count, blockWeek: blockStatus?.weeksInBlock, onTool: onTool)
             ProgramDayCards(days: vm.availableDays, onOpen: onOpenDay, onEdit: { onTool(.manageDays) })
             if roadmapOn {
@@ -199,6 +200,8 @@ struct TrainProgramPaneC: View {
                 MesqPHRow(title: Tr.t("Exercise library"),
                           trailing: libraryCount > 0 ? libraryCount.formatted() : nil, action: onLibrary)
             }
+                    }
+            .homeSlot()
         }
         .sheet(item: $prepSheet) { which in prepSheetView(which) }
         .sheet(isPresented: $showShares) { DailyCoachSharesSheet() }

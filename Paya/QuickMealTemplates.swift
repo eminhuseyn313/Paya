@@ -392,7 +392,7 @@ struct CreateSavedMealTemplateSheet: View {
     }
 
     private var macroGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: HomeSpace.gridGap), GridItem(.flexible(), spacing: HomeSpace.gridGap)], spacing: HomeSpace.gridGap) {
             macroTile(Tr.t("Protein") + " *", unit: DeepL10n.t("g", az: "q", tr: "g", ru: "г"), text: $protein,
                       color: Pulse.positive, field: .protein, placeholder: "0")
             macroTile(Tr.t("Calories"), unit: Tr.t("kcal"), text: $calories,

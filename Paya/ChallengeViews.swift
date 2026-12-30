@@ -1072,7 +1072,7 @@ struct ChallengeBadgesSheet: View {
             ScrollView {
                 VStack(spacing: 14) {
                     Text("\(badges.count)/\(ChallengeBadges.all.count)").font(.pulse(size: 34, weight: .bold)).foregroundColor(Pulse.textPrimary).monospacedDigit()
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: HomeSpace.gridGap), count: 3), spacing: HomeSpace.gridGap) {
                         ForEach(ChallengeBadges.all) { b in
                             let on = badges.isEarned(b.id)
                             Button { shown = shown == b.id ? nil : b.id } label: {

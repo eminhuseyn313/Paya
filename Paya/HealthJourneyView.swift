@@ -192,7 +192,7 @@ struct HealthJourneyView: View {
                     .foregroundColor(Pulse.textTertiary)
                     .frame(width: 36)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
             // Step title
             Text(Tr.t(stepTitle))
@@ -261,7 +261,7 @@ struct HealthJourneyView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 // Info card
                 infoCard(
@@ -426,7 +426,7 @@ struct HealthJourneyView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 liveInsightFeedback(for: "allergies")
 
@@ -527,7 +527,7 @@ struct HealthJourneyView: View {
                         color: Color(hex: "FFB547")
                     )
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 skipOrContinue { step = 6 }
 
@@ -562,7 +562,7 @@ struct HealthJourneyView: View {
                         color: Pulse.energy
                     )
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 // Smoking
                 VStack(alignment: .leading, spacing: 10) {
@@ -577,7 +577,7 @@ struct HealthJourneyView: View {
                         color: Pulse.energy
                     )
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 // Alcohol
                 VStack(alignment: .leading, spacing: 10) {
@@ -593,7 +593,7 @@ struct HealthJourneyView: View {
                         color: Pulse.energy
                     )
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 // Screen time
                 VStack(alignment: .leading, spacing: 8) {
@@ -819,7 +819,7 @@ struct HealthJourneyView: View {
                         color: Pulse.energy
                     )
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 VStack(alignment: .leading, spacing: 10) {
                     sectionLabel("Mobility limitations")
@@ -829,7 +829,7 @@ struct HealthJourneyView: View {
                         color: Pulse.energy
                     )
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 liveInsightFeedback(for: "exercise")
 
@@ -939,7 +939,7 @@ struct HealthJourneyView: View {
                     .background(accentGradient)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
 
                 Spacer(minLength: 60)
             }
@@ -1494,7 +1494,7 @@ struct ContraindicationPreviewSheet: View {
                     warningCard(warning, color: color)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
         }
     }
 

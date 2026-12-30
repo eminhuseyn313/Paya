@@ -323,11 +323,11 @@ struct KnowsYouView: View {
     private var undoneCount: Int { rules.filter { $0.undone }.count }
     private var learnProgress: Double { Double(learnDays) / Double(LearningProgress.fullDays) }
     private var learnColor: Color { learnDays >= LearningProgress.fullDays ? HS.good : HS.warn }
-    private let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+    private let cols = [GridItem(.flexible(), spacing: HomeSpace.gridGap), GridItem(.flexible(), spacing: HomeSpace.gridGap)]
 
     var body: some View {
         HSSheet(title: Tr.t("What Paya learned")) {
-            LazyVGrid(columns: cols, spacing: 10) {
+            LazyVGrid(columns: cols, spacing: HomeSpace.gridGap) {
                 // Learning: days of data out of 14 (same count as the learning ring on scores).
                 KnowsTile(label: DeepL10n.t("Learning", az: "Öyrənir", tr: "Öğreniyor", ru: "Учится"),
                           value: "\(learnDays)/\(LearningProgress.fullDays)",

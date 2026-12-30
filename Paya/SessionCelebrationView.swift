@@ -162,7 +162,7 @@ struct SessionCelebrationView: View {
             }
             Spacer()
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, HomeSpace.edge)   // Dec 30: 16 pt screen edge everywhere
         .padding(.top, 8)
         .frame(maxHeight: .infinity, alignment: .top)
     }

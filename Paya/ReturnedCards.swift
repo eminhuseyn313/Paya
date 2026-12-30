@@ -119,13 +119,16 @@ struct HealthReturnedCards: View {
     @State private var loading = true
 
     var body: some View {
-        VStack(spacing: Pulse.homeGap) {
+        VStack(spacing: 0) {   // Dec 30 spacing rule: gap only below views that show
+            Group {
             BehaviorRecoveryCard()
             SleepStagesCard()
             MoreCardsFold {
                 StrainCard(readiness: appState.todayState.score)
                 NarrativeCard(narrative: narrative, isLoading: loading)
             }
+                    }
+            .homeSlot()
         }
         .task {
             narrative = await DailyNarrativeEngine.build(context: modelContext, sexRaw: appState.profile.sexRaw,
