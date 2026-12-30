@@ -354,6 +354,11 @@ struct ContentView: View {
         .modifier(KeepTabBarFullSize())
         .toolbarBackground(Pulse.surfaceElevatedFallback, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+        .onChange(of: appState.requestedTab) { _, t in
+            guard let t else { return }
+            selectedTab = t
+            appState.requestedTab = nil
+        }
         .onChange(of: selectedTab) { old, new in
             guard old != new else { return }
             HealthMonitor.note("tab \(new)")

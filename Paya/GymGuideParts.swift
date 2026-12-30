@@ -326,37 +326,34 @@ struct WhatToEatCard: View {
 
     var body: some View {
         let list = pairs
+        // Dec 30 (Emin 5A ④ + 6A ②): the "96 / 1973 qalıb" numbers live only in the sticky strip now; the card is
+        // one row: the foods' own icons, the name, its own numbers, and two round buttons (Başqa, Qeyd et).
         VStack(alignment: .leading, spacing: 12) {
             if !list.isEmpty {
-                let eatenP = vm.todaysLog?.totalProtein ?? 0
-                let targetP = vm.todaysLog?.proteinTarget ?? appState.profile.proteinTargetG
-                let leftP = max(0, Int((targetP - eatenP).rounded()))
-                let leftK = max(0, Int((appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0)).rounded()))
                 let meal = list[index % list.count]
                 let n = meal.map(\.nutrients).reduce(FoodNutrients.zero) { $0 + $1 }
                 Text(verbatim: NCopy.t("What should I eat today?", "Bu gün nə yeyim?"))
-                    .font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
-                HStack(spacing: 24) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: "\(leftP)").font(.pulse(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
-                        Text(verbatim: NCopy.t("g protein left", "q zülal qalıb")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: "\(leftK)").font(.pulse(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
-                        Text(verbatim: NCopy.t("kcal left", "kcal qalıb")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                    }
-                }
+                    .font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
                 HStack(spacing: 12) {
-                    Text(verbatim: meal.map(\.emoji).joined()).font(.system(size: 30))
+                    Text(verbatim: meal.map(\.emoji).joined()).font(.system(size: 28)).lineLimit(1)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: meal.map { Tr.t($0.name) }.joined(separator: " + "))
-                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(2)
-                        Text(verbatim: NCopy.f("%lld kcal · %lld g protein", "%lld kcal · %lld q zülal", Int(n.kcal.rounded()), Int(n.protein.rounded())))
-                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(2)
+                        Text(verbatim: NCopy.f("%lld kcal · %lld g protein", "%lld kkal · %lld q zülal", Int(n.kcal.rounded()), Int(n.protein.rounded())))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
                     }
-                    Spacer(minLength: 0)
-                }
-                HStack(spacing: 8) {
+                    Spacer(minLength: 4)
+                    if list.count > 1 {
+                        Button { index += 1; logged = false; Haptics.select() } label: {
+                            Image(systemName: "arrow.left.arrow.right").font(.pulse(size: 16, weight: .bold))
+                                .foregroundColor(Pulse.textPrimary)
+                                .frame(width: 40, height: 40)
+                                .background(Circle().fill(Pulse.surfaceElevatedFallback))
+                                .frame(width: 44, height: 44).contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: NCopy.t("Another", "Başqa")))
+                    }
                     Button {
                         for e in meal {
                             _ = vm.logQuickFood(food: "\(e.name) · \(e.amountText)", nutrients: e.nutrients,
@@ -366,20 +363,14 @@ struct WhatToEatCard: View {
                         logged = true
                         Haptics.success()
                     } label: {
-                        Text(verbatim: logged ? NCopy.t("Logged", "Qeyd olundu") : NCopy.t("Log it", "Qeyd et"))
-                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(.black)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(RoundedRectangle(cornerRadius: 16).fill(logged ? Pulse.positive : Pulse.nutrition))
+                        Image(systemName: logged ? "checkmark" : "plus").font(.pulse(size: 18, weight: .bold))
+                            .foregroundColor(Color(hex: "1A0E08"))
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(logged ? Pulse.positive : Pulse.nutrition))
+                            .frame(width: 44, height: 44).contentShape(Circle())
                     }
                     .buttonStyle(.plain).disabled(logged)
-                    if list.count > 1 {
-                        Button { index += 1; logged = false; Haptics.select() } label: {
-                            Text(verbatim: NCopy.t("Another", "Başqa")).font(.pulse(size: 16, weight: .semibold))
-                                .foregroundColor(Pulse.textPrimary).frame(width: 110).frame(minHeight: 48)
-                                .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceElevatedFallback))
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    .accessibilityLabel(Text(verbatim: logged ? NCopy.t("Logged", "Qeyd olundu") : NCopy.t("Log it", "Qeyd et")))
                 }
             }
         }

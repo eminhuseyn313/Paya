@@ -106,6 +106,8 @@ struct LiveDock: View {
     var onStart: () -> Void
     var onFinish: () -> Void
     var onAddExercise: () -> Void
+    /// Dec 30 (Emin, 2B ④): "+ Boş" (start an empty workout) beside Başla before a workout.
+    var onEmptyWorkout: (() -> Void)? = nil
 
     /// The person tapped the pill to see the full rest card while the effort (RPE) row is still open.
     @State private var restExpanded = false
@@ -170,6 +172,7 @@ struct LiveDock: View {
                 Text(verbatim: title)
                     .font(.pulse(size: 18, weight: .bold, design: .rounded))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 if let detail {
                     Text(verbatim: "·").opacity(0.6)
                     Text(verbatim: detail)
@@ -190,8 +193,26 @@ struct LiveDock: View {
     }
 
     private var startButton: some View {
-        primaryButton(Tr.f("Start %@", DayText.name(vm.selectedDay.name)), icon: "play.fill", tint: Pulse.energy) {
-            onStart()
+        HStack(spacing: 12) {
+            if let onEmptyWorkout {
+                Button { Haptics.light(); onEmptyWorkout() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus").font(.pulse(size: 16, weight: .bold))
+                        Text(verbatim: NCopy.t("Empty", "Boş")).font(.pulse(size: 17, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.textPrimary)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 60)
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.surfaceElevatedFallback))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PulsePress())
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityLabel(Text(verbatim: NCopy.t("Start empty workout", "Boş məşq başla")))
+            }
+            primaryButton(Tr.f("Start %@", DayText.name(vm.selectedDay.name)), icon: "play.fill", tint: Pulse.energy) {
+                onStart()
+            }
         }
     }
 

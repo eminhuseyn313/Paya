@@ -97921,6 +97921,116 @@
           }
         }
       }
+    },
+    "Kətə (layered pastry)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kətə"
+          }
+        }
+      }
+    },
+    "Xəngəl (dough with qurut and meat)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xəngəl"
+          }
+        }
+      }
+    },
+    "Fəsəli (layered flatbread)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fəsəli"
+          }
+        }
+      }
+    },
+    "Sabzı qovurma (lamb with herbs)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabzı qovurma"
+          }
+        }
+      }
+    },
+    "Çığırtma (chicken with eggs and tomato)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çığırtma"
+          }
+        }
+      }
+    },
+    "Küftə bozbaş (meatball and chickpea soup)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küftə bozbaş"
+          }
+        }
+      }
+    },
+    "Lahmacun" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lahmacun"
+          }
+        }
+      }
+    },
+    "Pide with meat" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ətli pide"
+          }
+        }
+      }
+    },
+    "Mantı (dumplings with yogurt)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantı"
+          }
+        }
+      }
+    },
+    "Syrniki (cottage cheese pancakes)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sırnik"
+          }
+        }
+      }
+    },
+    "Tarragon (tərxun), fresh" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tərxun, təzə"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

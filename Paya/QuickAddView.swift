@@ -47,7 +47,7 @@ struct QuickAddView: View {
     @State private var speech = SpeechDictationService()
     @State private var db = FoodDatabaseService.shared
 
-    @State private var category = "Popular"
+    @State private var category = FoodPickerFilter.all   // Dec 30 (8B): "Hamısı" first
     @State private var route: QuickRoute? = nil
     @State private var showLabelScanner = false
     @State private var showPhotoAI = false
@@ -343,61 +343,60 @@ struct QuickAddView: View {
         }
     }
 
+    /// Dec 30 (Emin, "Qida siyahısı: B · Böyük siyahı, öz ikonlar", Yazio): chips Hamısı · Yerli · Səhər · Ət · Süd ·
+    /// Şirin first, then the old categories; 4 columns of picture tiles (the food's own emoji), name under it;
+    /// foods added in the last 14 days carry a small green "Yeni".
     private var gridSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             sectionTitle(Tr.t("Common foods"), icon: "square.grid.2x2.fill")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(QuickFoodCatalog.categories, id: \.self) { cat in
+                    ForEach(FoodPickerFilter.chips, id: \.self) { cat in
                         Button {
                             withAnimation(Pulse.Motion.standard) { category = cat }
                             Haptics.select()
                         } label: {
-                            Text(Tr.t(cat))
+                            Text(verbatim: FoodPickerFilter.title(cat))
                                 .font(.pulse(size: 14, weight: .semibold))
-                                .foregroundColor(category == cat ? Pulse.onFill : Pulse.textPrimary)
-                                .padding(.horizontal, 14)
+                                .foregroundColor(category == cat ? Pulse.canvasFallback : Pulse.textPrimary)
+                                .padding(.horizontal, 16)
                                 .frame(minHeight: 44)
-                                .background(category == cat ? Pulse.nutrition : Pulse.surfaceElevatedFallback, in: Capsule())
+                                .background(category == cat ? Pulse.textPrimary : Pulse.surfaceElevatedFallback, in: Capsule())
                         }
                         .buttonStyle(PulsePress())
                         .accessibilityAddTraits(category == cat ? .isSelected : [])
                     }
                 }
             }
-            // Wave 7 · 4A: 3 even tiles, name on 2 lines, one small line under it.
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                ForEach(QuickFoodCatalog.foods(inCategory: category)) { food in
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9),
+                                         .init(color: .black.opacity(0), location: 1)], startPoint: .leading, endPoint: .trailing))
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+                ForEach(FoodPickerFilter.foods(category)) { food in
                     Button { openPortion(for: food) } label: {
                         let tile = QuickFoodCatalog.tileName(food)
-                        VStack(spacing: 2) {
-                            Text(verbatim: food.emoji).font(.pulse(size: 32))
-                                .padding(.bottom, 2)
-                            // G5: full name on up to 2 lines; the cooking note ("qaynadılmış") goes
-                            // on a smaller line below instead of being cut with "…".
+                        VStack(spacing: 6) {
+                            Text(verbatim: food.emoji).font(.system(size: 30))
+                                .frame(width: 56, height: 56)
+                                .background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .overlay(alignment: .topTrailing) {
+                                    if FoodPickerFilter.isNew(food.id) {
+                                        Text(verbatim: NCopy.t("New", "Yeni"))
+                                            .font(.pulse(size: 10, weight: .bold)).foregroundColor(Color(hex: "0B0E14"))
+                                            .padding(.horizontal, 5).frame(height: 16)
+                                            .background(Capsule().fill(Pulse.positive))
+                                            .offset(x: 6, y: -6)
+                                    }
+                                }
                             Text(verbatim: tile.title)
                                 .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .frame(minHeight: 34, alignment: .top)
-                            // Cooking note when there is one ("qaynadılmış"), else protein per 100 g.
-                            Text(verbatim: tile.note ?? W3.f("%lld g protein", Int(food.per100.protein.rounded())))
-                                .font(.pulse(size: 13))
-                                .foregroundColor(Pulse.textSecondary)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.9)
+                                .lineLimit(1).minimumScaleFactor(0.8)
                         }
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: 116)
-                        .background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 14))
-
-.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-}
+                        .frame(maxWidth: .infinity, minHeight: 88)
+                        .contentShape(Rectangle())
+                    }
                     .buttonStyle(PulsePress())
-                    .accessibilityLabel(Tr.t(food.name))
+                    .accessibilityLabel(Text(verbatim: Tr.t(food.name)))
                 }
             }
         }

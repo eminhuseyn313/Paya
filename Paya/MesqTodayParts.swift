@@ -36,8 +36,44 @@ struct TrainPhotoStrip: View {
                 }
                 Spacer(minLength: 0)
         }
+        // Dec 30 (2B ②: "8 hərəkət · 25 set" sat under the photos): the strip keeps its own 56 pt height and
+        // clips, so the line below always starts under it.
+        .frame(height: 56)
+        .clipped()
         .accessibilityElement(children: .combine)
         .onAppear { ExerciseDatabase.shared.loadIfNeeded() }   // Dec 30: photos need the exercise library; it was only loaded when the library screen opened
+    }
+}
+
+/// Dec 30 (Emin, 2B ③): one "Variant" row on the workout card: "Tam · 62 dəq" and "Dəyiş". Opens the sheet with
+/// Yüngül / Tam / Bərpa and the time chips. Whole row is one button.
+struct TrainVariantRow: View {
+    let value: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.pulse(size: 18, weight: .semibold)).foregroundColor(Pulse.recovery)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: NCopy.t("Variant", "Variant"))
+                        .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: value)
+                        .font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                }
+                Spacer(minLength: 8)
+                Text(verbatim: NCopy.t("Change", "Dəyiş"))
+                    .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.recovery)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.adaptive(dark: "0F1D22", light: "E8F1F1")))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(Text(verbatim: NCopy.t("Variant", "Variant") + ", " + value))
+        .accessibilityHint(Text(verbatim: NCopy.t("Change", "Dəyiş")))
     }
 }
 
@@ -171,6 +207,8 @@ struct TrainWarmupSheet: View {
 /// Each line opens the full card it came from (with its buttons) right under it.
 struct TrainNotesCard: View {
     var onDeloadChanged: () -> Void
+    /// Dec 30 (1A): opened from the Set hədəfi tile, the sheet shows the set target opened.
+    var startOpen: String? = nil
 
     @Environment(\.modelContext) private var modelContext
     @State private var open: String? = nil
@@ -221,7 +259,10 @@ struct TrainNotesCard: View {
                 Color.clear.frame(height: 0)
             }
         }
-        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; reload() }
+        .task {
+            if open == nil, let startOpen { open = startOpen }
+            try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; reload()
+        }
     }
 
     private func reload() {

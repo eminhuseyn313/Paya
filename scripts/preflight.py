@@ -43,6 +43,8 @@ BANNED = [
     (r'DispatchQueue\.main\.sync', 'can deadlock the main thread'),
     (r'\.sync\s*\{[^}]*MPMusic', 'Music player blocks: keep it off the main thread'),
     (r'Thread\.sleep|usleep\(', 'blocks the thread (freeze)'),
+    # Dec 30 (Emin 6A ③): meal rows showed SF symbols (black oval for eggs). Meals use MealIcon.emoji(for:).
+    (r'NutritionE2\.icon\(for:', "meal rows use the food's own emoji: MealIcon.emoji(for:)"),
 ]
 files = [f for f in glob.glob(os.path.join(ROOT, '**/*.swift'), recursive=True)
          if '/PayaWatch' not in f and '/build/' not in f and '/tools/' not in f]

@@ -303,21 +303,13 @@ struct NutritionClockLine: View {
             let tint = NutritionE2.palette[i % NutritionE2.palette.count]
             HStack(spacing: 8) {
                 Text(verbatim: meal.loggedAt.clock24).font(.pulse(size: 13, weight: .semibold)).monospacedDigit()
-                    .foregroundColor(Pulse.textSecondary).frame(width: 56, alignment: .leading)
+                    .foregroundColor(Pulse.textSecondary).frame(width: 44, alignment: .leading)
                 lineDot(color: tint, filled: past)
                 Button { detailMeal = meal } label: {
                     HStack(spacing: 10) {
-                        Group {
-                            if let emoji = NutritionE2.emoji(for: meal.food) {
-                                Text(verbatim: emoji).font(.system(size: 26))
-                            } else {
-                                Image(systemName: NutritionE2.icon(for: meal.food))
-                                    .font(.pulse(size: 20, weight: .semibold)).foregroundColor(Color(hex: "0B0E14"))
-                            }
-                        }
-                            .frame(width: 48, height: 48)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(RadialGradient(colors: [tint, tint.opacity(0.45)], center: UnitPoint(x: 0.3, y: 0.25), startRadius: 2, endRadius: 40)))
+                        // Dec 30 (Emin 6A ③): every meal shows the food's own picture (one helper, MealIcon), never the
+                        // old SF symbols (black oval for eggs, fork for şaurma).
+                        MealIconTile(emoji: MealIcon.emoji(for: meal.food), name: meal.food)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: NutritionE2.shortName(meal.food))
                                 .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
@@ -500,26 +492,49 @@ struct NutritionGlassesCard: View {
 }
 
 /// One of the three analytics tiles (Kalori balansı · Qida balansı · Həftə zülal).
+/// Dec 30 (Emin 4B ④): 72 pt high, the full title on one line (never cut off), the value, and a thin bar
+/// (or 5 segments for the nutrient balance) under it.
 struct NutritionStatTile: View {
     let title: String
     let value: String
     let tint: Color
+    /// 0…1 for a bar under the value; nil draws none.
+    var progress: Double? = nil
+    /// (filled, total) small segments instead of a bar.
+    var segments: (Int, Int)? = nil
+    /// Bar colour when it differs from the value's colour.
+    var barTint: Color? = nil
     let action: () -> Void
 
     var body: some View {
         Button { Haptics.select(); action() } label: {
             VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: title).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-                Text(verbatim: value).font(.pulse(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
+                Text(verbatim: title).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text(verbatim: value).font(.pulse(size: 18, weight: .heavy, design: .rounded)).monospacedDigit()
                     .foregroundColor(tint).lineLimit(1).minimumScaleFactor(0.6)
+                if let segments {
+                    HStack(spacing: 3) {
+                        ForEach(0..<max(1, segments.1), id: \.self) { k in
+                            Capsule().fill(k < segments.0 ? tint : Pulse.ink.opacity(0.10)).frame(height: 4)
+                        }
+                    }
+                } else if let progress {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Pulse.ink.opacity(0.10))
+                            Capsule().fill(barTint ?? tint).frame(width: g.size.width * max(0, min(1, progress)))
+                        }
+                    }
+                    .frame(height: 4)
+                }
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Pulse.surfaceFallback))
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.surfaceFallback))
         }
         .buttonStyle(PulsePress())
+        .accessibilityLabel(Text(verbatim: title + ", " + value))
     }
 }
 
@@ -538,5 +553,95 @@ struct NutritionCardSheet<Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Done")) { dismiss() } } }
         }
+    }
+}
+
+
+// MARK: - One food picture everywhere a meal is drawn (Dec 30, Emin 6A ③)
+
+/// The logged food's own emoji: the food catalog first (name, alias or translated name, a meal of two foods takes
+/// the first), then the same word list the food picker uses, then 🍽️. Never an SF Symbol.
+enum MealIcon {
+    @MainActor static func emoji(for food: String) -> String {
+        if let e = NutritionE2.emoji(for: food) { return e }
+        let name = (food.components(separatedBy: " ·").first ?? food).trimmingCharacters(in: .whitespaces)
+        return FoodIcon.emoji(id: "", name: name, localName: "", categoryIcon: "")
+    }
+
+    /// Soft background by kind of food, as in the mock.
+    static func tint(for emoji: String) -> Color {
+        let eggsDairy: Set<String> = ["🥚", "🍳", "🥛", "🧀", "🥣", "🫙", "🧈"]
+        let meat: Set<String> = ["🍗", "🥩", "🍖", "🥓", "🌭", "🍔", "🌯", "🍕", "🍢", "🧆", "🥟", "🍟", "🦃", "🦆", "🐟", "🍤"]
+        let veg: Set<String> = ["🥗", "🥬", "🥦", "🥒", "🍅", "🫑", "🥕", "🌿", "🫛", "🍆", "🥔", "🌽", "🧅", "🍄", "🫘"]
+        let sweet: Set<String> = ["🍯", "🍫", "🍰", "🍪", "🍩", "🧁", "🍬", "🍨", "🥮", "🥧"]
+        if eggsDairy.contains(emoji) { return Color.adaptive(dark: "2F2A1C", light: "F3EAD3") }
+        if meat.contains(emoji) { return Color.adaptive(dark: "33231A", light: "F4E1D6") }
+        if veg.contains(emoji) { return Color.adaptive(dark: "1F2F22", light: "DDEFDF") }
+        if sweet.contains(emoji) { return Color.adaptive(dark: "33280F", light: "F6E8C6") }
+        return Pulse.surfaceElevatedFallback
+    }
+}
+
+/// 44 pt tile with the food's emoji at 24 pt.
+struct MealIconTile: View {
+    let emoji: String
+    var name: String = ""
+    var body: some View {
+        Text(verbatim: emoji).font(.system(size: 24))
+            .frame(width: 44, height: 44)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(MealIcon.tint(for: emoji)))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Dec 30 (Emin 5A ①): the "Əlavə et" sheet of the + button: 4 columns, all 8 ways to log.
+struct NutritionAddSheet<MoreMenu: View>: View {
+    let onPhoto: () -> Void
+    let onText: () -> Void
+    let onRecent: () -> Void
+    let onBarcode: () -> Void
+    let onLabel: () -> Void
+    let onKcal: () -> Void
+    let onPlate: () -> Void
+    @ViewBuilder let moreMenu: () -> MoreMenu
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(verbatim: NCopy.t("Add", "Əlavə et"))
+                .font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+                item("camera.fill", Tr.t("Take a photo"), main: true, onPhoto)
+                item("pencil", Tr.t("Type / say"), onText)
+                item("square.grid.2x2.fill", Tr.t("Recent"), onRecent)
+                item("barcode.viewfinder", Tr.t("Barcode"), onBarcode)
+                item("tag.fill", Tr.t("Label"), onLabel)
+                item("flame.fill", Tr.t("Calories"), onKcal)
+                item("circle.circle", NCopy.t("Plate", "Boşqab"), onPlate)
+                Menu { moreMenu() } label: { label("ellipsis", NCopy.t("More", "Daha çox"), main: false) }
+                    .accessibilityLabel(Text(Tr.t("More ways to log food")))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .presentationBackground(Pulse.canvasFallback)
+    }
+
+    private func item(_ icon: String, _ title: String, main: Bool = false, _ action: @escaping () -> Void) -> some View {
+        Button { Haptics.select(); action() } label: { label(icon, title, main: main) }
+            .buttonStyle(PulsePress())
+    }
+
+    private func label(_ icon: String, _ title: String, main: Bool) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon).font(.pulse(size: 20, weight: .semibold))
+                .foregroundColor(main ? Pulse.energyText : NutritionE2.protein)
+                .frame(width: 52, height: 52)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(main ? Pulse.energy.opacity(0.22) : Pulse.surfaceElevatedFallback))
+            Text(verbatim: title).font(.pulse(size: 12, weight: .medium)).foregroundColor(Pulse.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity, minHeight: 72)
+        .contentShape(Rectangle())
     }
 }

@@ -20,7 +20,7 @@ enum CommonFoodsData {
     static let rows = """
 egg_boiled|Egg, boiled|🥚|Protein|155|12.6|1.1|10.6|0|50||egg=50;2 eggs=100|egg,eggs,boiled egg,hard boiled egg,yumurta,yumurta,яйцо,яйца,omelet
 egg_fried|Egg, fried|🍳|Protein|196|13.6|0.8|14.8|0|46||egg=46|fried egg,fried eggs,sunny side up,qayganaq
-egg_scrambled|Egg, scrambled|🍳|Protein|149|10|1.6|11|0|61||egg=61;cup=220|scrambled eggs,scrambled egg,omelette,omelet
+egg_scrambled|Egg, scrambled|🍳|Protein|149|10|1.6|11|0|61||egg=61;cup=220|scrambled eggs,scrambled egg,omelette,omelet,omlet
 egg_white|Egg white|🥚|Protein|52|10.9|0.7|0.2|0|33||white=33|egg whites,egg white
 egg_yolk|Egg yolk|🥚|Protein|322|15.9|3.6|26.5|0|17||yolk=17|yolk,yolks
 egg_quail|Quail egg|🥚|Protein|158|13|0.4|11.1|0|9||egg=9|quail eggs,bildircin yumurtasi
@@ -36,16 +36,16 @@ lamb|Lamb, cooked|🍖|Protein|250|25.6|0|16|0|||serving=100|lamb,mutton,qoyun e
 pork|Pork chop, cooked|🍖|Protein|220|28|0|11|0|||chop=120;serving=100|pork,pork chop,свинина
 bacon|Bacon, cooked|🥓|Protein|541|37|1.4|42|0|8||slice=8|bacon,bacon strips
 ham|Ham, sliced|🍖|Protein|145|20.9|1.5|5.5|0|28||slice=28|ham,deli ham,vetchina,sausage ham
-sausage|Sausage, pork, cooked|🌭|Protein|330|18|2|27|0|25||link=25;sausage=60|sausage,sausages,sosis,колбаса
+sausage|Sausage, pork, cooked|🌭|Protein|330|18|2|27|0|25||link=25;sausage=60|sausage,sausages,sosis,колбаса,kolbasa
 salami|Salami|🍖|Protein|336|21.7|2.4|26|0|23||slice=23|salami,sucuk,kielbasa
-hotdog|Hot dog|🌭|Protein|290|10.4|4.2|26|0|45||hot dog=45|hot dog,hotdog,frankfurter
+hotdog|Hot dog|🌭|Protein|290|10.4|4.2|26|0|45||hot dog=45|hot dog,hotdog,frankfurter,sosiska
 jerky|Beef jerky|🥩|Protein|410|33.2|11|25.6|0|20||piece=20|jerky,beef jerky
 tuna_water|Tuna, canned in water|🐟|Protein|116|25.5|0|0.8|0|||can=110;serving=85|tuna,canned tuna,ton baligi,ton balik,тунец
 tuna_oil|Tuna, canned in oil|🐟|Protein|198|29|0|8.2|0|||can=110|tuna in oil
-salmon|Salmon, cooked|🐟|Protein|206|22.1|0|12.4|0|||fillet=150;serving=100|salmon,som,somon,лосось,baked salmon
+salmon|Salmon, cooked|🐟|Protein|206|22.1|0|12.4|0|||fillet=150;serving=100|salmon,som,somon,лосось,baked salmon,qızılbalıq,qizilbaliq
 salmon_raw|Salmon, raw|🐟|Protein|208|20.4|0|13.4|0|||fillet=170|raw salmon
 salmon_smoked|Salmon, smoked|🐟|Protein|117|18.3|0|4.3|0|28||slice=28|smoked salmon,lox
-cod|Cod, cooked|🐟|Protein|105|22.8|0|0.9|0|||fillet=140|cod,white fish,fish,fish fillet,balik,balig,рыба
+cod|Cod, cooked|🐟|Protein|105|22.8|0|0.9|0|||fillet=140|cod,white fish,fish,fish fillet,balik,balig,рыба,balıq,baliq
 tilapia|Tilapia, cooked|🐟|Protein|128|26.2|0|2.7|0|||fillet=110|tilapia
 trout|Trout, cooked|🐟|Protein|168|23.8|0|7.2|0|||fillet=140|trout,gizilbalig,alabalik,форель
 carp|Carp, cooked|🐟|Protein|162|22.8|0|7.2|0|||fillet=150|carp,sazan,kutum
@@ -68,7 +68,7 @@ yogurt_greek|Greek yogurt, nonfat|🥣|Dairy|59|10.2|3.6|0.4|0|||pot=170;cup=245
 yogurt_greek_whole|Greek yogurt, whole|🥣|Dairy|97|9|4|5|0|||pot=170;cup=245|full fat greek yogurt
 kefir|Kefir|🥛|Dairy|52|3.8|4.8|2|0||L|glass=250;cup=243|kefir,kefir drink,кефир
 ayran|Ayran|🥛|Dairy|35|1.7|2.5|1.9|0||L|glass=250;bottle=300|ayran,doogh,dovga,айран
-cottage_cheese|Cottage cheese|🥣|Dairy|84|11|4.3|2.3|0|||serving=110;cup=226;tbsp=14|cottage cheese,curd,tvorog,творог,süzme peynir
+cottage_cheese|Cottage cheese|🥣|Dairy|84|11|4.3|2.3|0|||serving=110;cup=226;tbsp=14|cottage cheese,curd,tvorog,творог,süzme peynir,kəsmik,kesmik
 cheddar|Cheddar cheese|🧀|Dairy|403|24.9|1.3|33.1|0|28||slice=28;cube=17|cheddar,cheese,cheese slice,pendir,peynir,сыр,hard cheese
 mozzarella|Mozzarella|🧀|Dairy|300|22.2|2.2|22.4|0|28||slice=28;ball=125|mozzarella,mozarella
 feta|Feta / white cheese|🧀|Dairy|264|14.2|4.1|21.3|0|||serving=30;cube=17|feta,white cheese,brynza,brinza,motal,motal pendiri,beyaz peynir,tulum,брынза
@@ -101,7 +101,7 @@ croissant|Croissant|🥐|Grains|406|8.2|45.8|21|2.6|57||croissant=57|croissant
 quinoa|Quinoa, cooked|🥣|Grains|120|4.4|21.3|1.9|2.8|||cup=185|quinoa
 bulgur|Bulgur, cooked|🥣|Grains|83|3.1|18.6|0.2|4.5|||cup=182|bulgur,bulgur pilaf
 couscous|Couscous, cooked|🥣|Grains|112|3.8|23.2|0.2|1.4|||cup=157|couscous
-buckwheat|Buckwheat, cooked|🥣|Grains|92|3.4|19.9|0.6|2.7|||cup=168;serving=150|buckwheat,qarabaqsa,karabuğday,гречка,гречневая каша,kasha
+buckwheat|Buckwheat, cooked|🥣|Grains|92|3.4|19.9|0.6|2.7|||cup=168;serving=150|buckwheat,qarabaqsa,karabuğday,гречка,гречневая каша,kasha,qarabaşaq,qarabasaq
 barley|Barley, cooked|🥣|Grains|123|2.3|28.2|0.4|3.8|||cup=157|barley
 millet|Millet, cooked|🥣|Grains|119|3.5|23.7|1|1.3|||cup=174|millet,пшено
 cornflakes|Corn flakes|🥣|Grains|357|7|84|0.4|3.3|||bowl=40;cup=28;serving=30|corn flakes,cereal,cornflakes,breakfast cereal
@@ -126,7 +126,7 @@ fried_rice|Fried rice|🍚|Meals|163|4.2|28|3.4|1|||cup=198;serving=200|fried ri
 mac_cheese|Macaroni and cheese|🧀|Meals|164|6.9|20.4|6.2|1|||cup=200;serving=200|mac and cheese,macaroni cheese,mac n cheese
 falafel|Falafel|🧆|Meals|333|13.3|31.8|17.8|4.9|17||piece=17;serving=85|falafel
 sandwich_ham|Ham and cheese sandwich|🥪|Meals|260|13|26|11|1.5|||sandwich=150;serving=150|sandwich,ham sandwich,cheese sandwich,sendvic
-lentils|Lentils, cooked|🫘|Legumes|116|9|20.1|0.4|7.9|||cup=198;serving=150|lentils,lentil,mercimek,merci,мерджимек,чечевица,red lentils
+lentils|Lentils, cooked|🫘|Legumes|116|9|20.1|0.4|7.9|||cup=198;serving=150|lentils,lentil,mercimek,merci,мерджимек,чечевица,red lentils,mərcimək
 lentils_dry|Lentils, dry|🫘|Legumes|352|24.6|63.4|1.1|10.7|||serving=60;cup=192|dry lentils,raw lentils
 chickpeas|Chickpeas, cooked|🫘|Legumes|164|8.9|27.4|2.6|7.6|||cup=164;serving=100|chickpeas,chickpea,nohut,noxud,нут,garbanzo
 chickpeas_dry|Chickpeas, dry|🫘|Legumes|378|20.5|63|6|12.2|||serving=60|dry chickpeas
@@ -143,7 +143,7 @@ walnuts|Walnuts|🌰|Nuts|654|15.2|13.7|65.2|6.7|4||handful=28;walnut=4|walnuts,
 hazelnuts|Hazelnuts|🌰|Nuts|628|15|16.7|60.8|9.7|1.4||handful=28;hazelnut=1.4|hazelnuts,hazelnut,findiq,fındık,фундук
 cashews|Cashews|🥜|Nuts|553|18.2|30.2|43.9|3.3|1.6||handful=28;cashew=1.6|cashews,cashew,kesyu,kaju
 pistachios|Pistachios|🥜|Nuts|560|20.2|27.2|45.3|10.6|0.6||handful=28;pistachio=0.6|pistachios,pistachio,fistiq,antep fıstığı,фисташки
-peanuts|Peanuts|🥜|Nuts|567|25.8|16.1|49.2|8.5|1||handful=28;peanut=1|peanuts,peanut,yer fistigi,арахис
+peanuts|Peanuts|🥜|Nuts|567|25.8|16.1|49.2|8.5|1||handful=28;peanut=1|peanuts,peanut,yer fistigi,арахис,fıstıq,fistiq
 peanut_butter|Peanut butter|🥜|Nuts|588|25|20|50|6|||tbsp=16;tsp=5|peanut butter,pb
 trail_mix|Trail mix|🥜|Nuts|462|13.8|44.9|29.4|5.7|||handful=30|trail mix,nut mix,mixed nuts
 sunflower_seeds|Sunflower seeds|🌻|Nuts|584|20.8|20|51.5|8.6|||tbsp=9;handful=30|sunflower seeds,seeds,gunebaxan,семечки
@@ -172,7 +172,7 @@ mulberry|Mulberries|🫐|Fruit|43|1.4|9.8|0.4|1.7|||cup=140;handful=70|mulberry,
 watermelon|Watermelon|🍉|Fruit|30|0.6|7.6|0.2|0.4|||slice=286;cup=152|watermelon,garpiz,karpuz,арбуз
 melon|Melon|🍈|Fruit|34|0.8|8.2|0.2|0.9|||slice=140;cup=177|melon,cantaloupe,gavalı,kavun,дыня
 pear|Pear|🍐|Fruit|57|0.4|15.2|0.1|3.1|178||pear=178|pear,pears,armud,груша
-peach|Peach|🍑|Fruit|39|0.9|9.5|0.3|1.5|150||peach=150|peach,peaches,seftali,şeftali,персик
+peach|Peach|🍑|Fruit|39|0.9|9.5|0.3|1.5|150||peach=150|peach,peaches,seftali,şeftali,персик,şaftalı,shaftali
 nectarine|Nectarine|🍑|Fruit|44|1.1|10.6|0.3|1.7|140||nectarine=140|nectarine
 apricot|Apricot|🍑|Fruit|48|1.4|11.1|0.4|2|35||apricot=35;handful=105|apricot,apricots,erik,kayısı,абрикос
 plum|Plum|🍑|Fruit|46|0.7|11.4|0.3|1.4|66||plum=66|plum,plums,alca,alça,erik,слива
@@ -233,7 +233,7 @@ soy_sauce|Soy sauce|🥫|Fats|53|8.1|4.9|0.6|0.8||L|tbsp=16;tsp=5|soy sauce
 tomato_paste|Tomato paste|🍅|Fats|82|4.3|18.9|0.5|4.1|||tbsp=16|tomato paste,tomato puree,pomidor pastasi,salça
 pasta_sauce|Pasta sauce|🍅|Fats|50|1.6|8.7|1.4|1.5|||serving=125;cup=250|pasta sauce,tomato sauce,marinara
 honey|Honey|🍯|Sweets|304|0.3|82.4|0|0.2|||tbsp=21;tsp=7|honey,bal,мед,мёд
-jam|Jam|🍯|Sweets|278|0.4|68.9|0.1|1.1|||tbsp=20;tsp=7|jam,marmalade,murebba,mürebba,варенье,джем,preserves
+jam|Jam|🍯|Sweets|278|0.4|68.9|0.1|1.1|||tbsp=20;tsp=7|jam,marmalade,murebba,mürebba,варенье,джем,preserves,mürəbbə,murebbe
 sugar|Sugar|🍬|Sweets|387|0|100|0|0|4||tsp=4;tbsp=12.5;cube=4|sugar,shekar,seker,şeker,сахар,sugar cube
 cookie|Chocolate chip cookie|🍪|Sweets|488|5.8|64|24|2.6|16||cookie=16|cookie,cookies,biscuit,biscuits,печенье
 cake|Cake with frosting|🍰|Sweets|370|4|55|15|1|||slice=80|cake,cake slice,tort,торт,pastry

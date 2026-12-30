@@ -477,7 +477,8 @@ enum FoodTextParser {
         // Dec 27 (backlog "localise portion unit words"): Azerbaijani words, no plural after a number.
         if PortionUnitAz.isOn, let az = PortionUnitAz.word[unit] {
             if noPlural.contains(unit) && unit != "serving" { return "\(numberText(quantity)) \(az)" }
-            return "\(numberText(quantity)) \(az) (\(gramsInt) \(suffix))"
+            // Dec 30 (Emin 5A ③): "4 ədəd · 200 q" (was "4 eggs (200 g)", then "4 yumurta (200 q)").
+            return "\(numberText(quantity)) \(az) · \(gramsInt) \(suffix)"
         }
         let u = (quantity > 1 && !noPlural.contains(unit) && !unit.hasSuffix("s")) ? unit + "s" : unit
         if noPlural.contains(unit) && unit != "serving" { return "\(numberText(quantity)) \(u)" }
@@ -710,7 +711,7 @@ enum PortionUnitAz {
         "serving": "porsiya", "piece": "ədəd", "slice": "dilim", "cup": "stəkan", "glass": "stəkan", "mug": "fincan",
         "tbsp": "xörək qaşığı", "tsp": "çay qaşığı", "spoon": "qaşıq", "scoop": "ölçü qaşığı", "handful": "ovuc",
         "bowl": "kasa", "plate": "boşqab", "small": "kiçik", "medium": "orta", "large": "böyük", "half": "yarım",
-        "egg": "yumurta", "2 eggs": "2 yumurta", "white": "ağ hissə", "yolk": "sarı", "breast": "döş", "thigh": "bud",
+        "egg": "ədəd", "2 eggs": "2 ədəd", "white": "ağ hissə", "yolk": "sarı", "breast": "döş", "thigh": "bud",
         "drumstick": "baldır", "wing": "qanad", "fillet": "fileto", "steak": "steyk", "chop": "kotlet", "patty": "kotlet",
         "link": "sosiska", "sausage": "kolbasa", "skewer": "şiş", "nugget": "naget", "heart": "ürək", "palm": "ovuc boyda",
         "bar": "batonçik", "block": "blok", "bottle": "butulka", "can": "banka", "bag": "paket", "pot": "qazan",

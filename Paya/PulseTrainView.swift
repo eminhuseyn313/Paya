@@ -79,6 +79,8 @@ struct PulseTrainView: View {
     @State private var showTrainWhy = false
     @State private var showTrainMuscles = false
     @State private var showFinishClock = false
+    @State private var showVariantSheet = false   // Dec 30 · 2B
+    @State private var showNotesSheet = false     // Dec 30 · 1A: Set hədəfi tile → Qeydlər
     /// Exercises left out of a running session by the Light/Full cap (fixed when the session starts).
     @State private var sessionExcluded: Set<String> = []
 
@@ -218,8 +220,9 @@ struct PulseTrainView: View {
 
                 // Hero day card
                 pulseDayHero(vm: vm)
-                // Dec 30 (tester: "Start empty workout tapa bilmədim"): a workout with no plan.
-                TrainEmptyWorkoutButton { showEmptyWorkoutPicker = true }
+                // Dec 30 (Emin 2B): "Boş məşq başla" is now "+ Boş" beside Başla in the bottom bar (LiveDock).
+                // With no moves planned there is no bar, so the old button stays here for that case.
+                if vm.orderedExercises.isEmpty { TrainEmptyWorkoutButton { showEmptyWorkoutPicker = true } }
 
             } else if appState.flareEngineEnabled && appState.isFlareDay {
                 FlareNotice(text: appState.flareWarningText)
@@ -350,36 +353,35 @@ struct PulseTrainView: View {
                 }
                 .accessibilityLabel("Workout options")
             } else {
-                // Outside a workout: one sheet with three clear groups instead of a 12-item menu.
-                Button { showTools = true; Haptics.light() } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.pulse(size: 18, weight: .semibold))
-                        .foregroundColor(Pulse.textPrimary)
-                        .padding(.horizontal, 4)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .accessibilityLabel("Workout tools")
-            }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            if appState.flareEngineEnabled && !liveActive {
-                Button { showFlareToggle = true } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
-                            .font(.pulse(size: 13, weight: .semibold))
-                        Text(appState.isFlareDay ? Tr.t("Flare day on") : Tr.t("Flare day"))
-                            .font(.pulse(size: 13, weight: .semibold))
-                            .lineLimit(1)
+                // Dec 30 (Emin, 2B ①): two separate round buttons, Ağrılı gün (flame only) and •••, 8 apart.
+                // The tools sheet (three clear groups) and the flare-day dialog are the same as before.
+                HStack(spacing: 8) {
+                    if appState.flareEngineEnabled {
+                        Button { showFlareToggle = true; Haptics.light() } label: {
+                            Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
+                                .font(.pulse(size: 17, weight: .semibold))
+                                .foregroundColor(appState.isFlareDay ? Pulse.onFill : Pulse.energyText)
+                                .frame(width: 40, height: 40)
+                                .background(Circle().fill(appState.isFlareDay ? Pulse.energy : Pulse.surfaceElevatedFallback))
+                                .overlay(Circle().stroke(Pulse.energy.opacity(appState.isFlareDay ? 0 : 0.4), lineWidth: 1.5))
+                                .frame(width: 44, height: 44)
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(appState.isFlareDay ? Tr.t("Flare day is on") : Tr.t("Flare day"))
                     }
-                    .foregroundColor(appState.isFlareDay ? Pulse.energyText : Pulse.textSecondary)
-                    .padding(.horizontal, 10)
-                    .frame(minHeight: 36)
-                    .background(Capsule().fill(Pulse.energy.opacity(appState.isFlareDay ? 0.14 : 0.06)))
-                    .overlay(Capsule().stroke(Pulse.energy.opacity(0.3), lineWidth: 1))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                    Button { showTools = true; Haptics.light() } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.pulse(size: 17, weight: .bold))
+                            .foregroundColor(Pulse.textPrimary)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(Pulse.surfaceElevatedFallback))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Workout tools")
                 }
-                .accessibilityLabel(appState.isFlareDay ? Tr.t("Flare day is on") : Tr.t("Flare day"))
             }
         }
     
@@ -425,7 +427,8 @@ struct PulseTrainView: View {
                                         Haptics.medium()
                                     },
                                     onFinish: { finishTapped(vm) },
-                                    onAddExercise: { showAddExerciseForToday = true }
+                                    onAddExercise: { showAddExerciseForToday = true },
+                                    onEmptyWorkout: { showEmptyWorkoutPicker = true }
                                 )
                             }
                         }
@@ -509,6 +512,12 @@ struct PulseTrainView: View {
                 }
             }
             .sheet(isPresented: $showLibrary) { ExerciseLibraryView() }
+            .sheet(isPresented: $showVariantSheet) { if let vm { variantSheet(vm: vm) } }
+            .sheet(isPresented: $showNotesSheet) {
+                TrainNotesSheet(onDeloadChanged: {
+                    if let vm { Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) } }
+                })
+            }
             .sheet(isPresented: $showTrainWhy) {
                 TrainWhySheet(state: appState.todayState, isLight: isLight) { lightChoice = true }
             }
@@ -896,42 +905,31 @@ struct PulseTrainView: View {
         let libCount = ExerciseDatabase.shared.exercises.count
         return VStack(spacing: 0) {
             Group {
-                TrainProgramDays(days: vm.availableDays, selectedCode: vm.selectedDay.code,
+                // Dec 30 (Emin, Məşq · Proqram 1A "Proqram lenti"): every day as a photo card (today first),
+                // Hazırlıq in 3 columns, the tools in 4 tiles. Same actions as the rows they replace.
+                TrainProgramFeed(days: vm.availableDays, selectedCode: vm.selectedDay.code,
                                  onSelect: { day in
                                      withAnimation(Pulse.Motion.standard) { vm.switchDay(to: day, context: modelContext) }
                                  },
                                  onAll: { withAnimation(Pulse.Motion.standard) { section = .program } })
-                TrainRowGroup {
-                    TrainShortRow(icon: "flame.fill", tint: Pulse.energyText, title: NCopy.t("Warm-up", "Qızınma"),
-                                  value: NCopy.f("%lld min", "%lld dəq",
-                                                 DynamicWarmup.routine(dayName: vm.selectedDay.name, exercises: vm.orderedExercises).totalMinutes)) {
-                        showWarmupSheet = true
-                    }
-                    TrainShortRow(icon: "figure.flexibility", tint: Pulse.hydration,
-                                  title: NCopy.t("Mobility check", "Hərəkətlilik yoxlaması"),
-                                  value: hasTodaysMobilityCheckIn ? NCopy.t("Done", "Edildi") : NCopy.t("10 sec", "10 san"),
-                                  dot: !hasTodaysMobilityCheckIn) { showMobilityCheckIn = true }
-                    // Dec 30 (Emin: "Yol: B", "İkisi də: Bəli"): quiet other apps during a workout.
-                    TrainShortRow(icon: "moon.fill", tint: Pulse.aiText,
-                                  title: NCopy.t("Quiet apps in workouts", "Məşqdə tətbiqləri sustur"),
-                                  value: focusSetUp ? NCopy.t("On", "Açıq") : NCopy.t("3 steps", "3 addım"),
-                                  dot: !focusSetUp) { showFocusSettings = true }
-                }
-                TrainRowGroup {
-                    TrainShortRow(icon: "list.bullet.clipboard.fill", tint: Pulse.energyText,
-                                  title: NCopy.t("Plan & coach", "Plan və məşqçi"),
-                                  dot: vm.currentAdjustment != nil) {
-                        withAnimation(Pulse.Motion.standard) { section = .program }
-                    }
-                    TrainShortRow(icon: "chart.line.uptrend.xyaxis", tint: Pulse.aiText,
-                                  title: NCopy.t("My journey", "Mənim yolum")) { showJourney = true }
-                    TrainShortRow(icon: "books.vertical.fill", tint: Pulse.hydration,
-                                  title: NCopy.t("Exercise library", "Hərəkət kitabxanası"),
-                                  value: libCount > 0 ? libCount.formatted() : nil) { showLibrary = true }
-                }
-                TrainNotesCard(onDeloadChanged: {
-                    Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
-                })
+                TrainPrepColumns(
+                    warmupValue: NCopy.f("%lld min", "%lld dəq",
+                                         DynamicWarmup.routine(dayName: vm.selectedDay.name, exercises: vm.orderedExercises).totalMinutes),
+                    mobilityDone: hasTodaysMobilityCheckIn,
+                    mobilityValue: hasTodaysMobilityCheckIn ? NCopy.t("Done", "Edildi") : NCopy.t("10 sec", "10 san"),
+                    focusSetUp: focusSetUp,
+                    focusValue: focusSetUp ? NCopy.t("On", "Açıq") : NCopy.t("3 steps", "3 addım"),
+                    onWarmup: { showWarmupSheet = true },
+                    onMobility: { showMobilityCheckIn = true },
+                    onFocus: { showFocusSettings = true })
+                TrainToolsCard(
+                    planDot: vm.currentAdjustment != nil,
+                    libraryCount: libCount,
+                    setTarget: AdaptiveStore.current().map { Tr.t(AdaptiveCopy.setTarget(level: $0.level)) },
+                    onPlan: { withAnimation(Pulse.Motion.standard) { section = .program } },
+                    onJourney: { showJourney = true },
+                    onLibrary: { showLibrary = true },
+                    onNotes: { showNotesSheet = true })
                 TrainReturnedCards()   // the fold: mood check, week plan, last workout
             }
             .homeSlot()
@@ -1002,58 +1000,57 @@ struct PulseTrainView: View {
         }
     }
 
-    private func pulseDayHero(vm: TrainViewModel) -> some View {
+
+    /// "Tam · 62 dəq", "Yüngül · 20 dəq", "Tam · Səfərdəyəm": what the Variant row shows.
+    private func variantLabel(vm: TrainViewModel, minutes: Int) -> String {
+        let version: String = (lightChoice == nil && appState.todayState.call == .rest) ? Tr.t("Recovery")
+            : (isLight ? Tr.t("Light") : Tr.t("Full"))
+        let time: String
+        if TravelMode.isActive { time = NCopy.t("Travelling", "Səfərdəyəm") }
+        else if let m = vm.timeBudgetMinutes { time = NCopy.f("%lld min", "%lld dəq", m) }
+        else if vm.fullExerciseCountBeforeQuickMode != nil { time = NCopy.t("Short", "Qısa") }
+        else { time = NCopy.f("%lld min", "%lld dəq", minutes) }
+        return version + " · " + time
+    }
+
+    /// Closes the Variant sheet first, then opens the next sheet (two sheets can't open at once).
+    private func afterVariantClose(_ open: @escaping () -> Void) {
+        showVariantSheet = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { open() }
+    }
+
+    /// The Variant sheet: Ağrılı gün, Yüngül / Tam / Bərpa, and every time chip that was on the card.
+    @ViewBuilder
+    private func variantSheet(vm: TrainViewModel) -> some View {
         let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
         let totalSets = exercises.reduce(0) { $0 + $1.sets }
         let estimatedMin = Int(Double(totalSets) * 2.5)
-
-        // The advice stack used to render even when empty, adding its 12 pt + the outer 16 pt
-        // spacing as a dead gap between the hero card and the Plan & Coach row.
-        let hasFlareWarning = appState.flareEngineEnabled && appState.isFlareDay && !appState.flareWarningText.isEmpty
-        let hasGlucose = (vm.preWorkoutGlucoseAlert?.level ?? .optimal) != .optimal
-        let hasAdvice = hasFlareWarning || hasGlucose || vm.currentAdjustment != nil
-
-        return VStack(spacing: 10) {
-        VStack(alignment: .leading, spacing: 12) {
-            // Məşq C card: his render with today's muscles · name + focus · Hazırlıq ring (→ Niyə).
-            HStack(alignment: .center, spacing: 14) {
-                Button { Haptics.light(); showTrainMuscles = true } label: {
-                    TrainDayThumb(exercises: exercises, color: vm.selectedDay.color)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text(verbatim: NCopy.t("Variant", "Variant"))
+                    .font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                Spacer()
+                Button { showVariantSheet = false } label: {
+                    Image(systemName: "xmark").font(.pulse(size: 15, weight: .bold))
+                        .foregroundColor(Pulse.textSecondary).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text(Tr.t("Close")))
+            }
+            if appState.flareEngineEnabled {
+                Button { afterVariantClose { showFlareToggle = true } } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
+                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.energyText)
+                        Text(Tr.t("Flare day")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        Spacer()
+                        Text(verbatim: appState.isFlareDay ? NCopy.t("On", "Açıq") : NCopy.t("Off", "Bağlı"))
+                            .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 48)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(Pulse.ink.opacity(0.06)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(Tr.t("Muscles today")))
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: DayText.name(vm.selectedDay.name))
-                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                        .lineLimit(2).minimumScaleFactor(0.8)
-                    Text(verbatim: DayText.focus(vm.selectedDay.focus))
-                        .font(.pulse(size: 14, weight: .semibold))
-                        .foregroundColor(vm.selectedDay.color)
-                        .lineLimit(2)
-                }
-                Spacer(minLength: 4)
-                Button { showTrainWhy = true } label: {
-                    TrainScoreRing(score: appState.todayState.score)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(Tr.f("Readiness %lld", appState.todayState.score)))
             }
-
-            // Dec 30 Məşq redesign: today's moves as real photos (first 4 + "+N").
-            if !exercises.isEmpty { TrainPhotoStrip(exercises: exercises) }
-
-            // One meta line: "5 hərəkət · 18 set · ~45 dəq · 4 gün öncə"
-            if !exercises.isEmpty {
-                Text(verbatim: trainMetaLine(count: exercises.count, sets: totalSets, minutes: estimatedMin,
-                                             last: lastDone(code: vm.selectedDay.code)))
-                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-            }
-
-            if !vm.isSessionActive {
                 // Version: Yüngül · Tam · Bərpa. Default follows today's call (easy or rest day → Yüngül).
                 Picker("", selection: Binding(
                     get: { (lightChoice == nil && appState.todayState.call == .rest) ? TrainVersion.recovery : (isLight ? TrainVersion.light : TrainVersion.full) },
@@ -1062,7 +1059,7 @@ struct PulseTrainView: View {
                         switch v {
                         case .light: lightChoice = true
                         case .full: lightChoice = false
-                        case .recovery: showMobilityCheckIn = true
+                        case .recovery: afterVariantClose { showMobilityCheckIn = true }
                         }
                     })) {
                     Text(Tr.t("Light")).tag(TrainVersion.light)
@@ -1071,16 +1068,21 @@ struct PulseTrainView: View {
                 }
                 .pickerStyle(.segmented)
 
-                // Chips: each one acts.
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                // Chips: each one acts. In the sheet they wrap, so none is cut off ("Səfərdəy…").
+                FlowLayout(spacing: 8) {
+                        // "62 dəq": today's full plan (no short mode, no time limit).
+                        let isFull = vm.fullExerciseCountBeforeQuickMode == nil && vm.timeBudgetMinutes == nil
+                        TrainChip(text: NCopy.f("%lld min", "%lld dəq", estimatedMin), icon: "checkmark",
+                                  tint: Pulse.textPrimary, on: isFull) {
+                            vm.applyTimeBudget(nil, context: modelContext)
+                        }
                         let call = appState.todayState.call
                         if call == .easy || call == .rest {
                             // Dec 30: on a planned rest day say it is the plan, not your body.
                             TrainChip(text: appState.todayState.isPlannedRestOnly
                                       ? NCopy.t("Rest day in your plan · why?", "Planda istirahət günü · niyə?")
                                       : Tr.f("%@ · why?", call.word),
-                                      icon: call.icon, tint: Pulse.energyText) { showTrainWhy = true }
+                                      icon: call.icon, tint: Pulse.energyText) { afterVariantClose { showTrainWhy = true } }
                         }
                         if vm.fullExerciseCountBeforeQuickMode == nil {
                             TrainChip(text: Tr.t("Short · 20 min"), icon: "bolt.fill", tint: Pulse.aiText) {
@@ -1140,6 +1142,71 @@ struct PulseTrainView: View {
                                       icon: "flag.checkered") { showFinishClock.toggle() }
                         }
                     }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .presentationDetents([.medium, .large])
+        .presentationBackground(Pulse.canvasFallback)
+    }
+
+    private func pulseDayHero(vm: TrainViewModel) -> some View {
+        let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
+        let totalSets = exercises.reduce(0) { $0 + $1.sets }
+        let estimatedMin = Int(Double(totalSets) * 2.5)
+
+        // The advice stack used to render even when empty, adding its 12 pt + the outer 16 pt
+        // spacing as a dead gap between the hero card and the Plan & Coach row.
+        let hasFlareWarning = appState.flareEngineEnabled && appState.isFlareDay && !appState.flareWarningText.isEmpty
+        let hasGlucose = (vm.preWorkoutGlucoseAlert?.level ?? .optimal) != .optimal
+        let hasAdvice = hasFlareWarning || hasGlucose || vm.currentAdjustment != nil
+
+        return VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
+            // Məşq C card: his render with today's muscles · name + focus · Hazırlıq ring (→ Niyə).
+            HStack(alignment: .center, spacing: 14) {
+                Button { Haptics.light(); showTrainMuscles = true } label: {
+                    TrainDayThumb(exercises: exercises, color: vm.selectedDay.color)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(Tr.t("Muscles today")))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: DayText.name(vm.selectedDay.name))
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                    Text(verbatim: DayText.focus(vm.selectedDay.focus))
+                        .font(.pulse(size: 14, weight: .semibold))
+                        .foregroundColor(vm.selectedDay.color)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 4)
+                Button { showTrainWhy = true } label: {
+                    TrainScoreRing(score: appState.todayState.score)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(Tr.f("Readiness %lld", appState.todayState.score)))
+            }
+
+            // Dec 30 Məşq redesign: today's moves as real photos (first 4 + "+N").
+            if !exercises.isEmpty { TrainPhotoStrip(exercises: exercises) }
+
+            // One meta line: "5 hərəkət · 18 set · ~45 dəq · 4 gün öncə"
+            if !exercises.isEmpty {
+                // Dec 30 (2B ②): one clean line under the photos; "· Bu gün" is left out (the week card marks today),
+                // an older "4 gün öncə" stays.
+                Text(verbatim: trainMetaLine(count: exercises.count, sets: totalSets, minutes: estimatedMin,
+                                             last: lastDone(code: vm.selectedDay.code).flatMap { Calendar.current.isDateInToday($0) ? nil : $0 }))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+
+            if !vm.isSessionActive {
+                // Dec 30 (Emin, Məşq üst hissə 2B · "Bir variant düyməsi"): one Variant row; Yüngül / Tam / Bərpa and
+                // the time chips open in a sheet ("Dəyiş"). Every option is still there, one tap further.
+                TrainVariantRow(value: variantLabel(vm: vm, minutes: estimatedMin)) {
+                    Haptics.light(); showVariantSheet = true
                 }
             }
 

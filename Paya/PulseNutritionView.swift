@@ -32,6 +32,7 @@ struct PulseNutritionView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var vm = NutritionViewModel()
     @State private var showQuickAdd = false
+    @State private var showAddSheet = false   // Dec 30 · 5A: the + button's "Əlavə et" sheet
     @State private var showPlate = false      // backlog V1 A: log by dropping foods on a plate
     @State private var showGrocery = false    // backlog W6 A: shopping list from your most-logged foods
     @State private var showManualLogSheet = false
@@ -160,8 +161,8 @@ struct PulseNutritionView: View {
                         // ━━━ E2 header: Qidalanma · date · ••• ━━━
                         e2Header
 
-                        // ━━━ Şəkil çək + ••• and the 5 method tiles ━━━
-                        logMethods
+                        // Dec 30 (Emin 5A ①): the big "Şəkil çək", its ••• and the 5 method tiles moved into the orange
+                        // + button (bottom right). Its "Əlavə et" sheet has all 8: the 6 ways, Boşqab and Daha çox.
 
                         // ━━━ Section Picker: Bu gün · Şablonlar · Təhlillər ━━━
                         pulseSectionPicker
@@ -185,10 +186,14 @@ struct PulseNutritionView: View {
                 }
 .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
                 .scrollDismissesKeyboard(.interactively)
+                .overlay(alignment: .bottomTrailing) { addFAB }
                 // Sticky strip: protein left + kcal left, always in view (tap → Zülal sheet with both rings).
+                // Dec 30 (4B ①): the strip has a solid background and a soft shadow, and content starts 16 below it
+                // (8 here + 8 top padding), so nothing shows through or rides under it.
                 .safeAreaInset(edge: .top, spacing: 0) {
                     stickyStrip
-                        .padding(.horizontal, 16).padding(.bottom, 6)
+                        .padding(.horizontal, 16).padding(.bottom, 8)
+                        .background(Pulse.canvasFallback.ignoresSafeArea(edges: .top).shadow(color: .black.opacity(0.35), radius: 8, x: 0, y: 4))
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -668,19 +673,25 @@ struct PulseNutritionView: View {
             CloseTheGapCard(vm: vm, modelContext: modelContext)
 
             // Training and food together: fuel suggestion after today's session.
-            TodayPostWorkoutFuel()
+            TodayPostWorkoutFuel(vm: vm)
         }
 
         // Three tiles: Kalori balansı · Qida balansı · Həftə zülal (each opens its existing card).
-        HStack(spacing: 8) {
-            let kcalLeft = Int(appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0))
+        // Dec 30 (4B ④): gap 12, a bar under each value, titles never hidden.
+        HStack(spacing: HomeSpace.gridGap) {
+            let eatenKcal = vm.todaysLog?.totalCalories ?? 0
+            let kcalLeft = Int(appState.todayCalorieTarget - eatenKcal)
             NutritionStatTile(title: Tr.t("Calorie balance"), value: kcalLeft >= 0 ? FoodNum.int(kcalLeft) : Tr.t("Over"),
-                              tint: kcalLeft >= 0 ? Color(hex: "60A5FA") : Pulse.warning) { showKcalSheet = true }
+                              tint: kcalLeft >= 0 ? Color(hex: "60A5FA") : Pulse.warning,
+                              progress: appState.todayCalorieTarget > 0 ? eatenKcal / appState.todayCalorieTarget : nil) { showKcalSheet = true }
             NutritionStatTile(title: Tr.t("Nutrient balance"),
                               value: nutrientLow.map { $0 == 0 ? Tr.t("Good") : Tr.f("%lld low", $0) } ?? "—",
-                              tint: (nutrientLow ?? 0) == 0 ? Pulse.positive : Color(hex: "FBBF24")) { showNutrientSheet = true }
+                              tint: (nutrientLow ?? 0) == 0 ? Pulse.positive : Color(hex: "FBBF24"),
+                              segments: nutrientLow.map { (max(0, 5 - min(5, $0)), 5) }) { showNutrientSheet = true }
             NutritionStatTile(title: Tr.t("Week protein"), value: weekProtein.map { "\($0) \(FoodNum.g)" } ?? "—",
-                              tint: Pulse.textPrimary) { showWeekSheet = true }
+                              tint: Pulse.textPrimary,
+                              progress: weekProtein.map { proteinTargetNow > 0 ? Double($0) / proteinTargetNow : 0 },
+                              barTint: Pulse.positive) { showWeekSheet = true }
         }
 
         // Rows: Əlavə qidalar N / M · Pəhriz planı · Paylaşım kartları (one card, as the mock)
@@ -754,6 +765,61 @@ struct PulseNutritionView: View {
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
         let loc = lang == "system" ? Locale.autoupdatingCurrent : Locale(identifier: lang)
         return Date().formatted(Date.FormatStyle(locale: loc).day().month(.abbreviated))
+    }
+
+    /// Dec 30 (5A ①): 60 pt orange + button, 20 from the right edge, 16 above the tab bar. Tap opens "Əlavə et";
+    /// a long press goes straight to the camera (Şəkil çək).
+    private var addFAB: some View {
+        Image(systemName: "plus")
+            .font(.pulse(size: 28, weight: .bold))
+            .foregroundColor(Color(hex: "1A0E08"))
+            .frame(width: 60, height: 60)
+            .background(Circle().fill(Pulse.energy))
+            .shadow(color: .black.opacity(0.65), radius: 11, x: 0, y: 8)
+            .contentShape(Circle())
+            .onTapGesture { Haptics.light(); showAddSheet = true }
+            .onLongPressGesture(minimumDuration: 0.4) { Haptics.medium(); logPhoto() }
+            .padding(.trailing, 20).padding(.bottom, 16)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: NCopy.t("Add", "Əlavə et")))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { showAddSheet = true }
+            .sheet(isPresented: $showAddSheet) {
+                NutritionAddSheet(
+                    onPhoto: { afterAddClose { logPhoto() } },
+                    onText: { afterAddClose { showDescribeFood = true } },
+                    onRecent: { afterAddClose { showQuickAdd = true } },
+                    onBarcode: { afterAddClose { vm.showBarcodeScanner = true } },
+                    onLabel: { afterAddClose { showLabelScanner = true } },
+                    onKcal: { afterAddClose { showManualLogSheet = true } },
+                    onPlate: { afterAddClose { showPlate = true } },
+                    moreMenu: { logMenuItemsAfterClose })
+                .presentationDetents([.height(300)])
+            }
+    }
+
+    private func logPhoto() { if FeatureFlags.externalAI { showPhotoEstimate = true } else { showQuickAdd = true } }
+
+    private func afterAddClose(_ open: @escaping () -> Void) {
+        showAddSheet = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { open() }
+    }
+
+    /// The old ••• menu, every item, closing the sheet first ("Daha çox").
+    @ViewBuilder
+    private var logMenuItemsAfterClose: some View {
+        if FeatureFlags.externalAI {
+            Button { afterAddClose { showPhotoEstimate = true } } label: { Label("Estimate from photo", systemImage: "camera") }
+        }
+        Button { afterAddClose { vm.showBarcodeScanner = true } } label: { Label("Scan barcode", systemImage: "barcode.viewfinder") }
+        Button { afterAddClose { showLabelScanner = true } } label: { Label("Scan nutrition label", systemImage: "doc.text.viewfinder") }
+        Button { afterAddClose { showQuickAdd = true } } label: { Label("Search foods", systemImage: "magnifyingglass") }
+        Button { afterAddClose { showDescribeFood = true } } label: { Label(Tr.t("Type / say"), systemImage: "pencil") }
+        Button { afterAddClose { showAzeQuickAdd = true } } label: { Label("Quick add local food", systemImage: "plus.circle") }
+        Button { afterAddClose { showManualLogSheet = true } } label: { Label("Enter manually", systemImage: "square.and.pencil") }
+        if FeatureFlags.externalAI {   // S-04
+            Button { afterAddClose { showAIImport = true } } label: { Label("Recipe or restaurant dish (AI)", systemImage: "sparkles") }
+        }
     }
 
     private var logMethods: some View {

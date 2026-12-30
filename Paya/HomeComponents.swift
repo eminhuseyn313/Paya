@@ -285,3 +285,71 @@ struct HomeWeekCard: View {
         }
     }
 }
+
+// MARK: Home 4 rings (Dec 30, Emin's pick 3B): one column of the "Çəki · Rekord · Alovlanma · Stress" card
+
+struct HomeRingColumn: View {
+    enum Kind { case neutral, solid(Color), dashed }
+    let kind: Kind
+    /// 0…1 of the ring that is filled.
+    let fill: Double
+    /// Big number in the ring; nil draws a watch icon (no data).
+    let center: String?
+    let unit: String?
+    let centerColor: Color
+    let label: String
+    let sub: String
+    let subColor: Color
+    let a11y: String
+    let action: () -> Void
+
+    var body: some View {
+        Button { Haptics.light(); action() } label: {
+            VStack(spacing: 6) {
+                ZStack {
+                    ring
+                    if let center {
+                        VStack(spacing: 0) {
+                            Text(verbatim: center)
+                                .font(.pulse(size: 16, weight: .heavy, design: .rounded)).monospacedDigit()
+                                .foregroundColor(centerColor).lineLimit(1).minimumScaleFactor(0.6)
+                            if let unit {
+                                Text(verbatim: unit).font(.pulse(size: 11)).foregroundColor(Pulse.textSecondary)
+                            }
+                        }
+                        .padding(.horizontal, 8)
+                    } else {
+                        Image(systemName: "applewatch").font(.pulse(size: 22, weight: .semibold)).foregroundColor(Pulse.hydration)
+                    }
+                }
+                .frame(width: 64, height: 64)
+                Text(verbatim: label).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text(verbatim: sub).font(.pulse(size: 12, weight: .semibold)).foregroundColor(subColor)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(Text(verbatim: a11y))
+    }
+
+    @ViewBuilder
+    private var ring: some View {
+        switch kind {
+        case .neutral:
+            Circle().stroke(Color.adaptive(dark: "2C3550", light: "D3D8E1"), lineWidth: 3)
+        case .dashed:
+            Circle().stroke(Pulse.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
+        case .solid(let c):
+            ZStack {
+                Circle().stroke(c.opacity(0.18), lineWidth: 6)
+                Circle().trim(from: 0, to: max(0, min(1, fill)))
+                    .stroke(c, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .padding(3)
+        }
+    }
+}

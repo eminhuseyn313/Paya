@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 // MARK: - Sağlamlıq E · Rəng (approved prototype)
 // Hero tinted by today's verdict: big Hazırlıq ring + word + "call · Niyə?", then three rings
@@ -142,39 +143,149 @@ struct HealthVitalsRow: View {
     }
 }
 
-/// "Bugünkü rəy": one line that follows today's call, Yenilə and •••.
+/// "Bugünkü məsləhət", Dec 30 (Emin 7A "Bu günün hökmü", Oura): the verdict in big words, two real reasons,
+/// and today's workout one tap away. ↻ and ••• stay, apart, in the top corner. A tap on the card body opens the
+/// full advice text, so today's sentence is kept.
 struct HealthAdviceRow<MenuItems: View>: View {
     let line: String
     let onOpen: () -> Void
     let onRefresh: () -> Void
     @ViewBuilder let menu: () -> MenuItems
 
+    @Environment(AppState.self) private var appState
+    @Environment(\.modelContext) private var modelContext
+    @State private var day: DaySnapshot? = nil
+    @State private var minutes = 0
+    @State private var thumb: ExerciseDefinition? = nil
+
+    private enum Kind { case train, light, rest }
+
+    private var kind: Kind {
+        switch appState.todayState.call {
+        case .push, .asPlanned: return .train
+        case .easy: return .light
+        case .rest: return .rest
+        }
+    }
+    private var verdict: String {
+        switch kind {
+        case .train: return NCopy.t("Train fully", "Tam məşq et")
+        case .light: return NCopy.t("Train light", "Yüngül məşq et")
+        case .rest: return NCopy.t("Rest today", "Bu gün istirahət et")
+        }
+    }
+    private var color: Color {
+        switch kind {
+        case .train: return Pulse.positive
+        case .light: return Pulse.warning
+        case .rest: return Pulse.critical
+        }
+    }
+    private var bg: Color {
+        switch kind {
+        case .train: return Color.adaptive(dark: "132A1D", light: "E3F5EA")
+        case .light: return Color.adaptive(dark: "2E2614", light: "FBF0DA")
+        case .rest: return Color.adaptive(dark: "2E1717", light: "FBE3E3")
+        }
+    }
+
+    /// Up to two facts behind the verdict, only from real data.
+    private var reasons: [(good: Bool, text: String)] {
+        let st = appState.todayState
+        var out: [(Bool, String)] = []
+        if st.readiness != nil {
+            let good = st.readiness == .primed || st.readiness == .steady
+            out.append((good, NCopy.f("Readiness %lld", "Hazırlıq %lld", st.score)))
+        }
+        if appState.flareEngineEnabled {
+            out.append((!st.flare, st.flare ? NCopy.t("Flare risk", "Alovlanma riski") : NCopy.t("No flare", "Alovlanma yox")))
+        }
+        if st.stressHigh { out.insert((false, NCopy.t("Stress high", "Stress yüksək")), at: 0) }
+        if st.deloadDue { out.append((false, NCopy.t("Light week due", "Yüngül həftə vaxtı"))) }
+        return Array(out.prefix(2)).map { (good: $0.0, text: $0.1) }
+    }
+
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "sparkles").font(.pulse(size: 18, weight: .semibold)).foregroundColor(Color(hex: "FF7A45"))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 14) {
+                Text(Tr.t("Today's advice")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                Spacer()
+                Button { Haptics.light(); onRefresh() } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath").font(.pulse(size: 18))
+                        .foregroundColor(Pulse.textSecondary).frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(Tr.t("Refresh")))
+                Menu { menu() } label: {
+                    Image(systemName: "ellipsis").font(.pulse(size: 18))
+                        .foregroundColor(Pulse.textSecondary).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text(Tr.t("More")))
+            }
             Button { onOpen() } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Tr.t("Today's advice")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                    Text(verbatim: line).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                        .lineLimit(2).multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(verbatim: verdict).font(.pulse(size: 24, weight: .heavy)).foregroundColor(color)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    if !reasons.isEmpty {
+                        HStack(spacing: 8) {
+                            ForEach(Array(reasons.enumerated()), id: \.offset) { _, r in
+                                HStack(spacing: 5) {
+                                    Image(systemName: r.good ? "checkmark" : "exclamationmark.triangle.fill")
+                                        .font(.pulse(size: 12, weight: .bold))
+                                        .foregroundColor(r.good ? Pulse.positive : Pulse.warning)
+                                    Text(verbatim: r.text).font(.pulse(size: 13, weight: .semibold))
+                                        .foregroundColor(Pulse.textPrimary).lineLimit(1)
+                                }
+                                .padding(.horizontal, 10).frame(height: 28)
+                                .background(Capsule().fill(Pulse.surfaceElevatedFallback))
+                            }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Button { Haptics.light(); onRefresh() } label: {
-                Image(systemName: "arrow.triangle.2.circlepath").foregroundColor(Pulse.textSecondary).frame(width: 44, height: 44)
+            .accessibilityHint(Text(verbatim: line))
+            Rectangle().fill(Color.adaptive(dark: "22362A", light: "D7E6DB")).frame(height: 1)
+            Button { Haptics.light(); appState.requestedTab = 1 } label: {
+                HStack(spacing: 10) {
+                    if let day {
+                        let lib = thumb.flatMap { ExerciseLibraryMatcher.match(name: $0.name) }
+                        CachedAsyncImage(url: lib?.thumbnailURL ?? lib?.imageURLs.first, contentMode: .fill,
+                                         targetSize: CGSize(width: 60, height: 60),
+                                         localAssetName: lib?.localIllustrationAssetName)
+                            .frame(width: 30, height: 30)
+                            .background(Pulse.ink.opacity(0.06))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        Text(verbatim: DayText.name(day.name) + (minutes > 0 ? " · " + NCopy.f("%lld min", "%lld dəq", minutes) : ""))
+                            .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                    } else {
+                        Image(systemName: "moon.zzz.fill").font(.pulse(size: 15)).foregroundColor(Pulse.aiText)
+                            .frame(width: 30, height: 30)
+                        Text(verbatim: NCopy.t("Rest day", "İstirahət günü"))
+                            .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(Tr.t("Refresh")))
-            Menu { menu() } label: {
-                Image(systemName: "ellipsis").foregroundColor(Pulse.textSecondary).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(Text(Tr.t("More")))
         }
-        .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 8)
-        // Dec 30 (Emin's screenshot, red circle): the flat fill made this row look unboxed and stuck to the
-        // Qida əlavələri card above. Same card surface as the cards around it now.
-        .pulseSurface(padding: 0)
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(LinearGradient(colors: [bg, Pulse.surfaceFallback], startPoint: UnitPoint(x: 0.2, y: 0), endPoint: UnitPoint(x: 0.8, y: 1))))
+        .task(id: appState.dataRefreshTrigger) {
+            ExerciseDatabase.shared.loadIfNeeded()
+            day = TrainingDayStore.today(context: modelContext)
+            if let d = day {
+                let moves = Array(CustomSessionStore.effectiveExercises(forCode: d.code, context: modelContext).prefix(8))
+                minutes = Int(Double(moves.reduce(0) { $0 + $1.sets }) * 2.5)
+                thumb = moves.first
+            }
+        }
     }
 }

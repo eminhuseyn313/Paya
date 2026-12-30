@@ -50,7 +50,7 @@ black_eyed_peas|Black-eyed peas, cooked|🫘|Legumes|116|7.7|20.8|0.5|6.5|||cup=
 lentil_soup|Lentil soup|🍲|Meals|70|4.5|10|1.5|2|||bowl=350;serving=250|lentil soup,mercimək şorbası,mercimek çorbası,чечевичный суп
 chicken_soup|Chicken soup|🍲|Meals|37|3|3|1.5|0.3|||bowl=350;serving=250|chicken soup,toyuq şorbası,tavuk çorbası,куриный суп
 tomato_soup|Tomato soup|🍲|Meals|40|1|7|1|1|||bowl=350;serving=250|tomato soup,pomidor şorbası,domates çorbası
-shawarma|Shawarma / doner wrap|🌯|Meals|200|12|20|8|1.5|||wrap=250;serving=250|shawarma,doner,doner wrap,şaurma,döner,шаурма
+shawarma|Shawarma / doner wrap|🌯|Meals|200|12|20|8|1.5|||wrap=250;serving=250|shawarma,doner,doner wrap,şaurma,döner,шаурма,dönər,doner kebab
 dill|Dill, fresh|🌿|Veg|43|3.5|7|1.1|2.1|||handful=10;tbsp=3|dill,şüyüd,dereotu,укроп
 cilantro|Cilantro (coriander), fresh|🌿|Veg|23|2.1|3.7|0.5|2.8|||handful=10;tbsp=2|cilantro,coriander,keşniş,kişniş,кинза
 mint|Mint, fresh|🌿|Veg|44|3.3|8.4|0.7|6.8|||handful=10;tbsp=3|mint,nanə,nane,мята
@@ -99,6 +99,18 @@ lula_kebab|Lula kebab|🍢|Meals|257|16|1|21|0|||skewer=100;serving=150|lula,lyu
 tika_kebab|Lamb kebab (tikə), grilled|🍢|Meals|231|24|0|15|0|||skewer=100;serving=150|kebab,tikə kabab,tika kebab,shashlik,şaşlıq,şiş kebap,шашлык,lamb kebab
 chicken_kebab|Chicken kebab, grilled|🍢|Meals|184|27|1|8|0|||skewer=100;serving=150|chicken kebab,toyuq kababı,tavuk şiş,шашлык куриный
 tabaka|Chicken tabaka (pan-fried)|🍗|Meals|248|24|2|16|0|||serving=200;half=300|tabaka,tabaka chicken,toyuq tabaka,цыплёнок табака
+kete|Kətə (layered pastry)|🥧|Meals|381|7|50|17|1.5|100||piece=100;slice=60|kətə,kete,kata,gata,qata,кята
+xangal|Xəngəl (dough with qurut and meat)|🍝|Meals|212|9|25|8.5|1|||serving=350;plate=400|xəngəl,xangal,khangal,hangal,хангял
+fasali|Fəsəli (layered flatbread)|🫓|Grains|336|6|42|16|1.5|120||piece=120;slice=60|fəsəli,fesali,fəsəl,fesel,фасали
+sabzi_qovurma|Sabzı qovurma (lamb with herbs)|🍲|Meals|215|14|5|15.5|1.5|||serving=250;plate=300|sabzı qovurma,sabzi qovurma,qovurma,sebzi qovurma,сабза говурма
+chighirtma|Çığırtma (chicken with eggs and tomato)|🍳|Meals|167|13|4|11|1|||serving=250;plate=300|çığırtma,chighirtma,cigirtma,toyuq çığırtma,чыгыртма
+kufta_bozbash|Küftə bozbaş (meatball and chickpea soup)|🍲|Meals|105|7|8|5|1.5|||bowl=400;serving=400|küftə bozbaş,kufta bozbash,kufte bozbash,küftə,кюфта бозбаш
+lahmacun|Lahmacun|🫓|Meals|240|11|30|8.5|2|150||piece=150|lahmacun,lahmajun,lahmacun pizza,лахмаджун
+pide|Pide with meat|🫓|Meals|258|12|30|10|1.5|300||piece=300;slice=100|pide,ətli pide,etli pide,пиде
+manti|Mantı (dumplings with yogurt)|🥟|Meals|192|9|22|7.5|1|||serving=300;bowl=300|mantı,manti,манты
+borsch|Borscht|🍲|Meals|52|2.5|6|2|1.2|||bowl=350;serving=350|borş,borsch,borscht,borshch,борщ
+syrniki|Syrniki (cottage cheese pancakes)|🥞|Meals|221|13|22|9|0.5|50||piece=50;serving=150|sırnik,sirnik,syrniki,сырники
+tarragon|Tarragon (tərxun), fresh|🌿|Veg|49|3.4|6.3|1.1|0|||bunch=30;handful=15|tərxun,tarxun,tarragon,эстрагон,тархун
 qutab_meat|Qutab with meat|🫓|Meals|225|9|27|9|1.2|80||qutab=80;serving=160|qutab,gutab,kutab,qutab with meat,ətli qutab,кутаб
 qutab_greens|Qutab with greens|🫓|Meals|185|6|28|5.5|1.8|80||qutab=80;serving=160|greens qutab,qutab with greens,göyərtili qutab,gutab greens,кутаб с зеленью
 dushbara|Düşbərə (small dumplings in broth)|🥟|Meals|116|7|13|4|0.8|||bowl=300;serving=300;dumpling=3|dushbara,düşbərə,dushbere,dumplings soup,дюшбара

@@ -142,6 +142,9 @@ enum FoodMemoryStore {
         if PortionUnitAz.word[unit] == nil, unit.hasSuffix("s"), PortionUnitAz.word[String(unit.dropLast())] != nil {
             unit = String(unit.dropLast())
         }
+        // Saved as the older Azerbaijani words ("4 yumurta (200 q)"): find the unit by its word.
+        if unit == "yumurta" { unit = "egg" }
+        if PortionUnitAz.word[unit] == nil, let key = PortionUnitAz.word.first(where: { $0.value == unit })?.key { unit = key }
         guard PortionUnitAz.word[unit] != nil else { return text }
         return FoodTextParser.amountText(quantity: qty, unit: unit, grams: grams, liquid: liquid)
     }
@@ -243,5 +246,64 @@ enum PackagedExtras {
     static func amounts(id: String, grams: Double) -> (sugarG: Double, sodiumMg: Double) {
         guard let v = per100[id], grams > 0 else { return (0, 0) }
         return (v.sugar * grams / 100, v.sodium * grams / 100)
+    }
+}
+
+// MARK: - Food picker chips (Dec 30, Emin's pick 8B)
+
+/// Hamısı · Yerli · Səhər · Ət · Süd · Şirin, then the catalog's own categories.
+@MainActor
+enum FoodPickerFilter {
+    static let all = "_all", local = "_local", breakfast = "_breakfast", meat = "_meat", dairy = "_dairy", sweet = "_sweet"
+
+    static var chips: [String] {
+        [all, local, breakfast, meat, dairy, sweet]
+            + QuickFoodCatalog.categories.filter { !["Dairy", "Sweets", "Local"].contains($0) }
+    }
+
+    static func title(_ chip: String) -> String {
+        switch chip {
+        case all: return NCopy.t("All", "Hamısı")
+        case local: return NCopy.t("Local", "Yerli")
+        case breakfast: return NCopy.t("Breakfast", "Səhər")
+        case meat: return NCopy.t("Meat", "Ət")
+        case dairy: return NCopy.t("Dairy", "Süd")
+        case sweet: return NCopy.t("Sweet", "Şirin")
+        default: return Tr.t(chip)
+        }
+    }
+
+    /// Foods added on Dec 30, 2026 ("Yeni" for 14 days).
+    static let newIDs: Set<String> = ["kete", "xangal", "fasali", "sabzi_qovurma", "chighirtma", "kufta_bozbash",
+                                      "lahmacun", "pide", "manti", "borsch", "syrniki", "tarragon"]
+    private static let newUntil = DateComponents(calendar: .current, year: 2027, month: 1, day: 13).date ?? .distantPast
+    static func isNew(_ id: String) -> Bool { newIDs.contains(id) && Date() < newUntil }
+
+    private static let meatEmoji: Set<String> = ["🍗", "🥩", "🍖", "🥓", "🌭", "🦃", "🦆", "🍢"]
+    private static let breakfastWords = ["egg", "oat", "porridge", "bread", "toast", "yogurt", "cottage", "honey", "jam",
+                                         "tea", "coffee", "milk", "butter", "croissant", "pancake", "simit", "bagel",
+                                         "kuku", "syrniki", "granola", "corn_flakes", "cheese", "kaymak", "suzme", "qatiq"]
+
+    private static func isLocal(_ f: CommonFood) -> Bool {
+        if f.category == "Local" { return true }
+        let az: Set<Character> = ["ə", "ı", "ğ", "Ə"]
+        return f.name.contains(where: { az.contains($0) }) || f.aliases.contains { $0.contains(where: { az.contains($0) }) }
+    }
+
+    static func foods(_ chip: String) -> [CommonFood] {
+        let list = QuickFoodCatalog.all
+        switch chip {
+        case all:
+            // Popular foods first, then the rest in catalog order.
+            let pop = QuickFoodCatalog.popular
+            let ids = Set(pop.map(\.id))
+            return pop + list.filter { !ids.contains($0.id) }
+        case local: return list.filter(isLocal)
+        case breakfast: return list.filter { f in breakfastWords.contains { f.id.contains($0) } }
+        case meat: return list.filter { meatEmoji.contains($0.emoji) }
+        case dairy: return list.filter { $0.category == "Dairy" }
+        case sweet: return list.filter { $0.category == "Sweets" }
+        default: return QuickFoodCatalog.foods(inCategory: chip)
+        }
     }
 }

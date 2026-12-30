@@ -1532,17 +1532,47 @@ extension PulseDashboardView {
         }
         let record = memo.record
         let flare = viewModel.flareForecast?.level ?? viewModel.flareAssessment?.level
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: HomeSpace.gridGap), GridItem(.flexible(), spacing: HomeSpace.gridGap)], spacing: HomeSpace.gridGap) {
-            tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", num1($0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
-            tile(Tr.t("Record"), recordValue(record), record.map { ($0.components(separatedBy: ":").first ?? $0) + (adaptiveProfile.level == .advanced ? " · " + Tr.t("est. max") : "") },
-                 Color(hex: "F5B544")) { selectedTab = 4 }
-            tile(Tr.t("Flare"), flare.map { l in viewModel.flareAssessment.map { "\(l.displayName) · \($0.score)" } ?? l.displayName } ?? "–", nil,
-                 flare == .high || flare == .elevated ? Pulse.critical : Pulse.textPrimary) { showFlareRiskDetail = true }
-            tile(Tr.t("Stress"), homeStress.map { "\(Tr.t($0.band.rawValue)) · \($0.score)" } ?? "–",
-                 // Dec 30 (Stress showed only "–"): say why and what fills it.
-                 homeStress == nil ? NCopy.t("Needs watch data", "Saat məlumatı lazımdır") : nil,
-                 Pulse.textPrimary) { selectedTab = 3 }
+        // Dec 30 (Emin, "Əsas · 4 kart: B · Bir zolaq, 4 halqa", Whoop/Oura): one card with four 64 pt rings
+        // instead of four tall tiles (~130 pt high instead of ~380). Same four values, same taps.
+        let recordName: String? = record.map { line in
+            let full = (line.components(separatedBy: ":").first ?? line).trimmingCharacters(in: .whitespaces)
+            return full.count > 10 ? (full.components(separatedBy: " ").first ?? full) : full
         }
+        let recordFull: String = record.map { ($0.components(separatedBy: ":").first ?? $0) + (adaptiveProfile.level == .advanced ? " · " + Tr.t("est. max") : "") } ?? ""
+        let recordNumber: String = {
+            guard let line = record, let r = line.range(of: #"\+\s?\d+"#, options: .regularExpression) else { return record == nil ? "–" : Tr.t("New") }
+            return String(line[r]).replacingOccurrences(of: " ", with: "")
+        }()
+        let flareScore = viewModel.flareAssessment?.score
+        return HStack(alignment: .top, spacing: 4) {
+            HomeRingColumn(kind: .neutral, fill: 1, center: w.map { num1($0) } ?? "–", unit: w == nil ? nil : NCopy.t("kg", "kq"),
+                           centerColor: Pulse.textPrimary, label: Tr.t("Weight"), sub: wSub ?? NCopy.t("Today", "Bu gün"),
+                           subColor: Pulse.textSecondary,
+                           a11y: Tr.t("Weight") + ", " + (w.map { Tr.f("%@ kg", num1($0)) } ?? "–")) { showWeightEntry = true }
+            HomeRingColumn(kind: .solid(Color(hex: "F5B544")), fill: record == nil ? 0 : 1, center: recordNumber,
+                           unit: recordNumber.hasPrefix("+") ? NCopy.t("kg", "kq") : nil,
+                           centerColor: Color(hex: "F5B544"), label: Tr.t("Record"), sub: recordName ?? "–",
+                           subColor: Pulse.textSecondary,
+                           a11y: Tr.t("Record") + ", " + recordValue(record) + (recordFull.isEmpty ? "" : ", " + recordFull)) { selectedTab = 4 }
+            HomeRingColumn(kind: .solid(Pulse.energy), fill: Double(flareScore ?? 0) / 100, center: flareScore.map { "\($0)" } ?? "–",
+                           unit: nil, centerColor: Pulse.textPrimary, label: Tr.t("Flare"), sub: flare?.displayName ?? "–",
+                           subColor: flare == .high || flare == .elevated ? Pulse.critical : Color(hex: "F5B544"),
+                           a11y: Tr.t("Flare") + ", " + (flare?.displayName ?? "–") + (flareScore.map { " · \($0)" } ?? "")) { showFlareRiskDetail = true }
+            if let st = homeStress {
+                HomeRingColumn(kind: .solid(Pulse.ai), fill: Double(st.score) / 100, center: "\(st.score)", unit: nil,
+                               centerColor: Pulse.textPrimary, label: Tr.t("Stress"), sub: Tr.t(st.band.rawValue),
+                               subColor: Pulse.aiText,
+                               a11y: Tr.t("Stress") + ", " + Tr.t(st.band.rawValue) + " · \(st.score)") { selectedTab = 3 }
+            } else {
+                // Without data: dashed ring, a watch in the middle and "Saatı qoş" (was "–" + a long sentence).
+                HomeRingColumn(kind: .dashed, fill: 0, center: nil, unit: nil, centerColor: Pulse.hydration,
+                               label: Tr.t("Stress"), sub: NCopy.t("Connect watch", "Saatı qoş"), subColor: Pulse.hydrationText,
+                               a11y: Tr.t("Stress") + ", " + NCopy.t("Needs watch data", "Saat məlumatı lazımdır")) { selectedTab = 3 }
+            }
+        }
+        .padding(.top, 16).padding(.bottom, 14).padding(.horizontal, 6)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.surfaceFallback))
         .task { if homeStress == nil { homeStress = await AllostasisEngine.compute() } }
     }
 
