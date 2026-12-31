@@ -674,6 +674,18 @@ final class SupabaseClient {
             }
             return
         }
+        // QA Dec 31: a server problem (5xx) is not a "no" to the refresh token. Treat it like being
+        // offline (stay signed in, try again later) instead of signing everyone out during an outage.
+        if http.statusCode >= 500 {
+            if let uid = userId ?? (UserDefaults.standard.string(forKey: "paya_last_signed_in_user").flatMap(UUID.init(uuidString:))) {
+                userId = uid
+                isSignedIn = true
+                authState = .signedIn
+            } else {
+                authState = .signedOut
+            }
+            return
+        }
         guard http.statusCode < 400 else {
             signOut()
             return

@@ -18,6 +18,9 @@ struct AuthGateView: View {
     @State private var isSignUp = false
     @State private var isLoading = false
     @State private var errorMessage: String?
+    /// QA Dec 31: Apple sign-in problems show under the Apple button, email problems above the
+    /// email button. One message used to show in both places at once.
+    @State private var appleError: String?
     @State private var showCheckEmail = false
     @State private var showResetSent = false
     @State private var currentNonce: String?
@@ -83,7 +86,7 @@ struct AuthGateView: View {
                 // Surface Apple sign-in problems right under the button — the
                 // generic error banner sits below the fold and looked like
                 // "nothing happened".
-                if let error = errorMessage {
+                if let error = appleError {
                     Text(error)
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.criticalText)
@@ -125,7 +128,7 @@ struct AuthGateView: View {
                         .foregroundColor(Pulse.ink)
 
                     if isSignUp {
-                        Text("Minimum 6 characters")
+                        Text("Minimum 8 characters")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                     }
@@ -171,6 +174,7 @@ struct AuthGateView: View {
                 Button {
                     withAnimation { isSignUp.toggle() }
                     errorMessage = nil
+                    appleError = nil
                 } label: {
                     Text(LocalizedStringKey(isSignUp
                          ? Tr.t("Already have an account? **Sign In**")
@@ -273,9 +277,9 @@ struct AuthGateView: View {
                         isLoading = true
                         defer { isLoading = false }
                         do {
-                            try await client.signUp(email: email, password: password)
+                            try await client.signUp(email: trimmedEmail, password: password)
                         } catch {
-                            errorMessage = error.localizedDescription
+                            errorMessage = AuthErrorText.friendly(error)
                         }
                     }
                 } label: {
@@ -403,8 +407,12 @@ struct AuthGateView: View {
 
     // MARK: - Logic
 
+    /// QA Dec 31: the hint said 6 characters while the button needed 8, and an account made with a
+    /// 6 or 7 character password could not sign in at all. New accounts need 8 (as the hint now says);
+    /// signing in only needs a password, the server decides if it is right.
+    private var trimmedEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var canSubmit: Bool {
-        !email.isEmpty && password.count >= 8
+        trimmedEmail.contains("@") && (isSignUp ? password.count >= 8 : !password.isEmpty)
     }
 
     private func submit() async {
@@ -414,23 +422,23 @@ struct AuthGateView: View {
 
         do {
             if isSignUp {
-                let immediateSignIn = try await client.signUp(email: email, password: password)
+                let immediateSignIn = try await client.signUp(email: trimmedEmail, password: password)
                 if !immediateSignIn {
                     withAnimation { showCheckEmail = true }
                 }
                 // If immediateSignIn == true, client.isSignedIn flips and
                 // ContentView will navigate away from this view automatically.
             } else {
-                try await client.signIn(email: email, password: password)
+                try await client.signIn(email: trimmedEmail, password: password)
                 // client.isSignedIn flips → ContentView navigates away.
             }
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AuthErrorText.friendly(error)
         }
     }
 
     private func sendPasswordReset() async {
-        guard !email.isEmpty else {
+        guard !trimmedEmail.isEmpty else {
             errorMessage = Tr.t("Enter your email address first")
             return
         }
@@ -439,10 +447,10 @@ struct AuthGateView: View {
         defer { isLoading = false }
 
         do {
-            try await client.resetPassword(email: email)
+            try await client.resetPassword(email: trimmedEmail)
             withAnimation { showResetSent = true }
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AuthErrorText.friendly(error)
         }
     }
 
@@ -455,12 +463,13 @@ struct AuthGateView: View {
                   let identityTokenData = appleIDCredential.identityToken,
                   let idToken = String(data: identityTokenData, encoding: .utf8),
                   let nonce = currentNonce else {
-                errorMessage = Tr.t("Could not process Apple credentials")
+                appleError = Tr.t("Could not process Apple credentials")
                 return
             }
 
             isLoading = true
             errorMessage = nil
+            appleError = nil
 
             Task {
                 do {
@@ -474,7 +483,7 @@ struct AuthGateView: View {
                         await client.linkAppleAccount(authorizationCode: code)
                     }
                 } catch {
-                    errorMessage = error.localizedDescription
+                    appleError = AuthErrorText.friendly(error)
                 }
                 isLoading = false
             }
@@ -483,7 +492,7 @@ struct AuthGateView: View {
             // ASAuthorizationError.canceled means user dismissed the
             // sheet — don't show an error for that.
             if (error as? ASAuthorizationError)?.code == .canceled { return }
-            errorMessage = error.localizedDescription
+            appleError = AuthErrorText.friendly(error)
         }
     }
 
@@ -515,5 +524,34 @@ struct AuthGateView: View {
         let data = Data(input.utf8)
         let hash = SHA256.hash(data: data)
         return hash.map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// QA Dec 31: sign-in errors came straight from the server or from Apple in English
+/// ("Invalid login credentials", "...AuthorizationError error 1000."). Known ones become plain,
+/// translated sentences; anything else keeps the system's own text.
+enum AuthErrorText {
+    static func friendly(_ error: Error) -> String {
+        if let a = error as? ASAuthorizationError {
+            switch a.code {
+            case .canceled: return ""
+            case .unknown, .notHandled, .failed, .invalidResponse:
+                return Tr.t("Apple sign-in didn't finish. Check that you are signed in to iCloud in Settings, then try again.")
+            default:
+                return Tr.t("Apple sign-in didn't finish. Please try again.")
+            }
+        }
+        if let u = error as? URLError, [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost, .cannotFindHost].contains(u.code) {
+            return Tr.t("No internet connection. Check your connection and try again.")
+        }
+        let text = error.localizedDescription
+        let low = text.lowercased()
+        if low.contains("invalid login credentials") { return Tr.t("Wrong email or password.") }
+        if low.contains("email not confirmed") { return Tr.t("Please confirm your email first. Tap the link we sent you.") }
+        if low.contains("already registered") || low.contains("already been registered") { return Tr.t("An account with this email already exists. Sign in instead.") }
+        if low.contains("password should be") || low.contains("weak password") { return Tr.t("Choose a longer password: at least 8 characters.") }
+        if low.contains("rate limit") || low.contains("for security purposes") || low.contains("too many") { return Tr.t("Too many tries. Wait a minute, then try again.") }
+        if low.contains("unable to validate email") || low.contains("invalid format") { return Tr.t("Check the email address and try again.") }
+        return text
     }
 }

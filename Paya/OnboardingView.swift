@@ -171,7 +171,7 @@ struct OnboardingView: View {
                             Button {
                                 sexRaw = value
                             } label: {
-                                Text(label)
+                                Text(Tr.t(label))   // QA Dec 31: a String showed "Male"/"Female" in English
                                     .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(sexRaw == value ? .white : .primary)
                                     .frame(maxWidth: .infinity)
@@ -252,15 +252,14 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(Pulse.ink)
+                        .foregroundColor(Color.white)   // QA Dec 31: same as every other Continue on blue
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
-                        .background(name.trimmingCharacters(in: .whitespaces).isEmpty
-                            ? Pulse.ink.opacity(0.16)
-                            : Color(hex: "2563EB"))
+                        .background(Color(hex: "2563EB"))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                // QA Dec 31: no longer blocked on an empty name. The quick start says the name is
+                // optional and uses "Dost" when it is left empty; this screen now agrees.
                 .padding(.horizontal, 20)
 
                 Spacer().frame(height: 30)
@@ -396,7 +395,7 @@ struct OnboardingView: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(level.displayName.capitalized)
+                                Text(level.displayName)   // QA Dec 31: .capitalized gave "New To Training"
                                     .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(.primary)
                                 Text(level == .beginner ? "0–1 year · learning the main lifts" : level == .intermediate ? "1–3 years · comfortable with the main lifts" : "3+ years · training with a plan and progression")

@@ -1,0 +1,276 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NFCReaderUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya writes a gym machine sticker so tapping it opens that exercise and its settings."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya zal aparatı üçün stiker yazır ki, ona toxunanda həmin hərəkət və onun ayarları açılsın."
+          }
+        }
+      }
+    },
+    "NSAppleMusicUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya shows the song that is playing and lets you pause or skip it from the workout screen. Paya does not read or change your music library."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya məşq ekranında çalan mahnını göstərir və onu dayandırmağa və ya keçməyə imkan verir. Paya musiqi kitabxananı oxumur və dəyişmir."
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya connects to your Bluetooth heart rate monitor to track live intensity during training sessions."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya məşq zamanı canlı intensivliyi izləmək üçün Bluetooth ürək döyüntüsü sensoruna qoşulur."
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya reads your calendar events to show them alongside your health data on the Personal Health Management timeline."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya təqvim tədbirlərini oxuyur ki, onları Şəxsi Sağlamlıq zaman xəttində sağlamlıq məlumatlarının yanında göstərsin."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya uses your camera to scan barcodes and nutrition labels and to photograph meals. If you use AI food recognition, the meal photo is sent to Google Gemini to estimate calories and protein. If you use \"Check my form\", the camera watches one set on your phone to score each rep; the video is not saved or sent anywhere."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya kameranı barkod və qida etiketlərini skan etmək, yeməyin şəklini çəkmək üçün işlədir. Süni intellektlə yemək tanımanı işlətsən, kalori və zülalı təxmin etmək üçün yeməyin şəkli Google Gemini-yə göndərilir. \"Formamı yoxla\"nı işlətsən, kamera hər təkrarı qiymətləndirmək üçün telefonda bir seti izləyir; video saxlanmır və heç yerə göndərilmir."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya reads your sleep, steps, floors climbed, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, weight, workouts and workout routes from Apple Health to personalize your training, recovery and nutrition targets, and to show your walks and runs on a map. Route data stays on your device. This is wellness information, not medical advice."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya məşqini, bərpanı və qidalanma hədəflərini sənə uyğunlaşdırmaq və gəzinti və qaçışlarını xəritədə göstərmək üçün Apple Health-dən yuxu, addım, qalxılan mərtəbə, ürək döyüntüsü, ürək döyüntüsünün dəyişkənliyi, tənəffüs tezliyi, qanda oksigen, bilək temperaturu, yeriş sabitliyi, çəki, məşqlər və məşq marşrutlarını oxuyur. Marşrut məlumatı cihazında qalır. Bu, sağlamlıq üçün məlumatdır, tibbi məsləhət deyil."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya writes your logged weight, completed workouts and mindful minutes to Apple Health so they stay in sync with your other apps."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya qeyd etdiyin çəkini, bitirdiyin məşqləri və şüurlu dəqiqələri Apple Health-ə yazır ki, digər tətbiqlərinlə uyğun qalsın."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya finds your training partner's phone nearby so you can share one rest timer. Nothing is sent over the internet."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya bir istirahət taymerini paylaşmaq üçün yaxındakı məşq yoldaşının telefonunu tapır. İnternetə heç nə göndərilmir."
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If you turn on air quality alerts in Settings, Paya checks air quality when you move to a new area, even with the app closed, and notifies you if it is poor. Your approximate location is sent to the Open-Meteo air-quality service to look up conditions and is not stored by Paya. If you turn on \"At the gym\", Paya remembers where you usually start workouts, on your phone only, and offers today's workout when you arrive there. Both are optional and off by default."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlarda hava keyfiyyəti xəbərdarlıqlarını açsan, Paya yeni əraziyə keçəndə, tətbiq bağlı olsa da, hava keyfiyyətini yoxlayır və pis olsa xəbər verir. Təxmini yerin şəraiti öyrənmək üçün Open-Meteo hava keyfiyyəti xidmətinə göndərilir və Paya onu saxlamır. \"Zalda\"nı açsan, Paya adətən məşqə başladığın yeri yalnız telefonunda yadda saxlayır və ora çatanda bugünkü məşqi təklif edir. Hər ikisi istəyə bağlıdır və əvvəlcədən bağlıdır."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya uses your location to show local weather conditions on the Personal Health Management timeline — for example, whether you walked during sunny hours."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya Şəxsi Sağlamlıq zaman xəttində yerli hava şəraitini göstərmək üçün yerini işlədir, məsələn, günəşli saatlarda gəzib-gəzmədiyini."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya uses your microphone only while you dictate a food description, or for a few seconds after a set when you turn on \"Log sets by voice\", so you can log by voice instead of typing. Set answers are turned into text by Apple speech recognition. If you use AI food logging, the short food recording is sent to Google Gemini to turn it into text."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya mikrofonu yalnız yeməyi səslə təsvir edəndə və ya \"Seti səslə yaz\" açıq olanda setdən sonra bir neçə saniyəlik işlədir ki, yazmaq əvəzinə səslə qeyd edəsən. Set cavabları Apple nitq tanıma ilə mətnə çevrilir. Süni intellektlə yemək qeydini işlətsən, qısa yemək səsi mətnə çevrilmək üçün Google Gemini-yə göndərilir."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya uses motion data as a fallback to estimate steps and sleep when Apple Health data is unavailable."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health məlumatı olmayanda Paya addımları və yuxunu təxmin etmək üçün hərəkət məlumatını işlədir."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya saves your share card to Photos when you tap Save."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya \"Saxla\"ya toxunanda paylaşım kartını Şəkillərə saxlayır."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya accesses your photo library so you can save and review progress photos over time."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya şəkil kitabxanana daxil olur ki, irəliləyiş şəkillərini saxlayıb zamanla müqayisə edəsən."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "comment" : "Permission text (QA Dec 31: Azerbaijani)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paya uses Apple's speech recognition to turn your spoken words into text. For AI nutrition estimates, that text is sent to Google Gemini."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya danışdığın sözləri mətnə çevirmək üçün Apple nitq tanımasını işlədir. Süni intellektlə qidalanma təxminləri üçün həmin mətn Google Gemini-yə göndərilir."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

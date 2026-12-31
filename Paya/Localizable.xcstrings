@@ -98031,6 +98031,116 @@
           }
         }
       }
+    },
+    "Minimum 8 characters" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum 8 simvol"
+          }
+        }
+      }
+    },
+    "Apple sign-in didn't finish. Check that you are signed in to iCloud in Settings, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ilə giriş tamamlanmadı. Ayarlarda iCloud-a daxil olduğunu yoxla, sonra yenidən cəhd et."
+          }
+        }
+      }
+    },
+    "Apple sign-in didn't finish. Please try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ilə giriş tamamlanmadı. Yenidən cəhd et."
+          }
+        }
+      }
+    },
+    "No internet connection. Check your connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İnternet bağlantısı yoxdur. Bağlantını yoxla və yenidən cəhd et."
+          }
+        }
+      }
+    },
+    "Wrong email or password." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-poçt və ya şifrə səhvdir."
+          }
+        }
+      }
+    },
+    "Please confirm your email first. Tap the link we sent you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əvvəlcə e-poçtunu təsdiqlə. Göndərdiyimiz linkə toxun."
+          }
+        }
+      }
+    },
+    "An account with this email already exists. Sign in instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu e-poçtla hesab artıq var. Daxil ol."
+          }
+        }
+      }
+    },
+    "Choose a longer password: at least 8 characters." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha uzun şifrə seç: ən azı 8 simvol."
+          }
+        }
+      }
+    },
+    "Too many tries. Wait a minute, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çox cəhd oldu. Bir dəqiqə gözlə, sonra yenidən cəhd et."
+          }
+        }
+      }
+    },
+    "Check the email address and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-poçt ünvanını yoxla və yenidən cəhd et."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

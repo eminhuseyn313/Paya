@@ -30,7 +30,7 @@ struct AppleSignInButton: View {
             HStack(spacing: 8) {
                 Image(systemName: "applelogo")
                     .font(.system(size: 19, weight: .medium))
-                Text(verbatim: "Continue with Apple")
+                Text(verbatim: Tr.t("Continue with Apple"))   // QA Dec 31: was English-only
                     .font(.system(size: 19, weight: .semibold))
             }
             .foregroundColor(.black)
@@ -38,9 +38,12 @@ struct AppleSignInButton: View {
             .frame(height: 52)
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 14))
+            // QA Dec 31: Apple asks for an outline on a white button over a light background
+            // (light mode canvas is F4F5F8, so the button had no visible edge).
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.black.opacity(0.18), lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Continue with Apple")
+        .accessibilityLabel(Tr.t("Continue with Apple"))
     }
 }
 
