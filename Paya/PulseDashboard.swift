@@ -1390,7 +1390,9 @@ extension PulseDashboardView {
     /// Adaptive cards that have no place in the fixed H3 layout and stay as their own card.
     static func keepsOwnCard(_ slot: Slot) -> Bool {
         switch slot {
-        case .tip, .teaching, .weeklyCheckIn, .dataInvite, .checkInPrompt: return true
+        // Dec 31 (Emin: "İki dəfə düşüb günə başla"): the check-in prompt is the fixed card at the bottom of Home
+        // (checkInDue); the composer's copy drew a second "Gününə başla" with a floating "Niyə?" between them.
+        case .tip, .teaching, .weeklyCheckIn, .dataInvite: return true
         case .statusRows(let kinds): return kinds == [.firstWeeks]
         default: return false
         }
