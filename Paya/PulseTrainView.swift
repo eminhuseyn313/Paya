@@ -1337,45 +1337,55 @@ struct PulseTrainView: View {
     private func exerciseOverview(vm: TrainViewModel, visible: [ExerciseDefinition], activeId: String?, scrollProxy: ScrollViewProxy) -> AnyView {
         let exercises = visible
 
-        // Before the session starts: one slim row per exercise; tap opens the full card.
+        // Before the session starts (Dec 31, Emin's pick 2B "Şəkilli 2 sütun"): photo tiles, 2 a row; tap opens
+        // the move's page. A card someone opened in full stays full width above the tiles. "Show all" stays.
         if !vm.isSessionActive {
-            return AnyView(VStack(spacing: 10) {
-                ForEach(Array(exercises.enumerated()).filter { showAllExercises || $0.offset < 6 || expandedExerciseIds.contains($0.element.id) }, id: \.element.id) { index, ex in
+            let shown = Array(exercises.enumerated()).filter { showAllExercises || $0.offset < 6 || expandedExerciseIds.contains($0.element.id) }
+            let open = shown.filter { expandedExerciseIds.contains($0.element.id) }
+            let tiles = shown.filter { !expandedExerciseIds.contains($0.element.id) }
+            let useLbs = appState.profile.prefersLbs
+            return AnyView(VStack(spacing: HomeSpace.gridGap) {
+                ForEach(open, id: \.element.id) { index, ex in
                     if let state = vm.exerciseStates[ex.id] {
-                        if expandedExerciseIds.contains(ex.id) {
-                            ExerciseCardView(vm: vm, exercise: ex, state: { var s = state; s.isExpanded = true; return s }(),
-                                             exerciseNumber: index + 1, totalExercises: exercises.count)
-                                .overlay(alignment: .topTrailing) {
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.2)) { _ = expandedExerciseIds.remove(ex.id) }
-                                    } label: {
-                                        Image(systemName: "chevron.up.circle.fill")
-                                            .font(.title3).foregroundColor(Pulse.textTertiary)
-                                            .frame(width: 44, height: 44)
-                                    }
-                                    .accessibilityLabel("Collapse")
+                        ExerciseCardView(vm: vm, exercise: ex, state: { var s = state; s.isExpanded = true; return s }(),
+                                         exerciseNumber: index + 1, totalExercises: exercises.count)
+                            .overlay(alignment: .topTrailing) {
+                                Button {
+                                    withAnimation(.easeInOut(duration: 0.2)) { _ = expandedExerciseIds.remove(ex.id) }
+                                } label: {
+                                    Image(systemName: "chevron.up.circle.fill")
+                                        .font(.title3).foregroundColor(Pulse.textTertiary)
+                                        .frame(width: 44, height: 44)
                                 }
-                        } else {
-                            PulseSlimExerciseRow(
-                                number: index + 1, exercise: ex, color: vm.selectedDay.color,
-                                lastText: vm.previousData(for: ex).map {
-                                    LiveFormat.setValue(weightKg: $0.weightKg, reps: $0.reps, exercise: ex, vm: vm, useLbs: appState.profile.prefersLbs)
-                                }
-                            ) {
-                                Haptics.light()
-                                detailExerciseId = ex.id
+                                .accessibilityLabel("Collapse")
                             }
+                    }
+                }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: HomeSpace.gridGap),
+                                    GridItem(.flexible(), spacing: HomeSpace.gridGap)],
+                          spacing: HomeSpace.gridGap) {
+                    ForEach(tiles, id: \.element.id) { index, ex in
+                        TrainExerciseTile(
+                            number: index + 1, exercise: ex, color: vm.selectedDay.color,
+                            lastText: vm.previousData(for: ex).map {
+                                LiveFormat.setValue(weightKg: $0.weightKg, reps: $0.reps, exercise: ex, vm: vm, useLbs: useLbs)
+                            }
+                        ) {
+                            Haptics.light()
+                            detailExerciseId = ex.id
                         }
                     }
-                }
-                if !showAllExercises && exercises.count > 6 {
-                    Button { withAnimation(.easeInOut(duration: 0.2)) { showAllExercises = true } } label: {
-                        Text(Tr.f("Show all %lld exercises", exercises.count))
-                            .font(.pulse(.caption))
-                            .foregroundColor(vm.selectedDay.color)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                    if !showAllExercises && exercises.count > 6 {
+                        Button { withAnimation(.easeInOut(duration: 0.2)) { showAllExercises = true } } label: {
+                            Text(verbatim: NCopy.f("%lld more moves ›", "Daha %lld hərəkət ›", exercises.count - 6))
+                                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(vm.selectedDay.color)
+                                .frame(maxWidth: .infinity, minHeight: 160)
+                                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Pulse.surfaceFallback))
+                        }
+                        .buttonStyle(PulsePress())
                     }
                 }
+                .onAppear { ExerciseDatabase.shared.loadIfNeeded() }   // photos need the exercise library
             })
         }
 

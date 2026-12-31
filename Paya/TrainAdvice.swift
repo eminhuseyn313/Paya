@@ -94,3 +94,57 @@ struct TrainAdviceSheet: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+// MARK: - Dec 31 (Emin's pick 2B "Şəkilli 2 sütun"): today's moves before the workout as photo tiles, 2 a row.
+// Tap opens the move's page (same as the old row). Number, name, plan and last result all stay.
+
+struct TrainExerciseTile: View {
+    let number: Int
+    let exercise: ExerciseDefinition
+    let color: Color
+    var lastText: String? = nil
+    let onTap: () -> Void
+
+    var body: some View {
+        let lib = ExerciseLibraryMatcher.match(name: exercise.name)
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                        .frame(height: 104)
+                        .overlay {
+                            CachedAsyncImage(url: lib?.thumbnailURL ?? lib?.imageURLs.first, contentMode: .fill,
+                                             targetSize: CGSize(width: 240, height: 210),
+                                             localAssetName: lib?.localIllustrationAssetName)
+                        }
+                        .background(Pulse.ink.opacity(0.06))
+                        .clipped()
+                    Text(verbatim: "\(number)")
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded)).foregroundColor(.white)
+                        .padding(.horizontal, 8).frame(height: 22)
+                        .background(Capsule().fill(Color.black.opacity(0.55)))
+                        .padding(8)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: Tr.exercise(exercise.name))
+                        .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                    Text(verbatim: "\(exercise.sets) × \(exercise.repRange.display)")
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                    Text(verbatim: lastText ?? "–")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.recovery)
+                        .monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 10)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Pulse.surfaceFallback)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: Tr.exercise(exercise.name) + ", \(exercise.sets) × \(exercise.repRange.display)"
+                                 + (lastText.map { ", " + Tr.t("Last time") + " " + $0 } ?? "")))
+    }
+}
