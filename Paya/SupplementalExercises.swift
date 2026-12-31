@@ -173,7 +173,7 @@ enum SupplementalExercises {
             force: "pull",
             level: "intermediate",
             mechanic: "isolation",
-            equipment: "barbell",
+            equipment: "e-z curl bar",
             primaryMuscles: ["forearms"],
             secondaryMuscles: ["biceps"],
             instructions: [
@@ -3336,7 +3336,7 @@ enum SupplementalExercises {
             force: "pull",
             level: "intermediate",
             mechanic: "compound",
-            equipment: "other",
+            equipment: "medicine ball",
             primaryMuscles: ["abdominals"],
             secondaryMuscles: ["shoulders", "glutes"],
             instructions: ["Stand sideways to a sturdy wall holding a medicine ball at your hip.", "Rotate your hips and torso then throw the ball into the wall.", "Catch the rebound and repeat.", "Switch sides after each set."],

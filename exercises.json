@@ -899,7 +899,7 @@
     "force": null,
     "level": "beginner",
     "mechanic": "compound",
-    "equipment": "other",
+    "equipment": "bands",
     "primaryMuscles": [
       "lats"
     ],
@@ -4545,7 +4545,7 @@
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
-    "equipment": "barbell",
+    "equipment": "e-z curl bar",
     "primaryMuscles": [
       "biceps"
     ],
@@ -5228,7 +5228,7 @@
     "force": "push",
     "level": "beginner",
     "mechanic": "isolation",
-    "equipment": "barbell",
+    "equipment": "e-z curl bar",
     "primaryMuscles": [
       "triceps"
     ],
@@ -11379,7 +11379,7 @@
     "force": "push",
     "level": "intermediate",
     "mechanic": "isolation",
-    "equipment": "e-z curl bar",
+    "equipment": "barbell",
     "primaryMuscles": [
       "triceps"
     ],
@@ -15184,7 +15184,7 @@
     "force": "pull",
     "level": "intermediate",
     "mechanic": "isolation",
-    "equipment": "e-z curl bar",
+    "equipment": "barbell",
     "primaryMuscles": [
       "biceps"
     ],
@@ -16045,7 +16045,7 @@
     "force": "pull",
     "level": "beginner",
     "mechanic": "isolation",
-    "equipment": "other",
+    "equipment": "bands",
     "primaryMuscles": [
       "hamstrings"
     ],
@@ -17981,7 +17981,7 @@
     "force": "push",
     "level": "beginner",
     "mechanic": "isolation",
-    "equipment": "barbell",
+    "equipment": "machine",
     "primaryMuscles": [
       "shoulders"
     ],
