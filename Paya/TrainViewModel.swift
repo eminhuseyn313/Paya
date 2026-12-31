@@ -3036,8 +3036,14 @@ class TrainViewModel {
             orderIndex += 1
         }
 
-        try? context.save()
-        ActiveSessionStore.clear()
+        // QA Dec 31: the crash-recovery copy was cleared even when the save failed, so a failed
+        // save lost the whole workout. Now it is cleared only after the workout is really saved.
+        do {
+            try context.save()
+            ActiveSessionStore.clear()
+        } catch {
+            DebugLog.log("session", "Workout save failed, recovery copy kept: \(error.localizedDescription)")
+        }
 
         completedSession = session
         showCompletionSheet = true
@@ -3147,8 +3153,8 @@ class TrainViewModel {
         guard let snapshot = ActiveSessionStore.load() else { return false }
         coachContext = context
 
-        // Verify the snapshot isn't stale (> 6 hours old)
-        guard Date().timeIntervalSince(snapshot.startTime) < 6 * 3600 else {
+        // Verify the snapshot isn't stale (6 h empty, 24 h with logged sets: QA Dec 31)
+        guard Date().timeIntervalSince(snapshot.startTime) < snapshot.restoreWindow else {
             ActiveSessionStore.clear()
             return false
         }

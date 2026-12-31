@@ -32,6 +32,10 @@ enum OneTimeDataFixes {
     private static func addGymSession25Dec(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: gymKey) else { return }
         UserDefaults.standard.set(true, forKey: gymKey)
+        // QA Dec 31: this was the owner's own workout, but it was added on EVERY new install, so a
+        // new user (and App Review) opened Paya to a 75-min workout they never did. A phone with no
+        // workout history is a new install: skip it there (the owner's phone already has it).
+        guard ((try? context.fetchCount(FetchDescriptor<TrainingSession>())) ?? 0) > 0 else { return }
         guard let sid = UUID(uuidString: sessionId) else { return }
         let existing = (try? context.fetch(FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.id == sid }))) ?? []
         guard existing.isEmpty else { return }

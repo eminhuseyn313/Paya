@@ -31,6 +31,11 @@ extension Notification.Name {
 // and avoids the risk of SwiftData model version conflicts.
 
 nonisolated struct ActiveSessionSnapshot: Codable {
+    /// QA Dec 31: a workout with logged sets used to be thrown away (sets and all) once it was 6 h old.
+    /// Now it is kept for 24 h so the person can still finish and save it; an empty one still expires at 6 h.
+    var restoreWindow: TimeInterval {
+        exercises.contains { $0.sets.contains { $0.isCompleted } } ? 24 * 3600 : 6 * 3600
+    }
     let sessionTypeCode: String     // e.g. "A", "B", "C"
     let sessionLabel: String        // e.g. "Push/Pull/Legs + Arms"
     let startTime: Date

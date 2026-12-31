@@ -142,7 +142,7 @@ struct ContentView: View {
             // so the FloatingSessionBar appears even before the user opens
             // the Train tab (where full VM restoration happens).
             if let snapshot = ActiveSessionStore.load(),
-               Date().timeIntervalSince(snapshot.startTime) < 6 * 3600 {
+               Date().timeIntervalSince(snapshot.startTime) < snapshot.restoreWindow {
                 appState.isSessionActive = true
                 appState.sessionStartTime = snapshot.startTime
                 appState.isSessionPaused = snapshot.isPaused
