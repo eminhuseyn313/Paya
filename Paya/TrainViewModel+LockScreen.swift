@@ -44,6 +44,16 @@ extension TrainViewModel {
         pushWatchSnapshot()
     }
 
+    /// QA Dec 31: logs every waiting Lock Screen "Log set" tap (see PendingLockScreenSets).
+    /// Taps from before this workout started are dropped; with no workout open they are all dropped.
+    func applyPendingLockScreenSets(profile: UserProfile) {
+        let taps = PendingLockScreenSets.takeAll()
+        guard isSessionActive, let start = sessionStartTime else { return }
+        for tap in taps where tap >= start {
+            logNextSetFromActivity(profile: profile)
+        }
+    }
+
     func skipRestFromActivity() {
         guard isSessionActive, RestTimerManager.shared.isActive else { return }
         RestTimerManager.shared.skip()

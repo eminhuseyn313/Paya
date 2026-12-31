@@ -151,6 +151,8 @@ struct SessionSummaryData {
             return s.e1RMKg
         }
         var out: [PR] = []
+        // QA Dec 31: compare only with the same person's earlier workouts (was every profile's).
+        let owner = session.profileId ?? ActiveProfile.id
         for ex in session.exercises {
             let exId = ex.exerciseId
             let desc = FetchDescriptor<ExerciseLog>(predicate: #Predicate<ExerciseLog> { $0.exerciseId == exId })
@@ -158,7 +160,8 @@ struct SessionSummaryData {
             // Best e1RM of each earlier session; a lone typo (>1.6x the next best) is ignored.
             var tops: [Double] = []
             for log in logs {
-                guard let s = log.session, s.id != session.id, s.date < session.date, s.isCompleted else { continue }
+                guard let s = log.session, s.id != session.id, s.date < session.date, s.isCompleted,
+                      s.profileId == owner else { continue }
                 if let t = log.sets.compactMap(e1rm).max() { tops.append(t) }
             }
             tops.sort(by: >)

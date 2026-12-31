@@ -1461,6 +1461,8 @@ private struct LogSetPage: View {
                             setSummary: setSummary)
                 }
                 }
+            } else if wc.allSetsDone {
+                allDoneContent   // QA Dec 31: every set logged, workout still open until End / Finish
             } else {
                 logContent
             }
@@ -1898,7 +1900,34 @@ private struct LogSetPage: View {
     }
 
     /// The Log Set action (moved here unchanged so N1 auto-log can call it too).
+    /// QA Dec 31: shown when the phone says every set is logged. The workout keeps running (heart rate,
+    /// Health) until the person ends it here or taps Finish on the phone.
+    private var allDoneContent: some View {
+        VStack(spacing: 8) {
+            Spacer(minLength: 0)
+            Image(systemName: "checkmark.circle.fill")
+                .font(.pulse(size: 28))
+                .foregroundColor(WatchPulse.positive)
+                .accessibilityHidden(true)
+            Text(String(localized: "All sets done"))
+                .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                .foregroundColor(WatchPulse.textPrimary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Button(String(localized: "End & Save")) {
+                WKInterfaceDevice.current().play(.stop)
+                wc.endSession()
+            }
+            .buttonStyle(.payaWatch(WatchPulse.positive))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     private func logCurrentSet() {
+            // QA Dec 31: nothing is left to log once the phone says all sets are done.
+            guard !wc.allSetsDone else { return }
             WKInterfaceDevice.current().play(.success)
             let recovery = workout.currentRecovery
             let actualWeightKg = (weight / factor * 100).rounded() / 100

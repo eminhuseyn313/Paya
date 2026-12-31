@@ -7,7 +7,19 @@ import SwiftData
 /// to the app's body artwork when they have none, with a small "+ Öz şəklini qoy" chip under the body.
 struct HomeBodyHero: View {
     @Environment(AppState.self) private var appState
-    @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
+    // QA Dec 31: only the active profile's workouts of the last 60 days (Home shows this week, today and
+    // muscle recovery of a few days). The filter is rebuilt each time Home re-creates this view, which it
+    // does after a profile switch (syncFromPersonProfile bumps dataRefreshTrigger).
+    @Query(filter: HomeBodyHero.activeProfileRecent(), sort: \TrainingSession.date, order: .reverse)
+    private var sessions: [TrainingSession]
+
+    /// QA Dec 31: values captured in local lets first, same profile filter as the other fetches in the app.
+    private static func activeProfileRecent() -> Predicate<TrainingSession> {
+        let pid = ActiveProfile.id
+        let cal = Calendar.current
+        let from = cal.date(byAdding: .day, value: -60, to: cal.startOfDay(for: .now)) ?? .distantPast
+        return #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= from }
+    }
     @State private var mode: Mode = .week
     @State private var front = true
     @State private var picked: BodyRegion?

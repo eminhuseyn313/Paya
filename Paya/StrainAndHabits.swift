@@ -98,8 +98,9 @@ struct StrainCard: View {
         }
         .onAppear {
             let since = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+            let pid = ActiveProfile.id   // QA Dec 31: only the active profile's workouts count as its effort
             let sessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
-                predicate: #Predicate { $0.date >= since }))) ?? []
+                predicate: #Predicate { $0.date >= since && $0.profileId == pid }))) ?? []
             result = StrainEngine.today(sessions: sessions, readiness: readiness)
         }
     }

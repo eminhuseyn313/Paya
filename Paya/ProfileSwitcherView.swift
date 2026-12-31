@@ -84,7 +84,9 @@ struct ProfileSwitcherView: View {
                     }
                     .buttonStyle(PulsePress())
 
-                    Text("Data scoping per profile arrives in the next update — right now profiles share training days and logs.")
+                    // QA Dec 31: honest present-tense line — workouts, training days, food, water, weight and
+                    // check-ins are filtered by profileId; Apple Health reads the phone owner's Health data.
+                    Text(Tr.t("Workouts, training days, food and check-ins are kept per profile. Apple Health data belongs to this phone's owner."))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)

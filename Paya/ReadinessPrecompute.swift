@@ -196,6 +196,11 @@ enum ReadinessPrecompute {
     /// made from missing data (locked phone, Health not allowed, nothing recorded).
     static func run() async {
         guard !running, Date().timeIntervalSince(lastRun) > 10 * 60 else { return }
+        // QA Dec 31: claim the run BEFORE the first await. The 3 Health observers fire together at
+        // launch; with the flag set after an await, all three passed the guard and worked it out 3 times.
+        running = true
+        var didRun = false
+        defer { running = false; if didRun { lastRun = .now } }
         // Never add load in the middle of a workout.
         guard !ActiveSessionStore.hasPendingSession else { return }
         // A locked phone can't read Health data: every value would come back empty.
@@ -206,8 +211,7 @@ enum ReadinessPrecompute {
               let status = try? await healthStore.statusForAuthorizationRequest(toShare: [], read: [hrv]),
               status == .unnecessary else { return }
 
-        running = true
-        defer { running = false; lastRun = .now }
+        didRun = true
 
         let app = liveAppState
         let context = ModelContext(SharedModelContainer.shared)

@@ -182,7 +182,7 @@ final class SupabaseClient {
         // Confirmation required — store the email so we can show it in
         // the "check your inbox" state.
         pendingConfirmationEmail = email
-        markPendingAuthFlow()
+        markPendingAuthFlow(email: email)
         return false  // confirmation email sent
     }
 
@@ -230,7 +230,7 @@ final class SupabaseClient {
             throw SyncError.auth(authErr?.message ?? Tr.f("Password reset failed (%lld)", http.statusCode))
         }
         // Success — Supabase sends the email. No token in response.
-        markPendingAuthFlow()
+        markPendingAuthFlow(email: email)
     }
 
     /// Update the user's password (requires a valid access token — e.g.
@@ -515,7 +515,7 @@ final class SupabaseClient {
            let refresh = params["refresh_token"] {
             // S-02: ask the server who this token belongs to BEFORE storing
             // anything or changing any state. Nothing is trusted from the JWT.
-            guard let verified = await verifyTokenWithServer(access) else {
+            guard let verified = await verifyTokenWithServer(access), belongsToPendingFlow(verified.email) else {
                 syncError = Tr.t("Failed to verify email confirmation")
                 return
             }
@@ -535,11 +535,22 @@ final class SupabaseClient {
         guard let t = UserDefaults.standard.object(forKey: Self.pendingFlowKey) as? Date else { return false }
         return Date().timeIntervalSince(t) < 24 * 3600
     }
-    private func markPendingAuthFlow() {
+    /// QA Dec 31 (security review): the link must belong to the email this phone asked about. Before,
+    /// any app could open paya://auth/callback with someone else's valid token during the 24 h window
+    /// and sign this phone into that other account.
+    private static let pendingEmailKey = "paya_pending_auth_email"
+    private func markPendingAuthFlow(email: String) {
         UserDefaults.standard.set(Date(), forKey: Self.pendingFlowKey)
+        UserDefaults.standard.set(email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), forKey: Self.pendingEmailKey)
     }
     private func clearPendingAuthFlow() {
         UserDefaults.standard.removeObject(forKey: Self.pendingFlowKey)
+        UserDefaults.standard.removeObject(forKey: Self.pendingEmailKey)
+    }
+    private func belongsToPendingFlow(_ email: String?) -> Bool {
+        guard let want = UserDefaults.standard.string(forKey: Self.pendingEmailKey), !want.isEmpty,
+              let got = email?.lowercased(), !got.isEmpty else { return false }
+        return want == got
     }
 
     /// GET /auth/v1/user with the candidate token. Returns the user only if
@@ -569,7 +580,8 @@ final class SupabaseClient {
 
         guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse, http.statusCode < 400,
-              let auth = try? decoder.decode(AuthResponse.self, from: data) else {
+              let auth = try? decoder.decode(AuthResponse.self, from: data),
+              belongsToPendingFlow(auth.user.email) else {   // QA Dec 31: same check as the token link
             syncError = Tr.t("Failed to verify email confirmation")
             return
         }

@@ -121,9 +121,11 @@ struct PulseTrainView: View {
         // Everything is logged: finish in one tap instead of asking "are you sure?" first.
         // The confirmation sheet stays for sessions that still have unfinished sets.
         if allVisibleDone(vm, visible) {
-            vm.completeSession(context: modelContext)
-            Haptics.success()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCelebration = true }
+            // QA Dec 31: celebrate only a workout that was really saved (0 sets = discarded, nothing saved).
+            if vm.completeSession(context: modelContext) {
+                Haptics.success()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCelebration = true }
+            }
         } else {
             showCompleteSheet = true
         }
@@ -491,10 +493,15 @@ struct PulseTrainView: View {
                     CompleteSessionSheet(
                         vm: vm,
                         onConfirm: {
-                            vm.completeSession(context: modelContext)
+                            let saved = vm.completeSession(context: modelContext)
                             showCompleteSheet = false
-                            Haptics.success()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCelebration = true }
+                            // QA Dec 31: 0 completed sets = discarded (nothing saved), so no celebration.
+                            if saved {
+                                Haptics.success()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCelebration = true }
+                            } else {
+                                Haptics.warning()
+                            }
                         },
                         onCancel: { showCompleteSheet = false }
                     )
@@ -728,7 +735,8 @@ struct PulseTrainView: View {
             if let vm, !vm.isSessionActive { vm.reloadDays(context: modelContext) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .payaLogNextSetFromActivity)) { _ in
-            vm?.logNextSetFromActivity(profile: appState.profile)
+            // QA Dec 31: the intent writes each tap down first; this logs every waiting tap (usually one).
+            vm?.applyPendingLockScreenSets(profile: appState.profile)
         }
         .lockScreenSetControls(vm)   // backlog wave 1: lock screen -/+, +15 s, Skip
         .onReceive(NotificationCenter.default.publisher(for: .payaWillBackground)) { _ in
@@ -751,6 +759,10 @@ struct PulseTrainView: View {
             if coachProfile == nil { coachProfile = ProfileStore.current(context: modelContext) }
             hasTodaysMobilityCheckIn = MobilityStore.todaysCheckIn(context: modelContext) != nil
             let viewModel = vm
+            // QA Dec 31: Lock Screen taps made while the app was killed / not on Train are logged now,
+            // after the restore above. Setting onSetLogged (and onEndSessionRequested below) also
+            // applies Watch sets and a Watch End that were parked by WatchSessionManager.
+            vm?.applyPendingLockScreenSets(profile: appState.profile)
             WatchSessionManager.shared.onSetLogged = { [weak viewModel] w, r in viewModel?.logSetFromWatch(weightKg: w, reps: r, context: modelContext) }
             if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.sessionTitle, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
             WatchSessionManager.shared.onAddWarmupsRequested = { [weak viewModel] in viewModel?.addWarmupsFromWatch() }
@@ -778,7 +790,8 @@ struct PulseTrainView: View {
             }
             WatchSessionManager.shared.onEndSessionRequested = { [weak viewModel] in
                 guard let viewModel, viewModel.isSessionActive else { return }
-                viewModel.completeSession(context: modelContext)
+                // QA Dec 31: Watch End with 0 completed sets discards (nothing saved): no celebration then.
+                guard viewModel.completeSession(context: modelContext) else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     showCelebration = true
                 }

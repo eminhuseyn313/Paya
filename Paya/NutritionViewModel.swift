@@ -189,7 +189,7 @@ class NutritionViewModel {
             servingSizeGrams = product.servingSize ?? 100
             showScannedProductSheet = true
         } else {
-            lookupError = "Product not found — try scanning again or search manually"
+            lookupError = Tr.t("Product not found — try scanning again or search manually")   // QA Dec 31: was raw English
         }
     }
 

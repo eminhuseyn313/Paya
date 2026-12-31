@@ -18,8 +18,30 @@ struct LogNextSetIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         await MainActor.run {
+            // QA Dec 31: if the app was killed, the Train screen is not listening yet. The tap is
+            // written down first, and the Train screen logs it once it has restored the workout.
+            PendingLockScreenSets.add()
             NotificationCenter.default.post(name: .payaLogNextSetFromActivity, object: nil)
         }
         return .result()
+    }
+}
+
+/// QA Dec 31: Lock Screen "Log set" taps waiting for the Train screen (kept in UserDefaults, so a tap
+/// made while the app was killed or opened on Home is not lost). The Train screen takes them all.
+enum PendingLockScreenSets {
+    private static let key = "paya_pending_lock_screen_sets"
+
+    static func add() {
+        var list = (UserDefaults.standard.array(forKey: key) as? [Double]) ?? []
+        list.append(Date().timeIntervalSince1970)
+        UserDefaults.standard.set(Array(list.suffix(50)), forKey: key)
+    }
+
+    /// Removes and returns the waiting taps, oldest first.
+    static func takeAll() -> [Date] {
+        guard let list = UserDefaults.standard.array(forKey: key) as? [Double], !list.isEmpty else { return [] }
+        UserDefaults.standard.removeObject(forKey: key)
+        return list.sorted().map { Date(timeIntervalSince1970: $0) }
     }
 }

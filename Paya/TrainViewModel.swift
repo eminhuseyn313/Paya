@@ -2355,8 +2355,11 @@ class TrainViewModel {
     }
 
     func resumeSession() {
-        guard isSessionActive, isSessionPaused, let pauseStart = pauseStartTime else { return }
-        pausedElapsed += Date().timeIntervalSince(pauseStart)
+        // QA Dec 31: a pause restored after the app was killed had no start time, so Resume did nothing.
+        // Without a start time we still resume (the unknown paused gap is simply not subtracted).
+        guard isSessionActive, isSessionPaused else { return }
+        let pauseStart = pauseStartTime ?? Date()
+        pausedElapsed += max(0, Date().timeIntervalSince(pauseStart))
         pauseStartTime = nil
         isSessionPaused = false
         appStateRef?.isSessionPaused = false
@@ -2484,12 +2487,18 @@ class TrainViewModel {
     @ObservationIgnored private var watchPushScheduled = false
 
     private func pushWatchSnapshotNow() {
-        guard isSessionActive,
-              let current = activeExerciseForDisplay(),
-              let exercise = effectiveExercises.first(where: { $0.id == current.exerciseId }),
-              let state = exerciseStates[current.exerciseId] else {
+        guard isSessionActive else {
             WatchSessionManager.shared.pushSessionSnapshot(nil)
             LiveActivityManager.shared.end()
+            return
+        }
+        guard let current = activeExerciseForDisplay(),
+              let exercise = effectiveExercises.first(where: { $0.id == current.exerciseId }),
+              let state = exerciseStates[current.exerciseId] else {
+            // QA Dec 31: ticking the last set used to send "no session", so the Watch ended (and saved
+            // its Health workout) and the lock screen card closed before the user tapped Finish.
+            // While the workout is still open, say "all sets done" instead; Finish / End sends "no session".
+            pushAllSetsDoneSnapshot()
             return
         }
         let workingSets = exerciseStates.values.flatMap { $0.sets }.filter { $0.isCompleted && !$0.isWarmup }
@@ -2558,6 +2567,67 @@ class TrainViewModel {
                 : nil
         )
         if let e = lockScreenEffort() { activityState.effortRaw = e.raw; activityState.effortBPM = e.bpm }   // backlog wave 5 · 1B
+        if LiveActivityManager.shared.isRunning {
+            LiveActivityManager.shared.update(activityState)
+        } else {
+            LiveActivityManager.shared.start(sessionLabel: sessionTitle, colorHex: selectedDay.colorHex, initialState: activityState)
+        }
+    }
+
+    /// QA Dec 31: every set is ticked but the workout is still open. Keeps the Watch workout and the
+    /// lock screen card alive (rest countdown included) until Finish / End.
+    private func pushAllSetsDoneSnapshot() {
+        let restTimer = RestTimerManager.shared
+        let restEndDate = restTimer.isActive ? restTimer.deadline : nil
+        let restTotalSeconds = restTimer.isActive ? restTimer.totalSeconds : nil
+        let workingSets = exerciseStates.values.flatMap { $0.sets }.filter { $0.isCompleted && !$0.isWarmup }
+        let completedExercises = effectiveExercises.filter { exerciseStates[$0.id]?.allSetsCompleted == true }.count
+        let totalSets = exerciseStates.values.reduce(0) { $0 + $1.sets.count }
+        let doneText = Tr.t("All sets done")
+        let setCountText = "\(totalCompletedSets)/\(totalSets)"   // numbers only; the lock screen shows it as "8/8"
+        let exerciseProgress = Tr.f("%lld of %lld exercises", completedExercises, effectiveExercises.count)
+        // The exercise of the newest logged set, so a record banner for that last set still shows on the Watch.
+        let lastLoggedId = exerciseStates.values
+            .compactMap { st -> (String, Date)? in st.sets.compactMap(\.completedAt).max().map { (st.id, $0) } }
+            .max { $0.1 < $1.1 }?.0 ?? ""
+
+        var snapshot = WatchSessionSnapshot(
+            exerciseName: doneText,
+            setLabel: setCountText,
+            suggestedWeightKg: 0,
+            suggestedReps: 0,
+            sessionLabel: sessionTitle,
+            colorHex: selectedDay.colorHex,
+            measurementRaw: "timed",   // hides the weight / rep controls on the Watch
+            exerciseProgress: exerciseProgress,
+            restEndDate: restEndDate,
+            restTotalSeconds: restTotalSeconds
+        )
+        snapshot.setsCompleted = workingSets.count
+        snapshot.volumeKg = totalSessionVolume
+        snapshot.isFlareDay = isFlareDay
+        snapshot.flareEnabled = appStateRef?.flareEngineEnabled ?? false
+        snapshot.exerciseId = lastLoggedId
+        snapshot.exerciseList = orderedExercises.map { ex in
+            let st = exerciseStates[ex.id]
+            return ["id": ex.id, "name": ex.name,
+                    "done": st?.completedSetsCount ?? 0, "total": st?.sets.count ?? 0]
+        }
+        snapshot.allSetsDone = true
+        WatchSessionManager.shared.pushSessionSnapshot(snapshot)
+
+        let activityState = PayaSessionActivityAttributes.ContentState(
+            exerciseName: doneText,
+            setLabel: setCountText,
+            exerciseProgress: exerciseProgress,
+            restEndDate: restEndDate,
+            restTotalSeconds: restTotalSeconds,
+            weightKg: nil,
+            reps: nil,
+            measurementRaw: "timed",
+            useLbs: appStateRef?.profile.prefersLbs ?? false,
+            sideText: nil
+        )
         if LiveActivityManager.shared.isRunning {
             LiveActivityManager.shared.update(activityState)
         } else {
@@ -2722,8 +2792,10 @@ class TrainViewModel {
         }
         let descriptor = FetchDescriptor<ExerciseLog>(predicate: #Predicate<ExerciseLog> { $0.exerciseId == exerciseId })
         let logs = (try? context.fetch(descriptor)) ?? []
+        // QA Dec 31: only this person's own lifts count (records were compared across profiles).
+        let pid = ActiveProfile.id
         var best = 0.0
-        for log in logs {
+        for log in logs where log.session?.profileId == pid {
             for s in log.sets where s.isCompleted && !s.isWarmUp && s.reps > 0 && s.reps <= 12 {
                 best = max(best, s.e1RMKg)
             }
@@ -2925,16 +2997,45 @@ class TrainViewModel {
         resolvedHR = series
     }
 
-    func completeSession(context: ModelContext) {
+    /// Returns true when a workout was saved (QA Dec 31: false when nothing was saved, so callers
+    /// don't show the celebration).
+    @discardableResult
+    func completeSession(context: ModelContext) -> Bool {
         // Dec 30: after an empty workout, the day's own plan comes back.
         defer { if isEmptyWorkout { isEmptyWorkout = false; buildExerciseStates(context: context) } }
         BehaviourLog.record("workoutFinish", "session")
         // Re-entry guard: the finish button, the confirm sheet and the watch "end" signal all
         // call this. A second call used to insert a second copy of the same workout, which
         // doubled every count, total and calorie number downstream.
-        guard isSessionActive, !isFinishingSession else { return }
+        guard isSessionActive, !isFinishingSession else { return false }
         isFinishingSession = true
         defer { isFinishingSession = false }
+        // QA Dec 31: a workout with no completed set was saved and counted toward streak / week.
+        // Finishing it now takes the same path as Discard: nothing is saved.
+        guard exerciseStates.values.contains(where: { $0.completedSetsCount > 0 }) else {
+            DebugLog.log("session", "Finish with 0 completed sets: discarded, nothing saved")
+            completedSession = nil
+            if let appState = appStateRef {
+                discardSession(appState: appState)
+            } else {
+                // No AppState link (should not happen): close the session the same way Discard does.
+                ActiveSessionStore.clear()
+                isSessionActive = false
+                isSessionPaused = false
+                sessionStartTime = nil
+                pausedElapsed = 0
+                pauseStartTime = nil
+                RestTimerManager.shared.stop()
+                HRSampleBuffer.shared.stopSampling()
+                HRSampleBuffer.shared.clearSessionSamples()
+                LiveHRManager.shared.stopHealthKitFallback()
+                PhoneWorkoutHR.shared.stop()
+                WatchSessionManager.shared.pushSessionSnapshot(nil)
+                LiveActivityManager.shared.end()
+                FocusModeManager.shared.disableShield()
+            }
+            return false
+        }
         // Was missing entirely — only discardSession() stopped the rest
         // timer, so finishing a session while a rest countdown was still
         // running (a very normal thing to do — the last set's rest doesn't
@@ -3082,6 +3183,7 @@ class TrainViewModel {
                 }
             }
         }
+        return true   // QA Dec 31
     }
 
     // MARK: - Session Persistence
@@ -3131,7 +3233,8 @@ class TrainViewModel {
             isPaused: isSessionPaused,
             isSimpleMode: isSimpleMode,
             isFlareDay: isFlareDay,
-            exercises: exerciseSnapshots
+            exercises: exerciseSnapshots,
+            pauseStartedAt: isSessionPaused ? pauseStartTime : nil   // QA Dec 31: so Resume works after a restart
         )
     }
 
@@ -3194,6 +3297,8 @@ class TrainViewModel {
         isSimpleMode = snapshot.isSimpleMode
         sessionStartTime = snapshot.startTime
         pausedElapsed = snapshot.pausedElapsed
+        // QA Dec 31: bring back when the pause began (older saves don't have it: count the pause from now).
+        pauseStartTime = snapshot.isPaused ? (snapshot.pauseStartedAt ?? Date()) : nil
         isFlareDay = snapshot.isFlareDay
         appStateRef = appState
 

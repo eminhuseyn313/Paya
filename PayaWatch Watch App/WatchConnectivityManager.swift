@@ -18,6 +18,9 @@ final class WatchConnectivityManager: NSObject {
     static let shared = WatchConnectivityManager()
 
     var sessionActive: Bool = false
+    /// QA Dec 31: the phone says every set is ticked but the workout is still open (not finished yet).
+    /// The workout keeps running here until End on the Watch or Finish on the phone.
+    var allSetsDone: Bool = false
     var exerciseName: String = ""
     var setLabel: String = ""
     var suggestedWeightKg: Double = 20
@@ -488,6 +491,7 @@ final class WatchConnectivityManager: NSObject {
         if let active = context["sessionActive"] as? Bool {
             sessionActive = active
         }
+        allSetsDone = sessionActive && (context["allSetsDone"] as? Bool ?? false)   // QA Dec 31
 
         // Start/stop HR workout session based on phone's training state
         if sessionActive && !wasActive {

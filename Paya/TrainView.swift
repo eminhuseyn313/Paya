@@ -811,7 +811,8 @@ struct CompleteSessionSheet: View {
 
                         VStack(spacing: 10) {
                             Button(action: onConfirm) {
-                                Text("Complete & Save")
+                                // QA Dec 31: with no set completed nothing is saved, so the button says so.
+                                Text(vm.totalCompletedSets == 0 ? Tr.t("End without saving") : Tr.t("Complete & Save"))
                                     .font(.pulse(size: 17, weight: .bold, design: .rounded))
                                     .foregroundColor(Pulse.onFill)
                                     .frame(maxWidth: .infinity)

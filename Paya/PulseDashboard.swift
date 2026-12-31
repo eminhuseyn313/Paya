@@ -45,6 +45,8 @@ struct PulseDashboardView: View {
     @Query private var notificationRecords: [NotificationRecord]
     @Binding var selectedTab: Int
     @State private var lastLoadTime: Date = .distantPast
+    /// QA Dec 31: the profile Home last loaded for; a different one skips the 15 s / 5 min throttles.
+    @State private var loadedProfileKey: String? = nil
     @State private var hasAppeared = false
     @State private var todayTrainingDay: DaySnapshot? = nil
     @State private var showWaterSheet = false
@@ -435,7 +437,7 @@ struct PulseDashboardView: View {
                   value: "\(Int(protein))", progress: protein / proteinTarget,
                   tint: Pulse.nutrition, action: { ringKind = HomeRingKind(id: "protein") }),
             .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
-                  value: num1(water / 1000), progress: water / 2500,
+                  value: num1(water / 1000), progress: water / waterGoalMl,   // QA Dec 31: the user's goal, not 2.5 L
                   tint: Pulse.hydration,
                   // Owner (22 Dec): one tap adds 250 ml again; the water details stay on long press.
                   action: {
@@ -448,6 +450,9 @@ struct PulseDashboardView: View {
                   tint: Pulse.positive, action: { ringKind = HomeRingKind(id: "steps") })
         ])
     }
+
+    /// QA Dec 31: the user's daily water goal in ml (never 0, so progress never divides by zero).
+    private var waterGoalMl: Double { Double(max(250, WaterStore.dailyTargetMl)) }
 
     /// Home B column: Hazırlıq, Yuxu, Məşq, Zülal, Su, Addım. Same taps as the rings; sleep opens Sağlamlıq.
     private var homeStatColumn: some View {
@@ -478,7 +483,8 @@ struct PulseDashboardView: View {
                   progress: protein / proteinTarget, tint: Pulse.nutrition,
                   action: { ringKind = HomeRingKind(id: "protein") }),
             .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
-                  value: num1(water / 1000), sub: "/ " + num1(2.5) + " L", progress: water / 2500, tint: Pulse.hydration,
+                  // QA Dec 31: the user's goal (WaterStore.dailyTargetMl, same as Qida and Sağlamlıq), not 2.5 L.
+                  value: num1(water / 1000), sub: "/ " + num1(waterGoalMl / 1000) + " L", progress: water / waterGoalMl, tint: Pulse.hydration,
                   // Owner (22 Dec): one tap adds 250 ml; details on long press.
                   action: {
                       waterTodayMl = WaterStore.addWater(250, context: modelContext)
@@ -533,8 +539,11 @@ struct PulseDashboardView: View {
                             actionTitle: Tr.t("Add food"), action: { showFoodQuickPicker = true })
         case "water":
             RingDetailSheet(title: Tr.t("Water"), icon: "drop.fill", tint: Pulse.hydration,
-                            value: num1(water / 1000), unit: Tr.t("litres"), progress: water / 2500,
-                            line: Tr.t("About 2.5 litres a day keeps energy steady."),
+                            value: num1(water / 1000), unit: Tr.t("litres"), progress: water / waterGoalMl,
+                            // QA Dec 31: names the user's own goal; the old sentence stays for the 2.5 L default.
+                            line: WaterStore.dailyTargetMl == 2500
+                                ? Tr.t("About 2.5 litres a day keeps energy steady.")
+                                : Tr.f("About %@ litres a day keeps energy steady.", num1(waterGoalMl / 1000)),
                             actionTitle: Tr.t("Add 250 ml"), action: {
                                 waterTodayMl = WaterStore.addWater(250, context: modelContext)
                                 appState.dataRefreshTrigger = UUID()
@@ -1189,8 +1198,14 @@ struct PulseDashboardView: View {
         }
     }
 
-    private func loadData(force: Bool = false) {
+    private func loadData(force forceRequested: Bool = false) {
         let now = Date()
+        // QA Dec 31: a profile switch (ProfileSwitcherView / Settings → syncFromPersonProfile bumps
+        // dataRefreshTrigger) must reload Home and rebuild the verdict at once, not after 15 s / 5 min.
+        let profileKey = ActiveProfile.id?.uuidString ?? "none"
+        let profileChanged = loadedProfileKey.map { $0 != profileKey } ?? false
+        loadedProfileKey = profileKey
+        let force = forceRequested || profileChanged
         guard force || now.timeIntervalSince(lastLoadTime) > 15 else { return }
         lastLoadTime = now
         // The verdict is rebuilt at most every 5 minutes (or after a check-in): opening the app twice shows the same number.
@@ -1281,8 +1296,9 @@ struct PulseDashboardView: View {
                     watchSleepScore = sc
                 }
                 let effortSince = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+                let effortPid = ActiveProfile.id   // QA Dec 31: only this profile's workouts
                 let effortSessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
-                    predicate: #Predicate { $0.date >= effortSince }))) ?? []
+                    predicate: #Predicate { $0.date >= effortSince && $0.profileId == effortPid }))) ?? []
                 let watchEffort = StrainEngine.today(sessions: effortSessions, readiness: readiness.score).score
                 // Dec 30 (Watch audit): the watch shows the SAME Hazırlıq number and advice as the phone
                 // (it used to get the engine's raw score and its own sentence, so the two could disagree).

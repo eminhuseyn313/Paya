@@ -98141,6 +98141,50 @@
           }
         }
       }
+    },
+    "Workouts, training days, food and check-ins are kept per profile. Apple Health data belongs to this phone's owner." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşqlər, məşq günləri, qida və gündəlik yoxlamalar hər profil üçün ayrıca saxlanılır. Apple Health məlumatları bu telefonun sahibinə aiddir."
+          }
+        }
+      }
+    },
+    "Product not found — try scanning again or search manually" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məhsul tapılmadı — yenidən skan et və ya əl ilə axtar"
+          }
+        }
+      }
+    },
+    "About %@ litres a day keeps energy steady." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündə təxminən %@ litr enerjini sabit saxlayır."
+          }
+        }
+      }
+    },
+    "End without saving" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yadda saxlamadan bitir"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

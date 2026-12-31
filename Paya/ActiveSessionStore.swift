@@ -44,6 +44,8 @@ nonisolated struct ActiveSessionSnapshot: Codable {
     let isSimpleMode: Bool
     let isFlareDay: Bool
     let exercises: [ExerciseSnapshot]
+    /// QA Dec 31: when the current pause began. Optional so a session saved by an older build still restores.
+    var pauseStartedAt: Date? = nil
 
     nonisolated struct ExerciseSnapshot: Codable {
         let id: String

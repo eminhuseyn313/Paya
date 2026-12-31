@@ -89,6 +89,9 @@ class DashboardViewModel {
         }
     }
 
+    /// QA Dec 31: which profile the numbers above were loaded for (nil = nothing loaded yet).
+    @ObservationIgnored private var loadedProfileKey: String? = nil
+
     // MARK: - Load
 
     func load(context: ModelContext) {
@@ -99,6 +102,22 @@ class DashboardViewModel {
         let today = calendar.startOfDay(for: Date())
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         let weightPid = ActiveProfile.id
+
+        // QA Dec 31: after a profile switch, clear what only the old profile had, so a value that
+        // the new profile lacks (manual weight, readiness, check-in) does not linger from the other person.
+        let profileKey = weightPid?.uuidString ?? "none"
+        if let loadedProfileKey, loadedProfileKey != profileKey {
+            latestWeight = nil
+            latestWeightDate = nil
+            latestWeightSource = .none
+            readiness = nil
+            recoveryScore = nil
+            hasCheckedInToday = false
+            flareAssessment = nil
+            flareForecast = nil
+            weeklyInsight = nil
+        }
+        loadedProfileKey = profileKey
 
         // The dashboard only displays today's logs. Keep history out of these fetches.
         let nDescriptor = FetchDescriptor<NutritionLog>(
@@ -181,7 +200,13 @@ class DashboardViewModel {
         if !manager.isAuthorized {
             // The system Health sheet only appears after the in-app primer was
             // accepted (see PulseDashboard) — never as a cold prompt.
-            guard UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else { return }
+            guard UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else {
+                // QA Dec 31: without Apple Health the check-in still counts — the "Start your day"
+                // card hides and readiness is worked out from the check-in (and training) alone.
+                // No HealthKit permission is asked here.
+                loadCheckInAndReadinessWithoutHealth(context: context)
+                return
+            }
             await manager.requestAuthorization()
         }
 
@@ -241,6 +266,21 @@ class DashboardViewModel {
             predicate: #Predicate { $0.date >= todayStart && $0.profileId == pid }
         )
         hasCheckedInToday = !((try? context.fetch(checkInDescriptor)) ?? []).isEmpty
+    }
+
+    /// QA Dec 31: the part of `loadAppleHealthData` that needs no HealthKit — today's check-in and
+    /// readiness from the inputs Paya keeps itself (check-in, training load, variety).
+    /// ReadinessEngine skips the HRV / resting HR / sleep inputs when there is no reading.
+    private func loadCheckInAndReadinessWithoutHealth(context: ModelContext) {
+        let pid = ActiveProfile.id
+        let todayStart = Calendar.current.startOfDay(for: .now)
+        let checkInDescriptor = FetchDescriptor<DailyCheckIn>(
+            predicate: #Predicate { $0.date >= todayStart && $0.profileId == pid }
+        )
+        hasCheckedInToday = !((try? context.fetch(checkInDescriptor)) ?? []).isEmpty
+        let report = ReadinessEngine.compute(store: BiometricStore.shared, context: context)
+        readiness = report
+        recoveryScore = report?.score
     }
 
     // MARK: - Flare assessment

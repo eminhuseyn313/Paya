@@ -42,6 +42,9 @@ struct WatchSessionSnapshot {
     var sideNote: String? = nil
     /// What the weight number means for this exercise: "per hand", "total on bar", "stack" ... nil when obvious.
     var loadHint: String? = nil
+    /// QA Dec 31: every set is ticked but the workout is not finished yet. The Watch stays in the
+    /// workout (shows "All sets done" + End) instead of ending and saving its Health workout early.
+    var allSetsDone: Bool = false
 }
 
 @MainActor
@@ -51,7 +54,11 @@ final class WatchSessionManager: NSObject {
     static let shared = WatchSessionManager()
 
     /// Set by TrainViewModel; invoked when the watch logs a completed set.
-    var onSetLogged: ((Double, Int) -> Void)?
+    /// QA Dec 31: sets that arrived before this was set (app killed mid-workout, reopened on Home,
+    /// or woken in the background) wait on disk and are applied here, in order, once it is set.
+    var onSetLogged: ((Double, Int) -> Void)? {
+        didSet { if onSetLogged != nil { drainPendingWatchActions() } }
+    }
     /// Exercise the watch was showing when it logged the set — the phone logs to exactly this
     /// exercise instead of re-deriving it (which could disagree and log to a different lift).
     var lastSetExerciseId: String?
@@ -61,7 +68,75 @@ final class WatchSessionManager: NSObject {
     /// Set by TrainViewModel; invoked when the watch asks to skip the rest timer.
     var onSkipRestRequested: (() -> Void)?
     /// Set by TrainViewModel; invoked when the watch asks to end the session.
-    var onEndSessionRequested: (() -> Void)?
+    /// QA Dec 31: an "End" that arrived with no handler is kept and run here (after any waiting sets).
+    var onEndSessionRequested: (() -> Void)? {
+        didSet { if onEndSessionRequested != nil { drainPendingWatchActions() } }
+    }
+
+    // MARK: QA Dec 31: Watch sets / End that arrive before the Train screen is ready
+    // The Train screen (PulseTrainView) restores the workout and attaches the handlers. Before that,
+    // a Watch set used to be marked "received" and thrown away. Now it is parked in UserDefaults
+    // (like offline sessions) and applied when the handler is attached, after the restore.
+    private static let pendingWatchSetsKey = "paya_pending_watch_sets"
+    private static let pendingWatchEndKey = "paya_pending_watch_end"
+    /// Older than this, a parked set/End belongs to a workout that can no longer be restored (24 h window).
+    private static let pendingMaxAge: TimeInterval = 24 * 3600
+
+    private func queueWatchSet(_ message: [String: Any]) {
+        var entry = message
+        // UserDefaults raises on a non-plist value; keep only the set itself if anything else is odd.
+        if !PropertyListSerialization.propertyList(entry, isValidFor: .binary) {
+            let keep: Set<String> = ["action", "setId", "weightKg", "reps", "exerciseId", "detectedReps", "hrRecovery"]
+            entry = entry.filter { keep.contains($0.key) && PropertyListSerialization.propertyList($0.value, isValidFor: .binary) }
+        }
+        entry["queuedAt"] = Date().timeIntervalSince1970
+        var pending = (UserDefaults.standard.array(forKey: Self.pendingWatchSetsKey) as? [[String: Any]]) ?? []
+        pending.append(entry)
+        UserDefaults.standard.set(Array(pending.suffix(100)), forKey: Self.pendingWatchSetsKey)
+        DebugLog.log("logSet", "QUEUED (no handler yet) id=\(((message["setId"] as? String) ?? "-").prefix(8)) waiting=\(min(pending.count, 100))")
+    }
+
+    /// True when this Watch set is parked and will be applied once the Train screen is ready.
+    func isPendingWatchSet(_ setId: String) -> Bool {
+        guard !setId.isEmpty,
+              let pending = UserDefaults.standard.array(forKey: Self.pendingWatchSetsKey) as? [[String: Any]] else { return false }
+        return pending.contains { ($0["setId"] as? String) == setId }
+    }
+
+    /// Applies parked Watch sets (oldest first), then a parked End. Sets go first so End never
+    /// finishes a workout without them.
+    private func drainPendingWatchActions() {
+        let now = Date().timeIntervalSince1970
+        if onSetLogged != nil,
+           let pending = UserDefaults.standard.array(forKey: Self.pendingWatchSetsKey) as? [[String: Any]] {
+            UserDefaults.standard.removeObject(forKey: Self.pendingWatchSetsKey)
+            for entry in pending {
+                let queuedAt = entry["queuedAt"] as? Double ?? 0
+                guard now - queuedAt < Self.pendingMaxAge else { continue }
+                applyWatchSet(entry)
+            }
+            if !pending.isEmpty { pushAck() }
+        }
+        guard UserDefaults.standard.array(forKey: Self.pendingWatchSetsKey) == nil,
+              let handler = onEndSessionRequested,
+              UserDefaults.standard.object(forKey: Self.pendingWatchEndKey) != nil else { return }
+        let endAt = UserDefaults.standard.double(forKey: Self.pendingWatchEndKey)
+        UserDefaults.standard.removeObject(forKey: Self.pendingWatchEndKey)
+        guard now - endAt < Self.pendingMaxAge else { return }
+        DebugLog.log("session", "applying Watch End that arrived before the Train screen was ready")
+        handler()
+    }
+
+    /// Hands one validated Watch set to the Train screen (with the meta that rides along with it).
+    private func applyWatchSet(_ message: [String: Any]) {
+        guard let handler = onSetLogged else { return }
+        let weight = message["weightKg"] as? Double ?? 0
+        let reps = message["reps"] as? Int ?? 0
+        lastSetMeta = (message["detectedReps"] as? Int, message["hrRecovery"] as? Int)
+        lastSetSignals = SetEffortCheck.Signals(message: message)
+        lastSetExerciseId = message["exerciseId"] as? String
+        handler(weight, reps)
+    }
     var onFlareDayRequested: ((Bool) -> Void)?
     var onAddWarmupsRequested: (() -> Void)?
     var onNoteReceived: ((String) -> Void)?
@@ -293,6 +368,7 @@ final class WatchSessionManager: NSObject {
         context["ackedSetIds"] = Array(processedSetIds.suffix(20))
         if let snapshot {
             context["sessionActive"] = true
+            context["allSetsDone"] = snapshot.allSetsDone   // QA Dec 31
             context["exerciseName"] = snapshot.exerciseName
             context["setLabel"] = snapshot.setLabel
             context["suggestedWeightKg"] = snapshot.suggestedWeightKg
@@ -347,6 +423,7 @@ final class WatchSessionManager: NSObject {
             }
         } else {
             context["sessionActive"] = false
+            context["allSetsDone"] = false   // QA Dec 31
         }
         if sendContext(context, tag: "snapshot seq=\(snapshotSeq)") {
             pendingSnapshot = nil
@@ -576,7 +653,9 @@ extension WatchSessionManager: WCSessionDelegate {
             } else if (message["action"] as? String) == "logSet" {
                 WatchSessionManager.shared.handleIncomingMessage(message)
                 // Reply even for duplicates so the watch can show "Logged"; but only if the phone can record it.
+                // QA Dec 31: a set parked for the Train screen counts too (it is saved on the phone and applied later).
                 let ok = WatchSessionManager.shared.onSetLogged != nil
+                    || WatchSessionManager.shared.isPendingWatchSet((message["setId"] as? String) ?? "")
                 reply(["status": ok ? "applied" : "unavailable", "setId": (message["setId"] as? String) ?? ""])
             } else {
                 WatchSessionManager.shared.handleIncomingMessage(message)
@@ -664,10 +743,12 @@ extension WatchSessionManager {
                 DebugLog.log("logSet", "REJECTED out-of-range set")
                 return
             }
-            lastSetMeta = (message["detectedReps"] as? Int, message["hrRecovery"] as? Int)
-            lastSetSignals = SetEffortCheck.Signals(message: message)
-            lastSetExerciseId = message["exerciseId"] as? String
-            onSetLogged?(weight, reps)
+            // QA Dec 31: no Train screen yet (app was killed / opened on Home): park the set, never drop it.
+            if onSetLogged == nil {
+                queueWatchSet(message)
+            } else {
+                applyWatchSet(message)
+            }
             pushAck()
         case "debugLogRequest":
             break
@@ -699,7 +780,13 @@ extension WatchSessionManager {
         case "skipRest":
             onSkipRestRequested?()
         case "endSession":
-            onEndSessionRequested?()
+            if let handler = onEndSessionRequested {
+                handler()
+            } else {
+                // QA Dec 31: keep the Watch "End" until the Train screen has restored the workout.
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.pendingWatchEndKey)
+                DebugLog.log("session", "Watch End QUEUED (no handler yet)")
+            }
         case "setFlareDay":
             onFlareDayRequested?(message["value"] as? Bool ?? false)
         case "quickCheckIn":

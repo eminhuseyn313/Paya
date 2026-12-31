@@ -27,10 +27,17 @@ enum SessionDedup {
     @MainActor
     static func run(context: ModelContext) -> Int {
         let pid = ActiveProfile.id
+        // QA Dec 31: this ran over the WHOLE history on every launch (slow after a year of workouts).
+        // The whole history is cleaned once per profile; after that only the last 45 days, where new
+        // copies can appear (imports, Watch, restore).
+        let fullKey = "sessionDedup_full_v1_\(pid?.uuidString ?? "none")"
+        let cutoff = UserDefaults.standard.bool(forKey: fullKey)
+            ? Date().addingTimeInterval(-45 * 86_400) : Date.distantPast
         let descriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate<TrainingSession> { $0.profileId == pid },
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= cutoff },
             sortBy: [SortDescriptor(\.date)]
         )
+        defer { UserDefaults.standard.set(true, forKey: fullKey) }
         guard let all = try? context.fetch(descriptor), all.count > 1 else { return 0 }
 
         func score(_ s: TrainingSession) -> Int {

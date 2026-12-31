@@ -338,8 +338,14 @@ struct LabelScanConfirmSheet: View {
         _proteinText = State(initialValue: label.proteinG.map { String(format: "%.0f", $0) } ?? "")
     }
 
+    /// QA Dec 31: the Azerbaijani keyboard types "12,5"; Double("12,5") is nil, so accept "," and "."
+    /// (same as the quick-meal forms, QuickMealTemplates.num).
+    private static func number(_ text: String) -> Double? {
+        Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    }
+
     private var canSave: Bool {
-        Double(proteinText) != nil && Double(caloriesText) != nil
+        Self.number(proteinText) != nil && Self.number(caloriesText) != nil
     }
 
     var body: some View {
@@ -398,7 +404,7 @@ struct LabelScanConfirmSheet: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Log") {
-                        guard let protein = Double(proteinText), let calories = Double(caloriesText) else { return }
+                        guard let protein = Self.number(proteinText), let calories = Self.number(caloriesText) else { return }   // QA Dec 31
                         onConfirm(name, protein, calories)
                         dismiss()
                     }
