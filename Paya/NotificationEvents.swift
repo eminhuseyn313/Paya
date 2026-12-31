@@ -61,7 +61,11 @@ enum NotificationEvents {
         let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         guard status == .authorized || status == .provisional || status == .ephemeral else { return }
 
-        if await DoseAnchors.refresh() { DoseReminders.syncAll(context: SharedModelContainer.shared.mainContext) }
+        // QA Dec 31: dose reminders are re-planned on EVERY run (background wakes too), not only when the
+        // wake/bed anchors moved. Each plan covers at most 28 requests (up to 7 days), so without this the
+        // reminders ran out a few days after the app was last opened. iOS keeps 64 pending in all.
+        _ = await DoseAnchors.refresh()
+        await DoseReminders.syncAllAndWait(context: SharedModelContainer.shared.mainContext)
         let s = await NotifyFacts.refresh(force: true)
         let context = SharedModelContainer.shared.mainContext
         let d = UserDefaults.standard

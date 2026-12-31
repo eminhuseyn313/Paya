@@ -134,6 +134,9 @@ final class WorkoutManager: NSObject {
     private var session: HKWorkoutSession?
     private var builder: HKLiveWorkoutBuilder?
     private var startedAt: Date?
+    /// QA Dec 31: set when the phone discarded the workout; the .ended callback then throws the
+    /// Health data away instead of saving it (a discarded workout must not reach Apple Health).
+    private var discardOnEnd = false
 
     private override init() { super.init() }
 
@@ -179,6 +182,7 @@ final class WorkoutManager: NSObject {
         self.builder = builder
 
         resetMetrics()
+        discardOnEnd = false   // QA Dec 31
         let start = Date()
         startedAt = start
         session.startActivity(with: start)
@@ -212,8 +216,20 @@ final class WorkoutManager: NSObject {
     func pause() { session?.pause() }
     func resume() { session?.resume() }
 
-    func end() {
+    /// - Parameter discard: QA Dec 31: true when the phone discarded the session. Nothing is saved to
+    ///   Apple Health, no summary is shown and none is sent to the phone.
+    func end(discard: Bool = false) {
         guard isActive else { return }
+        discardOnEnd = discard
+        if discard {
+            lastSummary = nil
+            isActive = false
+            isPaused = false
+            heartRate = nil
+            MotionSetDetector.shared.stop()
+            session?.end()      // builder is discarded in the .ended callback
+            return
+        }
         lastSummary = Summary(
             kind: kind,
             duration: elapsedNow,
@@ -267,11 +283,17 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
             case .running: self.isPaused = false
             case .ended:
                 guard let builder = self.builder else { return }
-                do {
-                    try await builder.endCollection(at: date)
-                    _ = try await builder.finishWorkout()
-                } catch {
-                    self.errorMessage = "Workout couldn't be saved to Health."
+                if self.discardOnEnd {
+                    // QA Dec 31: the phone discarded this workout, so nothing goes to Apple Health.
+                    self.discardOnEnd = false
+                    builder.discardWorkout()
+                } else {
+                    do {
+                        try await builder.endCollection(at: date)
+                        _ = try await builder.finishWorkout()
+                    } catch {
+                        self.errorMessage = "Workout couldn't be saved to Health."
+                    }
                 }
                 self.session = nil
                 self.builder = nil

@@ -87,10 +87,12 @@ class TrainViewModel {
     /// completing a set, since the expectation is to move straight into the
     /// next exercise and only rest once the whole group's round is done.
     func skipsRestTimer(afterExerciseId exerciseId: String) -> Bool {
-        guard let index = effectiveExercises.firstIndex(where: { $0.id == exerciseId }),
-              let group = effectiveExercises[index].supersetGroup,
-              index + 1 < effectiveExercises.count else { return false }
-        return effectiveExercises[index + 1].supersetGroup == group
+        // QA Dec 31: "next" = next in the order the screen shows (orderedExercises), not program order.
+        let order = orderedExercises
+        guard let index = order.firstIndex(where: { $0.id == exerciseId }),
+              let group = order[index].supersetGroup,
+              index + 1 < order.count else { return false }
+        return order[index + 1].supersetGroup == group
     }
 
     // MARK: - Data Types
@@ -753,7 +755,7 @@ class TrainViewModel {
         effectiveExercises[idx] = updated
 
         let swappedRepCount = suggestedReps(for: updated)
-        let sets = (1...updated.sets).map { (i: Int) -> SetState in
+        let sets = (1...max(1, updated.sets)).map { (i: Int) -> SetState in   // QA Dec 31: 0 sets crashed the range
             var st = SetState(setNumber: i, weightKg: newStartWeight, reps: swappedRepCount)
             if updated.isUnilateral { st.repsRight = swappedRepCount }
             return st
@@ -1250,10 +1252,18 @@ class TrainViewModel {
         let code = selectedDay.code
         let pid = ActiveProfile.id
 
-        let descriptor = FetchDescriptor<TrainingSession>(
+        // QA Dec 31: every data refresh (each tab switch) re-ran this whole history lookup on the main
+        // thread. During a workout, skip it when nothing it reads has changed (same profile, day and
+        // moves, same number of saved workouts).
+        let loadKey = historyLoadKey(code: code, pid: pid, context: context)
+        if isSessionActive, loadKey == lastHistoryLoadKey { return }
+        lastHistoryLoadKey = loadKey
+
+        var descriptor = FetchDescriptor<TrainingSession>(
             predicate: #Predicate { $0.sessionType == code && $0.isCompleted == true && $0.profileId == pid },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
+        descriptor.fetchLimit = 1   // QA Dec 31: only the newest one is used
 
         let sameDaySessions = (try? context.fetch(descriptor)) ?? []
 
@@ -1302,21 +1312,48 @@ class TrainViewModel {
                 && previousSessionDataByName[Self.normalizeExerciseName($0.name)] == nil
             }
             .map { $0.name }
+        // QA Dec 31: ONE capped fetch shared by the three fallbacks below (was three big fetches).
+        let recent = effectiveExercises.isEmpty ? [] : recentCompletedSessions(pid: pid, context: context)
         if !unmatchedNames.isEmpty {
             fillFromRecentSessions(
                 exerciseNames: unmatchedNames,
                 pid: pid,
-                context: context
+                context: context,
+                sessions: recent
             )
         }
 
-        reconcileWithRecentBest(pid: pid, context: context)
-        fillSimilarHistory(pid: pid, context: context)
+        reconcileWithRecentBest(pid: pid, context: context, sessions: recent)
+        fillSimilarHistory(pid: pid, context: context, sessions: recent)
         buildExerciseStates()
 
         // Build dynamic exercise order from the user's actual completion
         // pattern across their last 5 sessions of this same day type.
         loadRecentCompletionOrder(code: code, pid: pid, context: context)
+    }
+
+    /// QA Dec 31: what loadPreviousSession depends on; equal key = same result, so it can be skipped.
+    @ObservationIgnored private var lastHistoryLoadKey: String? = nil
+
+    private func historyLoadKey(code: String, pid: UUID?, context: ModelContext) -> String {
+        let moves = effectiveExercises.map { "\($0.id)=\($0.name)" }.joined(separator: ",")
+        guard let pid else { return "none|\(code)|\(moves)" }
+        let countDescriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid }
+        )
+        let count = (try? context.fetchCount(countDescriptor)) ?? -1
+        return "\(pid.uuidString)|\(code)|\(count)|\(moves)"
+    }
+
+    /// QA Dec 31: newest completed workouts of this profile (capped at 400, same as before).
+    private func recentCompletedSessions(pid: UUID?, context: ModelContext) -> [TrainingSession] {
+        guard let pid else { return [] }
+        var descriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        descriptor.fetchLimit = 400
+        return (try? context.fetch(descriptor)) ?? []
     }
 
     /// Builds `recentCompletionOrder` from the last ≤5 completed sessions of
@@ -1330,10 +1367,11 @@ class TrainViewModel {
     /// Reflecting their actual pattern reduces friction and respects preference.
     private func loadRecentCompletionOrder(code: String, pid: UUID?, context: ModelContext) {
         guard let pid else { return }
-        let descriptor = FetchDescriptor<TrainingSession>(
+        var descriptor = FetchDescriptor<TrainingSession>(
             predicate: #Predicate { $0.sessionType == code && $0.isCompleted == true && $0.profileId == pid },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
+        descriptor.fetchLimit = 1   // QA Dec 31: only the newest one is used (prefix(1) below)
         guard let sessions = try? context.fetch(descriptor) else { return }
 
         // Use ONLY the most recent session: averaging several sessions with different orders
@@ -1379,17 +1417,13 @@ class TrainViewModel {
     private func fillFromRecentSessions(
         exerciseNames: [String],
         pid: UUID?,
-        context: ModelContext
+        context: ModelContext,
+        sessions given: [TrainingSession]? = nil
     ) {
-        guard let pid else { return }
+        guard pid != nil else { return }
         // Whole history (newest first, capped), not just 60 days: a weight done
         // three months ago is still the best starting point.
-        var descriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        descriptor.fetchLimit = 400
-        guard let sessions = try? context.fetch(descriptor) else { return }
+        let sessions = given ?? recentCompletedSessions(pid: pid, context: context)   // QA Dec 31: shared fetch
 
         let needSetExact = Set(exerciseNames.map { $0.lowercased() })
         let needSetNormalized = Set(exerciseNames.map { Self.normalizeExerciseName($0) })
@@ -1442,14 +1476,9 @@ class TrainViewModel {
     /// sessions of each exercise (any day, any name spelling) and, when the data we hold is less than
     /// half of the person's recent best working weight, use the session that holds that best.
     /// One freak set cannot win: the best must be within 1.6x of the second best.
-    private func reconcileWithRecentBest(pid: UUID?, context: ModelContext) {
-        guard let pid, !effectiveExercises.isEmpty else { return }
-        var descriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        descriptor.fetchLimit = 400
-        guard let sessions = try? context.fetch(descriptor) else { return }
+    private func reconcileWithRecentBest(pid: UUID?, context: ModelContext, sessions given: [TrainingSession]? = nil) {
+        guard pid != nil, !effectiveExercises.isEmpty else { return }
+        let sessions = given ?? recentCompletedSessions(pid: pid, context: context)   // QA Dec 31: shared fetch
 
         for def in effectiveExercises {
             let norm = Self.normalizeExerciseName(def.name)
@@ -1490,17 +1519,14 @@ class TrainViewModel {
     /// Exercises with no history of their own borrow the closest one the person has really done
     /// (same muscle group, same equipment). The suggestion says so plainly and starts lighter
     /// when the move is different (an overhead extension is lighter than a pushdown).
-    private func fillSimilarHistory(pid: UUID?, context: ModelContext) {
+    private func fillSimilarHistory(pid: UUID?, context: ModelContext, sessions given: [TrainingSession]? = nil) {
         similarHistory = [:]
-        guard let pid else { return }
+        guard pid != nil else { return }
         let missing = effectiveExercises.filter { previousData(for: $0) == nil && $0.startWeightKg > 0 }
         guard !missing.isEmpty else { return }
         let cutoff = Calendar.current.date(byAdding: .day, value: -180, to: .now) ?? .now
-        let descriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid && $0.date >= cutoff },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        guard let sessions = try? context.fetch(descriptor) else { return }
+        // QA Dec 31: reuse the shared newest-400 list, last 180 days only (was its own fetch).
+        let sessions = (given ?? recentCompletedSessions(pid: pid, context: context)).filter { $0.date >= cutoff }
         for def in missing {
             let tag = def.equipmentTag
             let word = Self.moveWord(def.name)
@@ -1889,12 +1915,29 @@ class TrainViewModel {
         guard var state = exerciseStates[exerciseId] else { return }
         let allDone = state.allSetsCompleted
         let oneSided = state.definition.isUnilateral
+        // QA Dec 31: like toggleSet for each set: a finish time on every newly done set (exercise order +
+        // forgotten-Finish check use it), first-done time, then save the crash copy and update the Watch.
+        let now = Date()
+        var newlyDone = false
         for i in state.sets.indices {
+            if !allDone && !state.sets[i].isCompleted {
+                state.sets[i].completedAt = now
+                state.sets[i].restBeforeSeconds = nil
+                newlyDone = true
+            }
             state.sets[i].isCompleted = !allDone
             if oneSided { state.sets[i].sidesDone = allDone ? 0 : 2 }
         }
+        if newlyDone {
+            if state.firstCompletedAt == nil { state.firstCompletedAt = now }
+            lastCompletedSet = (exerciseId, now)
+        }
         exerciseStates[exerciseId] = state
-        pushProgressToAppState()
+        focusedExerciseId = exerciseId
+        focusIsExplicit = false
+        if newlyDone && state.allSetsCompleted { autoAdvance(fromExerciseId: exerciseId) }
+        pushProgressToAppState()   // also pushes the Watch snapshot
+        persistSession()
     }
 
     func toggleWarmup(exerciseId: String, setIndex: Int) {
@@ -2096,6 +2139,7 @@ class TrainViewModel {
         added.repsRight = state.definition.isUnilateral ? (lastSet?.repsRight ?? added.reps) : 0
         state.sets.append(added)
         exerciseStates[exerciseId] = state
+        syncAfterSetRemoval()   // QA Dec 31: an added set goes into the crash copy and to the Watch too
     }
 
     func removeSet(from exerciseId: String, setIndex: Int) {
@@ -2125,6 +2169,7 @@ class TrainViewModel {
         syncAfterSetRemoval()
     }
 
+    /// Saves the crash copy, updates progress and the Watch after the set list changed (removed OR added).
     private func syncAfterSetRemoval() {
         guard isSessionActive else { return }
         pushProgressToAppState()
@@ -2150,6 +2195,7 @@ class TrainViewModel {
         newSet.setType = .dropSet
         state.sets.append(newSet)
         exerciseStates[exerciseId] = state
+        syncAfterSetRemoval()   // QA Dec 31: saved + sent to the Watch like other set edits
     }
 
     func addAMRAPSet(to exerciseId: String) {
@@ -2164,6 +2210,7 @@ class TrainViewModel {
         newSet.setType = .amrap
         state.sets.append(newSet)
         exerciseStates[exerciseId] = state
+        syncAfterSetRemoval()   // QA Dec 31: saved + sent to the Watch like other set edits
     }
 
     // MARK: - Quick Repeat (one-tap complete with same weight/reps as previous set)
@@ -2363,6 +2410,7 @@ class TrainViewModel {
         pauseStartTime = nil
         isSessionPaused = false
         appStateRef?.isSessionPaused = false
+        syncFloatingBarClock()   // QA Dec 31: the floating bar drops the paused time
         HRSampleBuffer.shared.startSampling(reset: false)
         Haptics.medium()
         persistSession()
@@ -2387,13 +2435,27 @@ class TrainViewModel {
         resolvedHR = nil
         RestTimerManager.shared.stop()
         buildExerciseStates()
+        WatchSessionManager.shared.nextEndIsDiscard = true   // QA Dec 31: the Watch must not save it to Health
         WatchSessionManager.shared.pushSessionSnapshot(nil)
         LiveActivityManager.shared.end()
         FocusModeManager.shared.disableShield()
     }
 
+    /// QA Dec 31: the floating session bar counts from AppState.sessionStartTime and ignored pauses.
+    /// Move that start forward by the paused time so the bar shows the same time as the workout clock.
+    private func syncFloatingBarClock() {
+        guard let appState = appStateRef, isSessionActive, sessionStartTime != nil else { return }
+        // QA Dec 31: AppState also subtracts pauses itself, so hand it an already pause-free start and
+        // reset its pause counters (a pause now running restarts from now), else pauses count twice.
+        let now = Date()
+        appState.sessionStartTime = now.addingTimeInterval(-activeElapsed)
+        appState.sessionPausedElapsed = 0
+        appState.sessionPauseStartedAt = isSessionPaused ? now : nil
+    }
+
     private func pushProgressToAppState() {
         guard let appState = appStateRef else { return }
+        syncFloatingBarClock()   // QA Dec 31
         let total = effectiveExercises.reduce(0) { $0 + $1.sets }
         appState.updateSessionProgress(
             label: sessionTitle,
@@ -2435,7 +2497,7 @@ class TrainViewModel {
     private func supersetAlternate(from exerciseId: String) -> String {
         guard let ex = effectiveExercises.first(where: { $0.id == exerciseId }),
               let group = ex.supersetGroup else { return exerciseId }
-        let members = effectiveExercises.filter { $0.supersetGroup == group }
+        let members = orderedExercises.filter { $0.supersetGroup == group }   // QA Dec 31: ties go to the on-screen order
         let candidates = members.compactMap { m -> (String, Int)? in
             guard let st = exerciseStates[m.id], st.sets.contains(where: { !$0.isCompleted }) else { return nil }
             return (m.id, st.sets.filter(\.isCompleted).count)
@@ -2846,6 +2908,9 @@ class TrainViewModel {
         pushWatchSnapshot()
     }
 
+    /// QA Dec 31: the day code sent with the Watch plan (an empty workout is "free", like its saved session).
+    var watchPlanDayCode: String { isEmptyWorkout ? "free" : selectedDay.code }
+
     /// Today's plan for the watch, so it can run the workout with no phone nearby.
     func watchPlanPayload() -> [[String: Any]] {
         effectiveExercises.map { ex in
@@ -2872,8 +2937,11 @@ class TrainViewModel {
         UserDefaults.standard.set(Array(seen.suffix(50)), forKey: key)
 
         let start = p["start"] as? Date ?? .now
+        // QA Dec 31: history is looked up by the day CODE, so a Watch-only workout saved under the
+        // day's NAME was never found as "last time". Save it under the program day's code.
+        let dayName = p["dayName"] as? String ?? "Workout"
         let session = TrainingSession(
-            sessionType: p["dayName"] as? String ?? "Workout",
+            sessionType: offlineDayCode(payload: p, dayName: dayName, rows: rows, context: context),
             date: start,
             durationMinutes: Int((p["durationSec"] as? Double ?? 0) / 60),
             isCompleted: true,
@@ -2913,6 +2981,29 @@ class TrainViewModel {
         try? context.save()
     }
 
+    /// QA Dec 31: the day code for a Watch-only workout. 1) "dayCode" when the Watch sends it,
+    /// 2) the day whose name matches (raw or as shown on the Watch), 3) the day holding most of the
+    /// logged exercise ids, 4) an empty workout ("free"), 5) the old behaviour: the name.
+    private static func offlineDayCode(payload p: [String: Any], dayName: String,
+                                       rows: [[String: Any]], context: ModelContext) -> String {
+        if let code = p["dayCode"] as? String, !code.isEmpty { return code }
+        let days = TrainingDayStore.allSnapshots(context: context)
+        if days.contains(where: { $0.code == dayName }) { return dayName }
+        if let day = days.first(where: { $0.name == dayName || DayText.name($0.name) == dayName }) { return day.code }
+        let ids = Set(rows.compactMap { $0["exerciseId"] as? String })
+        if !ids.isEmpty {
+            var best: (code: String, hits: Int)? = nil
+            for day in days {
+                let hits = CustomSessionStore.effectiveExercises(forCode: day.code, context: context)
+                    .filter { ids.contains($0.id) }.count
+                if hits > (best?.hits ?? 0) { best = (code: day.code, hits: hits) }
+            }
+            if let best { return best.code }
+            if ids.allSatisfy({ $0.hasPrefix("user_free_") }) { return "free" }
+        }
+        return dayName
+    }
+
     // MARK: Supersets (user-created, remembered per training day)
 
     private func supersetKey() -> String { "paya_superset_pairs_\(selectedDay.code)" }
@@ -2926,17 +3017,22 @@ class TrainViewModel {
     }
 
     func isSupersetWithNext(exerciseId: String) -> Bool {
-        guard let i = effectiveExercises.firstIndex(where: { $0.id == exerciseId }),
-              i + 1 < effectiveExercises.count,
-              let g = effectiveExercises[i].supersetGroup else { return false }
-        return effectiveExercises[i + 1].supersetGroup == g
+        // QA Dec 31: the next card on screen (orderedExercises), not the next one in the program.
+        let order = orderedExercises
+        guard let i = order.firstIndex(where: { $0.id == exerciseId }),
+              i + 1 < order.count,
+              let g = order[i].supersetGroup else { return false }
+        return order[i + 1].supersetGroup == g
     }
 
     /// Links this exercise with the next one (alternating sets, no rest between
     /// the pair) or unlinks them. Remembered for this training day.
     func toggleSupersetWithNext(exerciseId: String) {
-        guard let i = effectiveExercises.firstIndex(where: { $0.id == exerciseId }),
-              i + 1 < effectiveExercises.count else { return }
+        // QA Dec 31: pair with the next card the screen shows (orderedExercises); edit by index in the program list.
+        let order = orderedExercises
+        guard let oi = order.firstIndex(where: { $0.id == exerciseId }), oi + 1 < order.count,
+              let i = effectiveExercises.firstIndex(where: { $0.id == exerciseId }),
+              let n = effectiveExercises.firstIndex(where: { $0.id == order[oi + 1].id }) else { return }
         var saved = (UserDefaults.standard.dictionary(forKey: supersetKey()) as? [String: Int]) ?? [:]
         if isSupersetWithNext(exerciseId: exerciseId) {
             let g = effectiveExercises[i].supersetGroup
@@ -2950,12 +3046,12 @@ class TrainViewModel {
             }
         } else {
             let g = effectiveExercises[i].supersetGroup
-                ?? effectiveExercises[i + 1].supersetGroup
+                ?? effectiveExercises[n].supersetGroup
                 ?? ((effectiveExercises.compactMap(\.supersetGroup).max() ?? 0) + 1)
             effectiveExercises[i].supersetGroup = g
-            effectiveExercises[i + 1].supersetGroup = g
+            effectiveExercises[n].supersetGroup = g
             saved[effectiveExercises[i].id] = g
-            saved[effectiveExercises[i + 1].id] = g
+            saved[effectiveExercises[n].id] = g
         }
         UserDefaults.standard.set(saved, forKey: supersetKey())
         Haptics.light()
@@ -3057,10 +3153,28 @@ class TrainViewModel {
                     restingHR: recoveryContext.restingHR ?? 60
                 )
 
+        // QA Dec 31: forgot to tap Finish. More than 60 min after the last done set, the workout
+        // ends 3 min after that set (not hours later), and the duration is counted up to there.
+        var sessionEnd = Date()
+        var savedMinutes = sessionDurationMinutes
+        let lastSetAt = exerciseStates.values
+            .flatMap { $0.sets }
+            .filter { $0.isCompleted }
+            .compactMap { $0.completedAt }
+            .max()
+        if let lastSetAt, sessionEnd.timeIntervalSince(lastSetAt) > 60 * 60 {
+            sessionEnd = lastSetAt.addingTimeInterval(3 * 60)
+            if let start = sessionStartTime {
+                let active = max(60, sessionEnd.timeIntervalSince(start) - pausedElapsed)
+                savedMinutes = min(savedMinutes, Int(active / 60))
+            }
+            DebugLog.log("session", "Finish long after the last set: ended at last set + 3 min")
+        }
+
         let session = TrainingSession(
             sessionType: isEmptyWorkout ? "free" : selectedDay.code,   // Dec 30: empty workout
-            date: Date(),
-            durationMinutes: sessionDurationMinutes,
+            date: sessionEnd,   // QA Dec 31: end time (HRSeries.refineSaved reads date as the end)
+            durationMinutes: savedMinutes,
             isCompleted: true,
             notes: "",
             isFlareDay: isFlareDay,
@@ -3172,7 +3286,7 @@ class TrainViewModel {
         // full window and upgrade the saved numbers if coverage improved.
         if let start = sessionStart {
             let saved = session
-            let end = Date()
+            let end = sessionEnd   // QA Dec 31: same end as the saved workout
             Task { @MainActor in
                 let better = await HRSeriesService.resolve(
                     start: start, end: end, intervalSeconds: interval, buffer: bufferTail, retries: 3)
@@ -3255,6 +3369,7 @@ class TrainViewModel {
     func restoreSession(appState: AppState, context: ModelContext) -> Bool {
         guard let snapshot = ActiveSessionStore.load() else { return false }
         coachContext = context
+        let dayBeforeRestore = selectedDay.code   // QA Dec 31: reload "last time" if the restore switches day
 
         // Verify the snapshot isn't stale (6 h empty, 24 h with logged sets: QA Dec 31)
         guard Date().timeIntervalSince(snapshot.startTime) < snapshot.restoreWindow else {
@@ -3287,6 +3402,12 @@ class TrainViewModel {
         let removedToday = removedTodayIds
         if !removedToday.isEmpty {
             effectiveExercises.removeAll { removedToday.contains($0.id) && !(snapshotHasLoggedSets($0.id, snapshot)) }
+        }
+        // QA Dec 31: only the moves that were in the saved workout come back. Moves cut by the time
+        // budget or quick mode used to return with fresh sets after a relaunch.
+        if !snapshot.exercises.isEmpty {
+            let savedIds = Set(snapshot.exercises.map(\.id))
+            effectiveExercises.removeAll { !savedIds.contains($0.id) }
         }
         }
         applySupersetPreferences()
@@ -3344,7 +3465,7 @@ class TrainViewModel {
                 // Exercise wasn't in the snapshot (program changed?) — use fresh state
                 let suggested = suggestedWeight(for: exercise)
                 let suggestedRepCount = suggestedReps(for: exercise)
-                let sets = (1...exercise.sets).map { i in
+                let sets = (1...max(1, exercise.sets)).map { i in   // QA Dec 31: 0 sets crashed the range
                     SetState(setNumber: i, weightKg: suggested, reps: suggestedRepCount)
                 }
                 exerciseStates[exercise.id] = ExerciseState(
@@ -3407,11 +3528,27 @@ class TrainViewModel {
             )
         }
 
+        // QA Dec 31: keep the saved workout's order (it includes moves added or moved mid-workout).
+        let savedOrder = Dictionary(snapshot.exercises.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { a, _ in a })
+        effectiveExercises = effectiveExercises.enumerated()
+            .sorted { a, b in
+                let ka = savedOrder[a.element.id] ?? Int.max
+                let kb = savedOrder[b.element.id] ?? Int.max
+                return ka != kb ? ka < kb : a.offset < b.offset
+            }
+            .map(\.element)
+
+        // QA Dec 31: configure() loaded "last time" for TODAY's planned day. A restore that switched
+        // day must load that day's history (buildExerciseStates inside it is a no-op while active).
+        if !isEmptyWorkout, selectedDay.code != dayBeforeRestore {
+            loadPreviousSession(context: context)
+        }
+
         // Sync AppState
         appState.startSession()
         appState.sessionStartTime = snapshot.startTime
         appState.isSessionPaused = snapshot.isPaused
-        pushProgressToAppState()
+        pushProgressToAppState()   // QA Dec 31: also moves the floating bar clock past paused time
 
         // Reconnect peripherals
         BLEHeartRateManager.shared.attemptAutoReconnect()

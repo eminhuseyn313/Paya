@@ -1,8 +1,12 @@
 // Edge function: verify a StoreKit 2 signed transaction and record Pro for the signed-in user.
 // NOT DEPLOYED. Deploy:  supabase functions deploy verify-purchase   (leave JWT verification ON)
 // Needs migration 20261212000100_pro_entitlements.sql.
-// Optional secrets: PAYA_BUNDLE_ID (default "Paya.Paya"), PAYA_ALLOW_SANDBOX ("false" once you
-// ship to the App Store only; keep default for TestFlight, which uses Sandbox receipts).
+// Optional secrets: PAYA_BUNDLE_ID (default "Paya.Paya"), PAYA_ALLOW_SANDBOX.
+// QA Dec 31: Sandbox (test) purchases are now REFUSED unless PAYA_ALLOW_SANDBOX is exactly "true".
+//   TestFlight testers and Apple's App Review both buy with Sandbox. While either is testing, set:
+//     supabase secrets set PAYA_ALLOW_SANDBOX=true
+//   Without it their test purchase still works in the app, but the server will not record Pro
+//   (so the AI coach stays at the free 5 messages a month for them).
 // Body: {"jws": "<Transaction.jwsRepresentation>"}  Header: Authorization: Bearer <user JWT>
 import { grantsPro, verifyTransactionJws } from "./apple_jws.ts";
 
@@ -55,7 +59,7 @@ Deno.serve(async (req) => {
   try {
     v = await verifyTransactionJws(jws, {
       bundleId: Deno.env.get("PAYA_BUNDLE_ID") ?? "Paya.Paya",
-      allowSandbox: (Deno.env.get("PAYA_ALLOW_SANDBOX") ?? "true") !== "false",
+      allowSandbox: Deno.env.get("PAYA_ALLOW_SANDBOX") === "true", // QA Dec 31: off unless set to "true"
     });
   } catch (e) {
     console.log("verify-purchase rejected:", (e as Error).message);

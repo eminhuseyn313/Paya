@@ -3,7 +3,11 @@
 // Input:  POST { "query": "chicken breast" }   (only the search words, nothing else)
 // Output: { "foods": [ { id, name, kcal, protein, carbs, fat, fiber } ] }  values per 100 g
 // Deploy:  supabase secrets set USDA_API_KEY=...   then   supabase functions deploy food-search
-//          (leave JWT verification ON. The app calls it with the public anon key, which is a valid JWT.)
+//          (leave JWT verification ON: do NOT use --no-verify-jwt.)
+// QA Dec 31: a real signed-in user is required, the same check as the coach function. The public
+// anon key alone is a valid JWT too, so it is now refused (401). The app must send the user's
+// sign-in token (SupabaseClient.searchFoodsUSDA). Without an account the app still has its
+// offline foods and Open Food Facts. Each person also has an hourly limit (USER_HOURLY_LIMIT).
 // Free key: https://fdc.nal.usda.gov/api-key-signup  (USDA data is public domain, CC0).
 // Limit: USDA allows 1,000 requests per hour per key, so this function keeps its own hourly
 // ceiling (HOURLY_CEILING) and a 6 hour answer cache. Over the ceiling it answers 429 and the
@@ -21,6 +25,45 @@ const cache = new Map<string, { at: number; foods: unknown[] }>();
 let windowStart = Date.now();
 let windowCount = 0;
 
+// QA Dec 31: per-person hourly limit, kept in this server instance's memory (no new table).
+// It is a fair-use guard so one account cannot use up the shared USDA ceiling above; it resets
+// when the instance restarts, which is fine for that purpose.
+const USER_HOURLY_LIMIT = 120;
+const USER_MAP_MAX = 5000;
+const perUser = new Map<string, { start: number; n: number }>();
+function userAllowed(uid: string, now: number): boolean {
+  const u = perUser.get(uid);
+  if (!u || now - u.start > 3_600_000) {
+    if (perUser.size >= USER_MAP_MAX) perUser.delete(perUser.keys().next().value as string);
+    perUser.set(uid, { start: now, n: 1 });
+    return true;
+  }
+  if (u.n >= USER_HOURLY_LIMIT) return false;
+  u.n++;
+  return true;
+}
+
+// QA Dec 31: same check as coach/index.ts: the role must be a real signed-in user.
+async function authenticate(req: Request): Promise<string | null> {
+  const auth = req.headers.get("Authorization") ?? "";
+  if (!auth.startsWith("Bearer ")) return null;
+  const url = Deno.env.get("SUPABASE_URL");
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!url || !anon) return null;
+  try {
+    const r = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: anon, Authorization: auth },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) return null; // the anon key alone has no user, so it is rejected here
+    const u = await r.json();
+    if (!u?.id || u?.role !== "authenticated" || u?.is_anonymous === true) return null;
+    return String(u.id);
+  } catch (_) {
+    return null;
+  }
+}
+
 function nutrient(list: any[], numbers: string[]): number {
   for (const n of numbers) {
     const hit = list.find((x) => String(x?.nutrientNumber) === n && typeof x?.value === "number");
@@ -33,6 +76,11 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "method" }, 405);
   const key = Deno.env.get("USDA_API_KEY");
   if (!key) return reply({ error: "not_configured" }, 503);
+
+  // QA Dec 31: signed-in users only, and a per-person hourly limit.
+  const uid = await authenticate(req);
+  if (!uid) return reply({ error: "unauthorized" }, 401);
+  if (!userAllowed(uid, Date.now())) return reply({ error: "busy" }, 429);
 
   let query = "";
   try {

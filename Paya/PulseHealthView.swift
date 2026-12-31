@@ -158,7 +158,10 @@ struct PulseHealthView: View {
                         eHeader
 
                         HealthHeroCard(
-                            score: appState.todayState.score, word: appState.todayState.scoreWord,
+                            // QA Dec 31: no real input → the hint in place of the zone word (the ring number
+                            // itself is drawn by HealthHeroCard in HealthEParts.swift, outside this fix).
+                            score: appState.todayState.score,
+                            word: appState.todayState.hasReadinessData ? appState.todayState.scoreWord : TodayState.noDataLine,
                             callWord: appState.todayState.call.word,
                             sleepScore: eSleepScore, sleepText: eSleepText,
                             recovery: readinessReport?.score ?? vm.recoveryScore,
@@ -166,7 +169,8 @@ struct PulseHealthView: View {
                             onWhy: { showWhyE = true },
                             onSleep: { eSheet = .sleep },
                             onRecovery: { if readinessReport != nil { showReadinessDetail = true } else { showWhyE = true } },
-                            onStress: { eSheet = .stress })
+                            onStress: { eSheet = .stress },
+                            hasData: appState.todayState.hasReadinessData)   // QA Dec 31
 
                         HealthVitalsRow(usual: eVitals.usual, total: eVitals.total, action: { eSheet = .vitals })
 

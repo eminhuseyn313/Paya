@@ -131,6 +131,8 @@ extension AppState {
         TodayStateCache.flareGate = flareEngineEnabled
         // Dec 30 (Emin's Watch: "Recovery 73 · 125h ago" next to phone 40): every finished verdict goes to
         // the watch too, so the watch never shows an old number or a different one from the phone.
+        // QA Dec 31: never push the 72/75 base when there is no real input.
+        guard s.hasReadinessData else { return }
         WatchSessionManager.shared.pushReadiness(score: s.score, band: s.scoreWord, recommendation: s.call.sentence)
     }
 }

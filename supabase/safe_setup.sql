@@ -1,21 +1,73 @@
 -- Paya: safe database setup (small, repeatable changes, incl. Gym Duo group challenges Dec 26). The risky database-protection file is NOT in here.
 -- Safe to run twice.
 
--- ===== 20261114000000_delete_user_data.sql =====
--- Deletes every row owned by a user across all public tables that have a
--- user_id column. Called only by the delete-account Edge Function (service role).
+-- ===== 20261114000000_delete_user_data.sql (replaced by 20261231000100_delete_user_data_ordered.sql) =====
+-- QA Dec 31: deletes children before parents, skips missing tables, retries blocked ones.
+-- Called only by the delete-account Edge Function (service role).
 create or replace function public.delete_user_data(uid uuid)
 returns void language plpgsql security definer set search_path = public as $$
-declare r record;
+declare
+  -- QA Dec 31: children first, parents last. Unknown or missing tables are skipped.
+  ordered text[] := array[
+    'set_logs', 'exercise_logs', 'training_sessions',
+    'custom_session_exercises', 'custom_sessions', 'training_day_configs',
+    'meal_logs', 'nutrition_logs', 'custom_meal_templates', 'water_event_logs',
+    'medication_dose_logs', 'medications', 'user_supplements',
+    'health_logs', 'daily_check_ins', 'mobility_check_ins', 'soreness_region_logs',
+    'outdoor_time_logs', 'environmental_readings', 'wellness_insight_records',
+    'blood_pressure_logs', 'symptom_logs', 'bathroom_logs',
+    'body_weight_logs', 'body_measurement_logs',
+    'experiments', 'narrative_history_entries', 'achievements',
+    'challenge_daily', 'challenge_baton', 'challenge_members',
+    'crew_daily', 'crew_status', 'crew_photos', 'crew_members',
+    'coach_usage', 'apple_tokens', 'pro_entitlements', 'user_roles',
+    'profiles'
+  ];
+  todo   text[] := '{}';
+  failed text[];
+  t      text;
+  attempt int;
 begin
-  for r in
-    select c.table_name from information_schema.columns c
-    join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
-    where c.table_schema = 'public' and c.column_name = 'user_id' and t.table_type = 'BASE TABLE'
-  loop
-    execute format('delete from public.%I where user_id = $1', r.table_name) using uid;
+  -- QA Dec 31: the fixed list first, then every other public table that has a user_id column.
+  foreach t in array ordered loop
+    if to_regclass(format('public.%I', t)) is not null then
+      todo := todo || t;
+    end if;
   end loop;
+  for t in
+    select c.table_name::text from information_schema.columns c
+    join information_schema.tables x on x.table_schema = c.table_schema and x.table_name = c.table_name
+    where c.table_schema = 'public' and c.column_name = 'user_id' and x.table_type = 'BASE TABLE'
+    order by c.table_name
+  loop
+    if not (t = any(todo)) then todo := todo || t; end if;
+  end loop;
+
+  -- QA Dec 31: delete; a table blocked by a link is tried again in the next round.
+  for attempt in 1..6 loop
+    failed := '{}';
+    foreach t in array todo loop
+      if to_regclass(format('public.%I', t)) is null then continue; end if;
+      if not exists (select 1 from information_schema.columns
+                     where table_schema = 'public' and table_name = t and column_name = 'user_id') then
+        continue;
+      end if;
+      begin
+        execute format('delete from public.%I where user_id = $1', t) using uid;
+      exception when foreign_key_violation then
+        failed := failed || t;
+      end;
+    end loop;
+    exit when cardinality(failed) = 0;
+    todo := failed;
+  end loop;
+
+  if cardinality(failed) > 0 then
+    raise exception 'delete_user_data: could not delete from %', array_to_string(failed, ', ');
+  end if;
 end $$;
+
+-- QA Dec 31: only the delete-account server function (service role) may run it.
 revoke all on function public.delete_user_data(uuid) from public, anon, authenticated;
 grant execute on function public.delete_user_data(uuid) to service_role;
 
@@ -254,10 +306,13 @@ language sql stable security definer set search_path = public as $$
      and public.challenge_active_count(c) < 20;
 $$;
 
+-- QA Dec 31: functions are runnable by PUBLIC by default, so revoking from anon alone did nothing.
 revoke all on function public.challenge_is_member(uuid), public.challenge_active_count(uuid),
   public.challenge_not_blocked(uuid), public.challenge_shares_with(uuid, uuid),
-  public.challenge_invite_ok(uuid, text) from anon;
-grant execute on function public.challenge_invite_ok(uuid, text) to authenticated;
+  public.challenge_invite_ok(uuid, text) from public, anon;
+grant execute on function public.challenge_is_member(uuid), public.challenge_active_count(uuid),
+  public.challenge_not_blocked(uuid), public.challenge_shares_with(uuid, uuid),
+  public.challenge_invite_ok(uuid, text) to authenticated;
 
 -- challenges: id, creator, sport, what is counted and the start never change after creation.
 create or replace function public.challenges_guard() returns trigger
@@ -353,7 +408,8 @@ language sql stable security definer set search_path = public as $$
                  where a.user_id = auth.uid() and b.user_id = other and a.left_at is null and b.left_at is null)
      and public.challenge_not_blocked(other);
 $$;
-revoke all on function public.challenge_mate(uuid) from anon;
+revoke all on function public.challenge_mate(uuid) from public, anon;   -- QA Dec 31
+grant execute on function public.challenge_mate(uuid) to authenticated;   -- QA Dec 31
 do $$ begin
   if to_regclass('public.crew_photos') is not null then
     execute 'drop policy if exists photos_select_challenge on public.crew_photos';
@@ -363,3 +419,34 @@ end $$;
 
 create index if not exists challenge_members_user_idx on public.challenge_members(user_id);
 create index if not exists challenge_daily_day_idx on public.challenge_daily(challenge_id, day);
+
+-- ===== 20261231000000_challenge_members_guard.sql (QA Dec 31) =====
+-- QA Dec 31: guard on challenge_members edits ---------------------------------------------
+create or replace function public.challenge_members_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return new; end if;   -- service role / SQL editor
+  -- QA Dec 31: the challenge, the person and the join time never change
+  if new.challenge_id <> old.challenge_id or new.user_id <> old.user_id or new.joined_at <> old.joined_at then
+    raise exception 'challenge_members: challenge, person and join time cannot change';
+  end if;
+  -- QA Dec 31: coming back after leaving needs the creator or a valid invite, and a free place
+  if old.left_at is not null and new.left_at is null then
+    if not exists (select 1 from challenges c where c.id = new.challenge_id and c.created_by = auth.uid())
+       and not public.challenge_invite_ok(new.challenge_id, new.invite_code) then
+      raise exception 'challenge_members: a valid invite is needed to join again';
+    end if;
+    -- QA Dec 31: the 20-person cap (challenge_invite_ok checks it too; this also covers the creator).
+    -- This row still has left_at set, so it is not counted yet.
+    if public.challenge_active_count(new.challenge_id) >= 20 then
+      raise exception 'challenge_members: this challenge is full';
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists challenge_members_guard on public.challenge_members;
+create trigger challenge_members_guard before update on public.challenge_members
+  for each row execute function public.challenge_members_guard();
+
+-- (Trigger functions cannot be called directly, so they need no grants. Same as crew_members_guard.)

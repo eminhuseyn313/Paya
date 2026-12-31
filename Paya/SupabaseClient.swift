@@ -59,6 +59,10 @@ final class SupabaseClient {
     var syncError: String?
     /// Set after signUp when email confirmation is required.
     var pendingConfirmationEmail: String? = nil
+    /// QA Dec 31: true after the password-reset email link signed the user in. ContentView then asks
+    /// for a new password once (the link alone never set one). Cleared by `clearPasswordRecovery()`.
+    var passwordRecoveryPending = false
+    func clearPasswordRecovery() { passwordRecoveryPending = false }
 
     private var accessToken: String? {
         didSet { KeychainStore.set(accessToken, for: "supabase_access_token") }
@@ -230,7 +234,7 @@ final class SupabaseClient {
             throw SyncError.auth(authErr?.message ?? Tr.f("Password reset failed (%lld)", http.statusCode))
         }
         // Success — Supabase sends the email. No token in response.
-        markPendingAuthFlow(email: email)
+        markPendingAuthFlow(email: email, recovery: true)   // QA Dec 31: remember this was a reset
     }
 
     /// Update the user's password (requires a valid access token — e.g.
@@ -388,7 +392,8 @@ final class SupabaseClient {
         request.timeoutInterval = 12
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        // QA Dec 31: food-search now needs a signed-in user (security review), so send the user's own token.
+        request.setValue("Bearer \(accessToken ?? anonKey)", forHTTPHeaderField: "Authorization")
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["query": query])
         guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse, http.statusCode == 200,
@@ -519,9 +524,12 @@ final class SupabaseClient {
                 syncError = Tr.t("Failed to verify email confirmation")
                 return
             }
+            // QA Dec 31: Supabase marks a reset link with type=recovery in the fragment.
+            let isRecovery = params["type"] == "recovery" || pendingFlowIsRecovery
             applySession(AuthResponse(accessToken: access, refreshToken: refresh, user: verified))
             pendingConfirmationEmail = nil
             clearPendingAuthFlow()
+            if isRecovery { passwordRecoveryPending = true }
         } else if let errorDesc = params["error_description"] {
             syncError = errorDesc.removingPercentEncoding ?? errorDesc
         }
@@ -539,13 +547,17 @@ final class SupabaseClient {
     /// any app could open paya://auth/callback with someone else's valid token during the 24 h window
     /// and sign this phone into that other account.
     private static let pendingEmailKey = "paya_pending_auth_email"
-    private func markPendingAuthFlow(email: String) {
+    private static let pendingRecoveryKey = "paya_pending_auth_recovery"   // QA Dec 31
+    private func markPendingAuthFlow(email: String, recovery: Bool = false) {
         UserDefaults.standard.set(Date(), forKey: Self.pendingFlowKey)
         UserDefaults.standard.set(email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), forKey: Self.pendingEmailKey)
+        UserDefaults.standard.set(recovery, forKey: Self.pendingRecoveryKey)
     }
+    private var pendingFlowIsRecovery: Bool { UserDefaults.standard.bool(forKey: Self.pendingRecoveryKey) }
     private func clearPendingAuthFlow() {
         UserDefaults.standard.removeObject(forKey: Self.pendingFlowKey)
         UserDefaults.standard.removeObject(forKey: Self.pendingEmailKey)
+        UserDefaults.standard.removeObject(forKey: Self.pendingRecoveryKey)
     }
     private func belongsToPendingFlow(_ email: String?) -> Bool {
         guard let want = UserDefaults.standard.string(forKey: Self.pendingEmailKey), !want.isEmpty,
@@ -585,9 +597,11 @@ final class SupabaseClient {
             syncError = Tr.t("Failed to verify email confirmation")
             return
         }
+        let isRecovery = pendingFlowIsRecovery   // QA Dec 31: the code link carries no type, so use what this phone asked for
         applySession(auth)
         pendingConfirmationEmail = nil
         clearPendingAuthFlow()
+        if isRecovery { passwordRecoveryPending = true }
     }
 
     private func parseFragment(_ fragment: String) -> [String: String] {
@@ -629,6 +643,18 @@ final class SupabaseClient {
 
         if let exp = json["exp"] as? Double, Date(timeIntervalSince1970: exp) < .now {
             // Token expired — try refresh
+            // QA Dec 31: the splash waited for this refresh (up to 30 s on a slow network). When we know
+            // who was signed in, open the app at once and refresh in the background. API calls that hit
+            // the old token refresh and retry on their own; the server saying no (4xx) still signs out.
+            let knownUser = (json["sub"] as? String).flatMap(UUID.init(uuidString:))
+                ?? UserDefaults.standard.string(forKey: "paya_last_signed_in_user").flatMap(UUID.init(uuidString:))
+            if let uid = knownUser {
+                userId = uid
+                if let email = json["email"] as? String { userEmail = email }
+                isSignedIn = true
+                authState = .signedIn
+                PurchaseManager.shared.checkDeveloperAccess(email: userEmail)
+            }
             Task { await refreshAccessToken() }
             return
         }

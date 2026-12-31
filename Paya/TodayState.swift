@@ -83,8 +83,22 @@ struct TodayState: Equatable {
         return max(0, min(100, base))
     }
 
+    /// QA Dec 31: true only when a real input fed today's readiness: a check-in, a Health reading or
+    /// training history (ReadinessEngine returns nil with none of them), or a flare body signal.
+    /// Without it `score` is only the neutral 72/75 base, so screens show "—" and `noDataLine`.
+    var hasReadinessData: Bool { readiness != nil || flare }
+
+    /// QA Dec 31: the readiness number as text, or "—" when there is no real input.
+    var scoreText: String { hasReadinessData ? "\(score)" : "—" }
+
+    /// QA Dec 31: the short line shown in place of a readiness number with no data.
+    static var noDataLine: String { Tr.t("Connect Health or check in") }
+
     /// Word for the score zone.
-    var scoreWord: String {
+    var scoreWord: String { Self.word(for: score) }
+
+    /// QA Dec 31: the zone word for any 0-100 readiness number, so the Watch gets the same word as Home.
+    static func word(for score: Int) -> String {
         switch score {
         case 75...: return Tr.t("Ready")
         case 50...: return Tr.t("Careful")

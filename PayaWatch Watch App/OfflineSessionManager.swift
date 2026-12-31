@@ -35,6 +35,9 @@ final class OfflineSessionManager {
     private(set) var plan: [PlanExercise] = []
     private(set) var dayName = ""
     private(set) var colorHex = "2563EB"
+    /// QA Dec 31: the plan's day code from the phone ("planDayCode"), echoed back as "dayCode" so the
+    /// phone can file a Watch-only workout under the right day (the day name is translated, the code is not).
+    private(set) var dayCode: String?
     private(set) var isActive = false
     private var exIdx = 0
     private var setIdx = 0
@@ -52,11 +55,13 @@ final class OfflineSessionManager {
         if let data = UserDefaults.standard.data(forKey: planKey),
            let stored = try? JSONDecoder().decode(StoredPlan.self, from: data) {
             plan = stored.exercises; dayName = stored.dayName; colorHex = stored.colorHex
+            dayCode = stored.dayCode   // QA Dec 31
         }
         loadPersisted()
     }
 
-    private struct StoredPlan: Codable { var exercises: [PlanExercise]; var dayName: String; var colorHex: String }
+    // QA Dec 31: dayCode is optional, so plans saved before this change still decode.
+    private struct StoredPlan: Codable { var exercises: [PlanExercise]; var dayName: String; var colorHex: String; var dayCode: String? = nil }
 
     // MARK: Crash/force-quit safety
     // The in-progress session is written to disk after every set. If the app
@@ -74,6 +79,7 @@ final class OfflineSessionManager {
         var exIdx: Int
         var setIdx: Int
         var logged: [LoggedSet]
+        var dayCode: String? = nil   // QA Dec 31: optional so older saved sessions still decode
     }
 
     private let persistKey = "paya_watch_offline_inprogress"
@@ -81,7 +87,8 @@ final class OfflineSessionManager {
 
     private func persist() {
         let p = Persisted(sessionId: sessionId, startDate: startDate, lastUpdate: .now, dayName: dayName,
-                          colorHex: colorHex, plan: plan, exIdx: exIdx, setIdx: setIdx, logged: logged)
+                          colorHex: colorHex, plan: plan, exIdx: exIdx, setIdx: setIdx, logged: logged,
+                          dayCode: dayCode)
         if let data = try? JSONEncoder().encode(p) { UserDefaults.standard.set(data, forKey: persistKey) }
     }
 
@@ -101,7 +108,7 @@ final class OfflineSessionManager {
     /// HealthKit gave the live workout back after a relaunch → pick up exactly where we were.
     func resumeIfPersisted() {
         guard !isActive, let p = recoverable else { return }
-        plan = p.plan; dayName = p.dayName; colorHex = p.colorHex
+        plan = p.plan; dayName = p.dayName; colorHex = p.colorHex; dayCode = p.dayCode
         exIdx = p.exIdx; setIdx = p.setIdx; logged = p.logged
         startDate = p.startDate; sessionId = p.sessionId
         isActive = true
@@ -119,7 +126,7 @@ final class OfflineSessionManager {
         if !p.logged.isEmpty {
             let end = max(p.lastUpdate, p.startDate)
             WatchConnectivityManager.shared.sendOfflineSession(Self.payload(
-                sessionId: p.sessionId, dayName: p.dayName, start: p.startDate,
+                sessionId: p.sessionId, dayName: p.dayName, dayCode: p.dayCode, start: p.startDate,
                 duration: end.timeIntervalSince(p.startDate), avgHR: nil, logged: p.logged))
         }
         clearPersisted()
@@ -127,7 +134,7 @@ final class OfflineSessionManager {
 
     func discardRecoverable() { clearPersisted() }
 
-    private static func payload(sessionId: String, dayName: String, start: Date, duration: TimeInterval,
+    private static func payload(sessionId: String, dayName: String, dayCode: String?, start: Date, duration: TimeInterval,
                                 avgHR: Int?, logged: [LoggedSet]) -> [String: Any] {
         var payload: [String: Any] = [
             "action": "offlineSession", "sessionId": sessionId, "dayName": dayName,
@@ -138,6 +145,8 @@ final class OfflineSessionManager {
             },
         ]
         if let avgHR { payload["avgHR"] = avgHR }
+        // QA Dec 31: the plan's day code, when the phone sent one with the plan.
+        if let dayCode, !dayCode.isEmpty { payload["dayCode"] = dayCode }
         return payload
     }
 
@@ -162,7 +171,9 @@ final class OfflineSessionManager {
         plan = parsed
         dayName = context["planDayName"] as? String ?? dayName
         colorHex = context["planColorHex"] as? String ?? colorHex
-        if let data = try? JSONEncoder().encode(StoredPlan(exercises: plan, dayName: dayName, colorHex: colorHex)) {
+        // QA Dec 31: a new plan without a code clears the old code (never file a workout under a stale day).
+        dayCode = context["planDayCode"] as? String
+        if let data = try? JSONEncoder().encode(StoredPlan(exercises: plan, dayName: dayName, colorHex: colorHex, dayCode: dayCode)) {
             UserDefaults.standard.set(data, forKey: planKey)
         }
     }
@@ -215,7 +226,7 @@ final class OfflineSessionManager {
         let duration = max(wm.elapsedNow, Date().timeIntervalSince(startDate))
         if !logged.isEmpty {
             WatchConnectivityManager.shared.sendOfflineSession(Self.payload(
-                sessionId: sessionId, dayName: dayName, start: startDate,
+                sessionId: sessionId, dayName: dayName, dayCode: dayCode, start: startDate,
                 duration: duration, avgHR: wm.avgHeartRate, logged: logged))
         }
         let wc = WatchConnectivityManager.shared
@@ -241,14 +252,16 @@ final class OfflineSessionManager {
         if exIdx < plan.count {
             let ex = plan[exIdx]
             wc.exerciseName = ex.name
-            wc.setLabel = "Set \(setIdx + 1) of \(ex.sets)"
+            // QA Dec 31: translated like the phone's "Set %lld of %lld" (the Watch reads the two numbers back out of it).
+            wc.setLabel = String(localized: "Set \(setIdx + 1) of \(ex.sets)")
             wc.suggestedWeightKg = ex.weightKg
             wc.suggestedReps = ex.reps
             wc.measurementRaw = ex.measurementRaw
             wc.exerciseProgress = "\(exIdx + 1) of \(plan.count) exercises"
         } else {
-            wc.exerciseName = "Plan complete ✓"
-            wc.setLabel = "End to save"
+            // QA Dec 31: these showed in English; now translated.
+            wc.exerciseName = String(localized: "Plan complete ✓")
+            wc.setLabel = String(localized: "End to save")
             wc.exerciseProgress = "\(plan.count) of \(plan.count) exercises"
         }
     }

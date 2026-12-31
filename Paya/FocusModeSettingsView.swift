@@ -4,6 +4,20 @@ import FamilyControls
 #endif
 
 struct FocusModeSettingsView: View {
+    /// QA Dec 31 (App Review 2.1): Apple has not approved the Family Controls (Screen Time) entitlement yet,
+    /// so "Block apps" always failed. Set this to true once Apple approves Paya's Family Controls request;
+    /// until then the "Block apps" section is hidden in Release builds. Workout Focus is not affected.
+    static let familyControlsApproved = false
+
+    /// Debug builds keep the section, so the request can still be tried while waiting for Apple.
+    private static var showBlockApps: Bool {
+        #if DEBUG
+        return true
+        #else
+        return familyControlsApproved
+        #endif
+    }
+
     @Environment(\.dismiss) private var dismiss
     @State private var manager = FocusModeManager.shared
     @State private var isRequesting = false
@@ -18,6 +32,7 @@ struct FocusModeSettingsView: View {
                 // Dec 30 (Emin: "Yol: B", "İkisi də: Bəli"): B works now, A when Apple allows it.
                 fitnessFocusSection
 
+                if Self.showBlockApps {   // QA Dec 31: hidden until Apple approves Family Controls
                 Section {
                     Text(verbatim: NCopy.t("Blocks the apps you choose for as long as a workout runs in Paya. Needs Apple's approval first.",
                                            "Seçdiyin tətbiqlər məşq boyu açılmır. Əvvəl Apple icazə verməlidir."))
@@ -40,6 +55,7 @@ struct FocusModeSettingsView: View {
                     }
                 }
                 #endif
+                }
             }
             .navigationTitle(NCopy.t("Lock apps during workouts", "Məşqdə tətbiqləri kilidlə"))
             .navigationBarTitleDisplayMode(.inline)

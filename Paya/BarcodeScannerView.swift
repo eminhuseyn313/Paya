@@ -86,6 +86,20 @@ struct BarcodeScannerView: View {
                             .font(.pulse(.bodySm))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
+                        // QA Dec 31: camera access was refused → the way to turn it back on, not only Close.
+                        if AVCaptureDevice.authorizationStatus(for: .video) == .denied {
+                            Button {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                            } label: {
+                                Text(verbatim: Tr.t("Open iPhone Settings"))
+                                    .font(.pulse(size: 15, weight: .semibold))
+                                    .frame(minHeight: 44)
+                            }
+                            .padding(.horizontal, 24)
+                            .background(.white)
+                            .foregroundColor(.black)
+                            .clipShape(Capsule())
+                        }
                         Button("Close") {
                             onCancel()
                         }

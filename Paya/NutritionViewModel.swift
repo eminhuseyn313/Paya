@@ -115,12 +115,15 @@ class NutritionViewModel {
         // other multi-profile data source in the app (previously fetched
         // ALL profiles' logs and picked whichever matched today's date,
         // which could silently show one profile's meals under another's).
-        let descriptor = FetchDescriptor<NutritionLog>(
-            predicate: #Predicate<NutritionLog> { $0.profileId == pid },
+        // QA Dec 31: only today's log is fetched (it loaded the whole history on the main thread on every load).
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today.addingTimeInterval(86_400)
+        var descriptor = FetchDescriptor<NutritionLog>(
+            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= today && $0.date < tomorrow },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        let allLogs = (try? context.fetch(descriptor)) ?? []
-        if let log = allLogs.first(where: { calendar.isDate($0.date, inSameDayAs: today) }) {
+        descriptor.fetchLimit = 1
+        let todaysLogs = (try? context.fetch(descriptor)) ?? []
+        if let log = todaysLogs.first {
             if let profile, log.proteinTarget == 170, profile.proteinTargetG != 170 {
                 log.proteinTarget = profile.proteinTargetG
                 let isTraining = log.isTrainingDay
@@ -146,12 +149,14 @@ class NutritionViewModel {
         // profileId (it's a child of NutritionLog), so scope through the
         // parent relationship rather than mixing every profile's history
         // into "recent" quick-add suggestions.
+        // QA Dec 31: the 30-day window is in the fetch itself (it fetched every meal ever logged, then filtered).
+        let cutoff = calendar.date(byAdding: .day, value: -30, to: Date()) ?? Date()
         let mealDescriptor = FetchDescriptor<MealLog>(
+            predicate: #Predicate<MealLog> { $0.loggedAt > cutoff },
             sortBy: [SortDescriptor(\.loggedAt, order: .reverse)]
         )
-        let allMeals = (try? context.fetch(mealDescriptor)) ?? []
-        let cutoff = calendar.date(byAdding: .day, value: -30, to: Date()) ?? Date()
-        let recent = allMeals.filter { $0.loggedAt > cutoff && $0.nutritionLog?.profileId == pid }
+        let lastMonthMeals = (try? context.fetch(mealDescriptor)) ?? []
+        let recent = lastMonthMeals.filter { $0.nutritionLog?.profileId == pid }
         var seen: Set<String> = []
         var unique: [MealLog] = []
         for meal in recent {

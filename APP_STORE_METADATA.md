@@ -75,8 +75,9 @@ Paya Pro is optional. Logging, Apple Watch, HealthKit sync and safety alerts are
 
 Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Payment is charged to your Apple ID. Manage or cancel any time in Settings > Apple ID > Subscriptions.
 
-Terms of Use: https://eminhuseyn313.github.io/Paya/terms
-Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy
+Terms of Use: https://eminhuseyn313.github.io/Paya/terms.html
+Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy.html
+<!-- QA Dec 31: same .html addresses as the in-app links and the URL table below -->
 
 ---
 
@@ -123,7 +124,7 @@ Welcome to Paya!
 ```
 Paya is a fitness, nutrition and wellness tracker. It is not a medical device.
 
-1. ACCOUNT: Use the demo account above, or tap "Continue without an account". Sign in with Apple is also offered. Delete Account is in Settings → Account (permanent; removes cloud data).
+1. ACCOUNT: Use the demo account above, or tap "Try it without an account" on the first screen. Sign in with Apple is also offered. Delete Account is in Settings → Account (permanent; removes cloud data).
 
 2. HEALTHKIT: Reads sleep, steps, heart rate, HRV, resting HR, respiratory rate, blood oxygen, wrist temperature and weight to compute a readiness score and trends. Writes body weight and workouts. Background delivery is used only for step-milestone notifications. The app works without Health access (manual logging).
 
@@ -135,9 +136,13 @@ Paya is a fitness, nutrition and wellness tracker. It is not a medical device.
 
 6. LOCATION: When-in-use only for local weather/UV/air-quality context. An optional, off-by-default "air quality alerts" setting uses Always location to notify when air quality is poor.
 
-7. NETWORK: Supabase (account + backup), Open-Meteo (weather/air quality), OpenFoodFacts and USDA (food data), OpenStreetMap (place names), GitHub raw (exercise images). No analytics, advertising or tracking SDKs. External AI features are not included in this version.
+7. NETWORK: Supabase (account, backup, Gym Duo and group challenges), Open-Meteo (weather/air quality), OpenFoodFacts and USDA (food data; USDA through Paya's server), OpenStreetMap (place names), GitHub raw and Wikimedia Commons (exercise images), Hugging Face (public exercise list), Nager.Date (public holidays). No analytics, advertising or tracking SDKs.
 
-8. HEALTH CLAIMS: Scores, forecasts and flare-risk figures are informational estimates and are labelled as not medical advice in onboarding, Settings and on the screens that show them.
+8. AI: AI text is written on the phone by Apple Intelligence where the device supports it (nothing leaves the phone). Optional cloud AI features (AI weekly brief, session advisor, program review, Gym roadmap, AI health brief, AI food import from text or a recipe link, Daily health consultant) use Google Gemini. Before anything is sent, a consent dialog names Google Gemini and explains what is sent; nothing is sent until the user taps Allow, and "Allow External AI" in Settings turns it off. Requests go through Paya's own Supabase server function, which holds the Gemini key; the app contains no AI key. Health and training data goes only as rounded totals (no name, email or dates); the food import sends the meal text or recipe link the user typed. Meal photos and spoken food are handled on the phone (Apple Vision, Apple speech recognition) and are not sent to Google in this version. The free tier includes 5 cloud AI messages a month; Paya Pro includes 60.
+
+9. GYM DUO / GROUP CHALLENGES (user-to-user, optional, needs an account): people join only with an invite code. Members see the display name each person chooses and the activity each person chooses to share, plus an optional small profile photo. Each person can be blocked and reported in the app; reports are reviewed by the developer. The Terms of Use forbid objectionable content.
+
+10. HEALTH CLAIMS: Scores, forecasts and flare-risk figures are informational estimates and are labelled as not medical advice in onboarding, Settings and on the screens that show them.
 ```
 
 **Contact:** eminhuseyn313@gmail.com
@@ -155,12 +160,13 @@ Declare in App Store Connect → App Privacy. Paya does not track users. Everyth
 | Health & Fitness → Health, Fitness | HealthKit-derived + logs |
 | Body → (weight, height, measurements) under Health & Fitness/Sensitive Info | profile and trends |
 | Sensitive Info → health conditions entered by the user | symptoms, medications |
-| Photos or Videos | progress photos (on-device; declare if ever synced) |
+| Photos or Videos | Gym Duo "My photo" (optional, uploaded and shown to crew/challenge mates); progress and meal photos stay on-device |
 | Location → Precise & Coarse | weather/air quality (sent to Open-Meteo, not stored) |
-| User Content → Other User Content | notes, logs |
+| User Content → Other User Content | notes, logs, Gym Duo / challenge activity shared with members, reports |
+| Contact Info → Name | the display name chosen for Gym Duo / challenges, profile name |
 | Purchases → Purchase History | Pro status via StoreKit |
 
-Audio is NOT collected in this version (voice logging is hidden).
+Audio is NOT collected in this version: voice logging uses Apple speech recognition on the phone, and the Gemini voice path is switched off (GeminiSwitch.enabled = false). If that switch is ever turned on, declare Audio Data. <!-- QA Dec 31 -->
 
 ---
 
@@ -194,4 +200,4 @@ Host the `website/` folder (see docs/release-review/HOSTING.md) and use:
 | Support URL | https://eminhuseyn313.github.io/Paya/support.html |
 | Marketing URL | https://eminhuseyn313.github.io/Paya/ (optional) |
 
-The same URLs must be reachable from the in-app Settings → Privacy Policy / Terms rows (currently in-app text; keep it in sync with website/privacy.html).
+The same URLs must be reachable from the in-app Settings → Privacy Policy / Terms rows (currently in-app text; keep it in sync with website/privacy.html and docs/privacy.html, which must stay identical).

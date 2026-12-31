@@ -8,9 +8,9 @@ p,li{color:var(--fg)}.mut{color:var(--mut);font-size:14px}a{color:var(--ac)}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:rgba(127,127,127,.08)}
 </style></head><body><main>
 <h1>Paya Privacy Policy</h1>
-<p class="mut">Effective 14 November 2026 · Last updated 16 December 2026</p>
+<!-- QA Dec 31 --><p class="mut">Effective 14 November 2026 · Last updated: December 31, 2026</p>
 <p>Paya is a training, nutrition and health-tracking app for iPhone and Apple Watch. This policy explains what we collect, why, who else receives it, how long we keep it, and the choices you have. We wrote it to be read, not skimmed past.</p>
-<p><strong>Plain-language summary.</strong> Your data lives on your device first. If you create an account, a backup copy is stored in our cloud database so you can restore it on a new phone. We do not sell your data, we do not show ads, and we do not use third-party analytics or tracking. Optional AI features send limited information to Google Gemini through our server, but only after you tap Allow. Paya is a wellness tool, not a medical device.</p>
+<p><strong>Plain-language summary.</strong> Your data lives on your device first. If you create an account, a backup copy is stored in our cloud database so you can restore it on a new phone. We do not sell your data, we do not show ads, and we do not use third-party analytics or tracking. Most AI text is written on your phone by Apple Intelligence. Optional cloud AI features send limited information to Google Gemini through our server, but only after you tap Allow. If you join Gym Duo or a group challenge, the people in it see the name you choose and the activity you choose to share. Paya is a wellness tool, not a medical device.</p><!-- QA Dec 31 -->
 
 <h2>1. Who we are</h2>
 <p>Paya is developed and operated by Emin Huseynzade (the "Developer", "we"). Contact for all privacy matters: <a href="mailto:eminhuseyn313@gmail.com">eminhuseyn313@gmail.com</a>.</p>
@@ -24,17 +24,19 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 <tr><td>Nutrition &amp; hydration: meals, calories, macros, supplements, water</td><td>You, barcode lookups, optional AI estimates</td><td>Core app function</td></tr>
 <tr><td>Health data: sleep, steps, heart rate, resting heart rate, heart-rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, body weight, workouts (all optional, only types you allow)</td><td>Apple Health (only the types you allow)</td><td>Readiness, recovery and trend insights</td></tr>
 <tr><td>Self-reported health: symptoms, joint pain, energy, soreness, mood, blood pressure, medications and dose logs, bathroom log</td><td>You</td><td>Tracking, correlations, reminders</td></tr>
-<tr><td>Photos: progress photos; meal photos you choose to analyse</td><td>You (camera / library)</td><td>Progress comparison; optional AI meal analysis</td></tr>
-<tr><td>Voice: audio you dictate to log a food</td><td>You (microphone)</td><td>Optional voice food logging. Apple's speech recognition turns speech into text; if you use AI food logging, the short recording or its text is sent to Google Gemini.</td></tr>
+<tr><td>Photos: progress photos; meal photos you choose to analyse; your optional Gym Duo "My photo"</td><td>You (camera / library)</td><td>Progress comparison; meal recognition (on your phone); a small picture your crew and challenge mates see. "Check my form" uses the camera on your phone only; the video is not saved or sent.</td></tr><!-- QA Dec 31 -->
+<tr><td>Voice: words you dictate to log a food, or a set with "Log sets by voice"</td><td>You (microphone)</td><td>Optional voice logging. Apple's speech recognition turns speech into text. In this version recordings are not sent to Google.</td></tr><!-- QA Dec 31 -->
 <tr><td>Location: approximate location (about 1 km accuracy)</td><td>Your device (only with permission)</td><td>Local weather, UV, air quality, pollen and pressure; optional background air-quality alerts</td></tr>
-<tr><td>Purchase status</td><td>Apple App Store</td><td>Unlock Paya Pro</td></tr>
+<tr><td>Gym Duo and group challenges: the name you choose, crew and challenge membership, daily activity you share (see section 5), claps, blocks and reports</td><td>You</td><td>Training together with people you invite</td></tr>
+<tr><td>Calendar events</td><td>Your calendar (only with permission)</td><td>Shown next to your health data on the timeline. Read on your phone only; never uploaded.</td></tr>
+<tr><td>Purchase status</td><td>Apple App Store</td><td>Unlock Paya Pro</td></tr><!-- QA Dec 31 -->
 </table>
 <p>We do <strong>not</strong> collect advertising identifiers, contacts, browsing history, or any data for tracking across other companies' apps and websites.</p>
 
 <h2>3. Where your data is stored</h2>
 <ul>
 <li><strong>On your device</strong> (always): all data above is stored locally with Apple's SwiftData. The app works without an account.</li>
-<li><strong>In our cloud (only if you sign in):</strong> a backup copy of your profile and logs is stored in a Supabase (PostgreSQL) database, in the region configured for our project, protected by row-level security so each account can read only its own rows. Data is encrypted in transit (TLS) and at rest. Progress photos stay on your device unless a future version asks you to back them up.</li>
+<li><strong>In our cloud (only if you sign in):</strong> a backup copy of your profile and logs is stored in a Supabase (PostgreSQL) database, in the region configured for our project, protected by row-level security so each account can read only its own rows. Data is encrypted in transit (TLS) and at rest. Progress photos stay on your device unless a future version asks you to back them up. Your Gym Duo "My photo" (only if you switch it on) and your Gym Duo and challenge data are stored in the same database so the people you train with can see them.</li><!-- QA Dec 31 -->
 <li><strong>Your sign-in tokens</strong> are stored in the iOS Keychain.</li>
 </ul>
 
@@ -42,26 +44,40 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 <p>We share data only with providers needed to run a feature you use. None may use it for advertising.</p>
 <table>
 <tr><th>Provider</th><th>What is sent</th><th>When</th></tr>
-<tr><td>Supabase Inc. (hosting, database, authentication)</td><td>Account and backup data (section 2)</td><td>When you have an account</td></tr>
+<tr><td>Supabase Inc. (hosting, database, authentication)</td><td>Account and backup data (section 2); Gym Duo and challenge data</td><td>When you have an account</td></tr><!-- QA Dec 31 -->
 <tr><td>Apple (Sign in with Apple, StoreKit, HealthKit, on-device speech recognition may use Apple servers)</td><td>Authentication token, purchase status; dictated audio if Apple's server-based recognition is used</td><td>When you use those features</td></tr>
-<tr><td>Google (Gemini API), reached through our Supabase server function</td><td>Optional AI features only: summaries of your training, nutrition, sleep and body totals (no name, email or dates); for the optional Daily health consultant, rounded daily and weekly totals only (sleep, steps, water, protein, calories, training minutes, energy, recovery level; signals from your wristband or watch such as sleep, resting heart rate, steps and breathing, only as rounded averages compared with your own normal, sleep-stage shares, bedtime regularity and the device type, never raw readings; and, only if you switch them on, a yes/no that you live with a long-term condition or your cycle phase name; never the name of a condition); text, recipe links, meal photos or voice recordings you submit for food estimates; questions you ask the AI coach</td><td>Only after you tap Allow in the AI permission dialog and then use an AI feature. Google processes this to produce the answer.</td></tr>
+<tr><td>Google (Gemini API), reached through our Supabase server function</td><td>Optional AI features only: summaries of your training, nutrition, sleep and body totals (no name, email or dates); for the optional Daily health consultant, rounded daily and weekly totals only (sleep, steps, water, protein, calories, training minutes, energy, recovery level; signals from your wristband or watch such as sleep, resting heart rate, steps and breathing, only as rounded averages compared with your own normal, sleep-stage shares, bedtime regularity and the device type, never raw readings; and, only if you switch them on, a yes/no that you live with a long-term condition or your cycle phase name; never the name of a condition); meal text and recipe links you submit to the AI food import; questions you ask the AI coach</td><!-- QA Dec 31 --><td>Only after you tap Allow in the AI permission dialog and then use an AI feature. Google processes this to produce the answer.</td></tr>
 <tr><td>Open-Meteo (open-meteo.com)</td><td>Your approximate coordinates (no name or account)</td><td>Weather, UV, air quality, pollen, pressure</td></tr>
 <tr><td>Open Food Facts (openfoodfacts.org); USDA FoodData Central, reached through Paya's own server</td><td>Only the barcode number or the food search words you typed, sent with a generic app name. No name, account, email or device ID. A meal you type in Quick Add is read on your phone and sends nothing (speaking uses Apple speech recognition, see the voice section).</td><td>Food lookup</td></tr>
 <tr><td>OpenStreetMap (Nominatim / Overpass)</td><td>Coordinates or place queries</td><td>Location names and nearby outdoor spaces</td></tr>
-<tr><td>GitHub (raw content)</td><td>Your IP address when images load</td><td>Exercise demonstration images and 3D exercise animations</td></tr>
+<tr><td>GitHub (raw content); Wikimedia Commons</td><td>Your IP address when images load</td><td>Exercise demonstration images and 3D exercise animations</td></tr>
+<tr><td>Hugging Face (huggingface.co)</td><td>Only the download request (your IP address)</td><td>The public MoveKit exercise list, about once a month</td></tr>
+<tr><td>Nager.Date (date.nager.at)</td><td>Your country code and the year</td><td>Public holidays</td></tr>
+<tr><td>Google Health (optional)</td><td>Your Google sign-in, made in a Google page; the sign-in token stays on your phone</td><td>Only if you connect a Fitbit / Pixel Watch account: Paya reads your heart-rate variability from Google to your phone</td></tr><!-- QA Dec 31 -->
 </table>
-<p><strong>AI features.</strong> Paya has optional AI features (AI weekly brief, session advisor, program review, AI food estimates, voice food logging, Ask Paya and the Daily health consultant). They are off until you allow them. The first time you use one, Paya shows a dialog that names Google Gemini, explains what will be sent, and lets you choose Allow or Not now. Nothing is sent before you tap Allow. Requests go from the app to our Supabase server function, which holds the Gemini key and forwards the request to Google. The Daily health consultant is off until you switch it on in Settings or on the Health screen. When you switch it on, Paya explains what is shared and lets you choose Allow or Not now; with Not now, Paya writes the daily note on your phone and sends nothing. Turning the consultant off stops its AI requests. The optional Gym roadmap sends rounded training totals only: gym days per week, sets per muscle group, estimated best lifts and trends for standard library exercises, deload status and recovery level; no custom exercise names, notes or dates. Its optional morning and Sunday reminders are notifications created on your phone and contain no health data. The optional Morning brief (off until you switch it on in Settings) reads your sleep times from Apple Health, in the background when iOS allows it, only to find out when you woke up and to prepare a short note on your phone. It may send you one local notification saying the brief is ready; the notification contains no health data. The brief and the My journey screen (muscle and strength progress over time) are built on your phone from your own logs. Nothing from them leaves your phone unless you tap the button to send a summary to the AI and have allowed it. We do not store the content of your AI requests or the answers on our server beyond what is needed to process the request. You can withdraw permission at any time in Settings by turning off "Allow External AI"; Paya then works with on-device suggestions only. If you add your own Gemini key in Settings, requests go directly to Google and Google's terms and privacy policy apply to them. AI answers can be wrong and are not medical advice. We do not sell personal data and do not use it for advertising.</p>
+<p><strong>AI features.</strong> <!-- QA Dec 31 -->Where your iPhone supports Apple Intelligence, Paya writes AI text on your phone first; nothing leaves your phone for that. Paya also has optional cloud AI features (AI weekly brief, session advisor, program review, AI food estimates, voice food logging, Ask Paya and the Daily health consultant). They are off until you allow them. The first time you use one, Paya shows a dialog that names Google Gemini, explains what will be sent, and lets you choose Allow or Not now. Nothing is sent before you tap Allow. Requests go from the app to our Supabase server function, which holds the Gemini key and forwards the request to Google. The free plan includes 5 cloud AI messages a month and Paya Pro 60; our server counts how many you used (a number per month, not the content). The Daily health consultant is off until you switch it on in Settings or on the Health screen. When you switch it on, Paya explains what is shared and lets you choose Allow or Not now; with Not now, Paya writes the daily note on your phone and sends nothing. Turning the consultant off stops its AI requests. The optional Gym roadmap sends rounded training totals only: gym days per week, sets per muscle group, estimated best lifts and trends for standard library exercises, deload status and recovery level; no custom exercise names, notes or dates. Its optional morning and Sunday reminders are notifications created on your phone and contain no health data. The optional Morning brief (off until you switch it on in Settings) reads your sleep times from Apple Health, in the background when iOS allows it, only to find out when you woke up and to prepare a short note on your phone. It may send you one local notification saying the brief is ready; the notification contains no health data. The brief and the My journey screen (muscle and strength progress over time) are built on your phone from your own logs. Nothing from them leaves your phone unless you tap the button to send a summary to the AI and have allowed it. We do not store the content of your AI requests or the answers on our server beyond what is needed to process the request. You can withdraw permission at any time in Settings by turning off "Allow External AI"; Paya then works with on-device suggestions only. In this version meal photos are recognised on your phone (Apple Vision) and spoken food is turned into text by Apple speech recognition; neither is sent to Google. AI answers can be wrong and are not medical advice. We do not sell personal data and do not use it for advertising.</p>
 
-<h2>5. Legal bases (EEA / UK)</h2>
+<!-- QA Dec 31 -->
+<h2>5. Gym Duo and group challenges</h2>
+<p>Gym Duo (a duel or a crew of up to 6) and group challenges (up to 20 people) are optional and need an account. Nobody sees anything until they join with an invite code from someone in the group. People in the same crew or challenge who have not blocked each other can see:</p>
+<ul>
+<li><strong>The name you choose</strong> for that group (up to 30 characters).</li>
+<li><strong>Gym Duo:</strong> whether you trained each day, the name and time of your last session, today's training focus (for example push or rest), whether you are training right now, and your weekly goal. Volume, number of sets and records only if you leave those switches on.</li>
+<li><strong>Group challenges:</strong> the number the challenge counts (for example days or km), your team, claps and who took the relay day. Steps, distance, minutes, volume, sets and your weekly muscle map only if you switch them on for that challenge.</li>
+<li><strong>"My photo"</strong> (off unless you switch it on): one small head-and-shoulders picture is uploaded to our server. Switching it off deletes it from the server.</li>
+</ul>
+<p>Set weights, routes and body weight are never shared. You can block or report a person; a report (with the reason you type) is kept for our review. Leaving a crew or challenge stops sharing with it. The shared rest timer finds your partner's phone nearby over Wi-Fi or Bluetooth; nothing is sent over the internet for it.</p>
+
+<h2>6. Legal bases (EEA / UK)</h2>
 <p>We process data to perform our contract with you (running the app and your account), based on your consent for health data, location, photos, voice and external AI (you can withdraw at any time), and for our legitimate interest in keeping the service secure.</p>
 
-<h2>6. Health data</h2>
+<h2>7. Health data</h2>
 <p>Health information is sensitive. We use it only to provide the features you see. We never use it for advertising, and never share it with data brokers, advertisers or insurers. You control access under iPhone Settings → Privacy &amp; Security → Health.</p>
 
-<h2>7. Retention</h2>
-<p>Local data stays until you delete it or delete the app. Cloud data stays while your account exists. When you delete your account (Settings → Account → Delete Account) we permanently delete your account and all your rows in our database and any stored files; routine backups expire within 30 days. "Clear All Data" in Settings removes the data for the active profile from this device only; it does not delete your cloud backup or your Apple Health data, so use Delete Account for that. Data held by Apple Health stays under your control in the Health app. If you signed in with Apple, you can also remove Paya under Apple ID settings → Sign in with Apple.</p>
+<h2>8. Retention</h2>
+<p>Local data stays until you delete it or delete the app. Cloud data stays while your account exists. When you delete your account (Settings → Account → Delete Account) we permanently delete your account and all your rows in our database and any stored files; routine backups expire within 30 days. "Clear All Data" in Settings removes the data for the active profile from this device only; it does not delete your cloud backup or your Apple Health data, so use Delete Account for that. Data held by Apple Health stays under your control in the Health app. Gym Duo and challenge data is deleted with your account; your "My photo" is also deleted as soon as you switch it off.<!-- QA Dec 31 --> If you signed in with Apple, you can also remove Paya under Apple ID settings → Sign in with Apple.</p>
 
-<h2>8. Your rights and choices</h2>
+<h2>9. Your rights and choices</h2>
 <ul>
 <li><strong>Access, correct, export:</strong> view and edit your data in the app; use Export in Settings.</li>
 <li><strong>Delete:</strong> remove entries individually, or delete your account in the app (immediate), or email us.</li>
@@ -70,18 +86,18 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 </ul>
 <p>Email <a href="mailto:eminhuseyn313@gmail.com">eminhuseyn313@gmail.com</a> and we will respond within 30 days.</p>
 
-<h2>9. Medical disclaimer</h2>
+<h2>10. Medical disclaimer</h2>
 <p>Paya provides general wellness and fitness information. Readiness scores, flare-risk estimates, forecasts, AI answers, supplement and nutrition information are statistical estimates from your own data and general knowledge — they are not a diagnosis, treatment, or medical advice and may be wrong. Always consult a qualified clinician about symptoms, medication or health decisions. If you think you have a medical emergency, call your local emergency number.</p>
 
-<h2>10. Security</h2>
+<h2>11. Security</h2>
 <p>We use TLS in transit, encryption at rest, per-account access controls, and Keychain storage for credentials. No system is perfectly secure; if a breach affecting you occurs we will notify you and regulators as the law requires.</p>
 
-<h2>11. Children</h2>
+<h2>12. Children</h2>
 <p>Paya is intended for people aged 16 and over (the App Store age rating may differ). We do not knowingly collect data from anyone under 16. If you believe a child has given us data, email us and we will delete it.</p>
 
-<h2>12. International transfers</h2>
+<h2>13. International transfers</h2>
 <p>Providers above may process data in countries other than yours, including the United States. Where required, transfers rely on standard contractual clauses or equivalent safeguards.</p>
 
-<h2>13. Changes</h2>
+<h2>14. Changes</h2>
 <p>If we make material changes we will update the date above and notify you in the app before they take effect.</p>
 </main></body></html>

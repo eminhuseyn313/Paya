@@ -196,7 +196,8 @@ struct SessionCelebrationView: View {
     /// Three numbers at a glance: time, total weight, records.
     private func statStrip(_ d: SessionSummaryData) -> some View {
         let minutes = max(d.durationSec / 60, 0)
-        let time = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+        // QA Dec 31: "1 h 5 min" was English only; now translated (existing keys).
+        let time = minutes >= 60 ? Tr.f("%lld h %lld min", minutes / 60, minutes % 60) : Tr.f("%lld min", minutes)
         return HStack(spacing: 0) {
             if d.durationSec > 0 { StatPill(label: "Time", value: time) }
             if d.volumeKg > 0 { StatPill(label: "Total lifted", value: VolumeText.text(kg: d.volumeKg, useLbs: useLbs)) }

@@ -54,13 +54,15 @@ struct HealthHeroCard: View {
     let onSleep: () -> Void
     let onRecovery: () -> Void
     let onStress: () -> Void
+    /// QA Dec 31: false when readiness has no real input: the ring shows "—", not the 72/75 base.
+    var hasData: Bool = true
 
     var body: some View {
         let z = HealthE.zone(score)
         VStack(spacing: 16) {
             Button { Haptics.light(); onWhy() } label: {
                 VStack(spacing: 6) {
-                    HealthGlowRing(progress: Double(score) / 100, c1: z.0, c2: z.1, size: 170, label: "\(score)")
+                    HealthGlowRing(progress: hasData ? Double(score) / 100 : 0, c1: z.0, c2: z.1, size: 170, label: hasData ? "\(score)" : "—")
                     Text(verbatim: word).font(.pulse(size: 24, weight: .heavy, design: .rounded)).foregroundColor(z.0)
                     Text(verbatim: "\(callWord) · \(Tr.t("Why?"))").font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
                 }

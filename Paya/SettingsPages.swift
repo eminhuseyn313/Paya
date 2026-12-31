@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 import CoreLocation
+import UserNotifications
 
 // Ayarlar and its inner pages, rebuilt to "Mən B · Bento" (docs/mocks/men.html:
 // settings, profile, tprof, auth, devices, s_rem, s_notif, s_lang, s_data, s_ai, s_about).
@@ -466,19 +467,25 @@ private struct ProfileTargetsPage: View {
             SGroup {
                 SStepTile(title: Tr.t("Protein"), sub: Tr.t("per day"), value: "\(Int(profile.proteinTargetG)) \(Tr.t("g"))",
                           canMinus: profile.proteinTargetG > 60, canPlus: profile.proteinTargetG < 260,
-                          minus: { profile.proteinTargetG = max(60, ProfileSteps.step5(profile.proteinTargetG) - 5); commit() },
-                          plus: { profile.proteinTargetG = min(260, ProfileSteps.step5(profile.proteinTargetG) + 5); commit() })
+                          minus: { profile.proteinTargetG = max(60, ProfileSteps.step5(profile.proteinTargetG) - 5); handSet() },
+                          plus: { profile.proteinTargetG = min(260, ProfileSteps.step5(profile.proteinTargetG) + 5); handSet() })
                 SStepTile(title: Tr.t("Training day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.trainingDayCalories)),
                           canMinus: profile.trainingDayCalories > 1200, canPlus: profile.trainingDayCalories < 5000,
-                          minus: { profile.trainingDayCalories = max(1200, ProfileSteps.step50(profile.trainingDayCalories) - 50); commit() },
-                          plus: { profile.trainingDayCalories = min(5000, ProfileSteps.step50(profile.trainingDayCalories) + 50); commit() })
+                          minus: { profile.trainingDayCalories = max(1200, ProfileSteps.step50(profile.trainingDayCalories) - 50); handSet() },
+                          plus: { profile.trainingDayCalories = min(5000, ProfileSteps.step50(profile.trainingDayCalories) + 50); handSet() })
                 SStepTile(title: Tr.t("Rest day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.restDayCalories)),
                           canMinus: profile.restDayCalories > 1200, canPlus: profile.restDayCalories < 5000,
-                          minus: { profile.restDayCalories = max(1200, ProfileSteps.step50(profile.restDayCalories) - 50); commit() },
-                          plus: { profile.restDayCalories = min(5000, ProfileSteps.step50(profile.restDayCalories) + 50); commit() })
+                          minus: { profile.restDayCalories = max(1200, ProfileSteps.step50(profile.restDayCalories) - 50); handSet() },
+                          plus: { profile.restDayCalories = min(5000, ProfileSteps.step50(profile.restDayCalories) + 50); handSet() })
             }
         }
         .profileHeader(Tr.t("Targets"))
+    }
+
+    /// QA Dec 31: a target changed by hand is kept when a weight is logged (see ManualTargets).
+    private func handSet() {
+        ManualTargets.mark(true, profileId: profile.id)
+        commit()
     }
 }
 
@@ -522,6 +529,7 @@ private struct ProfileGoalPage: View {
         profile.proteinTargetG = t.proteinG
         profile.trainingDayCalories = t.trainingDayCalories
         profile.restDayCalories = t.restDayCalories
+        ManualTargets.mark(false, profileId: profile.id)   // QA Dec 31: automatic again, weigh-ins update them
         Haptics.medium()
         commit()
     }
@@ -960,8 +968,11 @@ enum NotificationGroupSetting: String, CaseIterable, Identifiable {
 
 struct NotificationSettingsPage: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \NotificationRecord.createdAt, order: .reverse) private var records: [NotificationRecord]
     @State private var showCenter = false
+    /// QA Dec 31: iOS has notifications switched off for Paya; the switches below would do nothing.
+    @State private var systemDenied = false
 
     private func isOn(_ c: NotificationCategory) -> Bool { appState.profile.notificationCategoryEnabled[c.rawValue] ?? false }
 
@@ -973,6 +984,16 @@ struct NotificationSettingsPage: View {
     var body: some View {
         let all = NotificationGroupSetting.allCases.flatMap(\.categories)
         SPage {
+            // QA Dec 31: when iOS blocks Paya's notifications, say so first and offer the one way to fix it.
+            if systemDenied {
+                SGroup {
+                    SCard {
+                        Label { Text(verbatim: Tr.t("Notifications are off for Paya")) } icon: { Image(systemName: "bell.slash.fill") }
+                            .font(.pulse(size: 15, weight: .semibold))
+                        SCTA(title: Tr.t("Open iPhone Settings"), icon: "gearshape.fill") { openSystemNotificationSettings() }
+                    }
+                }
+            }
             SGroup(label: Tr.t("Notification preferences")) {
                 ForEach(NotificationGroupSetting.allCases) { g in
                     let on = g.categories.filter(isOn).count
@@ -984,6 +1005,7 @@ struct NotificationSettingsPage: View {
                 SLinkTile(icon: "slider.horizontal.3", tint: Pulse.textSecondary, title: Tr.t("One by one"),
                           value: "\(all.filter(isOn).count) / \(all.count)") { NotificationCategoriesPage() }
             }
+            .opacity(systemDenied ? 0.5 : 1)   // QA Dec 31: still editable, but plainly not in effect while iOS blocks them
             SGroup {
                 STile(icon: "bell.fill", tint: Pulse.energy, title: Tr.t("Notification center"),
                       value: "\(myRecords)") { showCenter = true }
@@ -999,6 +1021,21 @@ struct NotificationSettingsPage: View {
                 NotificationCenterView(profileId: pid) { _ in }
             }
         }
+        // QA Dec 31: read iOS's own switch on open and again on return from iPhone Settings.
+        .task { await readSystemStatus() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await readSystemStatus() } }
+        }
+    }
+
+    /// QA Dec 31: true only when the person (or iOS) said no; "not asked yet" keeps the normal page.
+    private func readSystemStatus() async {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        systemDenied = status == .denied
+    }
+
+    private func openSystemNotificationSettings() {
+        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
     }
 }
 
@@ -1120,6 +1157,9 @@ struct DataSettingsPage: View {
                 SGroup(label: Tr.t("AI & Privacy")) {
                     SToggleTile(title: Tr.t("Allow External AI"), sub: Tr.t("Claude / Gemini. On-device AI works without this."),
                                 isOn: Bindable(appState).hasConsentedToExternalAI)
+                    // QA Dec 31 (App Review): pasting your own Claude / Gemini / USDA key is debug-only.
+                    // Release users go through Paya's own server.
+                    #if DEBUG
                     SCard { APIKeyRow(showAPIKeyField: $showAPIKeyField, apiKeyInput: $apiKeyInput) }
                     if GeminiSwitch.enabled {   // Emin Dec 25: Gemini off for now (cost)
                     SCard {
@@ -1135,8 +1175,11 @@ struct DataSettingsPage: View {
                                   getKeyURL: URL(string: "https://api.data.gov/signup/"),
                                   showAPIKeyField: $showUSDAField, apiKeyInput: $usdaInput)
                     }
+                    #endif
                 }
+                #if DEBUG
                 SFoot(text: Tr.t("API keys stored in iOS Keychain. Claude: console.anthropic.com · Gemini (free): aistudio.google.com · USDA (free, adds government-verified whole-food data to search): api.data.gov/signup"))
+                #endif
             }
 
             SGroup(label: Tr.t("Account")) { AccountTiles() }
@@ -1249,8 +1292,12 @@ struct AboutSettingsPage: View {
                 STile(icon: "sparkles", tint: Pulse.energy, title: Tr.t("What's new")) { showWhatsNew = true }
                 STile(icon: "stethoscope", tint: Pulse.hydration, title: Tr.t("Diagnostics")) { showDiagnostics = true }
                 STileFace(icon: "number", tint: Pulse.textSecondary, title: Tr.t("App version"), value: version)
-                // Kept from the old About list (fixed text). Proposal: drop it, the line before shows the real version.
-                STileFace(icon: "app.fill", tint: Pulse.textSecondary, title: "Paya", value: "v1.0.0")
+                // QA Dec 31 (App Review 2.1): the fixed "v1.0.0" tile is debug-only and shows the real version there;
+                // Release users see only "App version" above (CFBundleShortVersionString + build number).
+                #if DEBUG
+                STileFace(icon: "app.fill", tint: Pulse.textSecondary, title: "Paya",
+                          value: "v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"))
+                #endif
                 STile(icon: "hand.raised.fill", tint: Pulse.positive, title: Tr.t("Privacy Policy")) { showPrivacy = true }
                 STile(icon: "doc.plaintext", tint: Pulse.textSecondary, title: Tr.t("Terms of Service")) { showTerms = true }
                 STile(icon: "photo.on.rectangle", tint: Pulse.ai, title: Tr.t("Photo credits")) { showCredits = true }
@@ -1258,9 +1305,12 @@ struct AboutSettingsPage: View {
                 STile(icon: "doc.text.magnifyingglass", tint: Pulse.textSecondary,
                       title: DeepL10n.t("Licenses", az: "Lisenziyalar", tr: "Lisanslar", ru: "Лицензии")) { showLicenses = true }
             }
+            // QA Dec 31 (App Review 2.1): "Test as Emin / Nigar / Murad" is a developer tool, not shipped in Release.
+            #if DEBUG
             SGroup(label: Tr.t("Developer")) {
                 SCard { PersonaSwitchSection() }
             }
+            #endif
             SFoot(text: Tr.t("Paya is a fitness tracking tool, not a medical device. Recovery scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine."))
         }
         .navigationTitle(Tr.t("About"))

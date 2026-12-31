@@ -10,7 +10,7 @@ import SwiftData
 // Heuristics (labelled in the UI where it matters):
 //  - Headline / "what changed" come from SessionVerdictEngine (same-day previous session).
 //  - PR = best Epley e1RM (w * (1 + reps/30), reps <= 12) above every earlier log of that lift.
-//  - Week streak = consecutive calendar weeks with at least one finished session.
+//  - Week streak = GymWeek.streak, the same number as Home (QA Dec 31).
 //  - Protein tip = a quarter of the user's own daily protein target per meal (simple split,
 //    a convention rather than a prescription).
 
@@ -103,8 +103,12 @@ struct SessionSummaryData {
         }
         let key = weekKey(session.date)
         d.weekOrdinal = max(1, all.filter { weekKey($0.date) == key && $0.date <= session.date }.count)
-        d.weekTarget = max(1, profile.trainingDays.isEmpty ? 3 : profile.trainingDays.count)
-        d.weekStreak = WeekStreak.compute(dates: all.map { $0.date }, planned: max(1, profile.trainingDays.isEmpty ? 3 : profile.trainingDays.count), calendar: cal, now: session.date)
+        // QA Dec 31: the streak (and the week goal next to it) now use Home's one rule, GymWeek.streak:
+        // Monday weeks, gym sessions only, planned = the person's training days. Right after a workout
+        // it is counted "now" like Home; an old session re-opened from History is counted at its own date.
+        let planned = max(1, TrainingDayStore.all(context: context).count)
+        d.weekTarget = planned
+        d.weekStreak = GymWeek.streak(all, planned: planned, now: includeNext ? Date() : session.date)
 
         // What's next (only right after finishing, never when re-reading old sessions).
         if includeNext {
@@ -154,19 +158,8 @@ struct SessionSummaryData {
         // QA Dec 31: compare only with the same person's earlier workouts (was every profile's).
         let owner = session.profileId ?? ActiveProfile.id
         for ex in session.exercises {
-            let exId = ex.exerciseId
-            let desc = FetchDescriptor<ExerciseLog>(predicate: #Predicate<ExerciseLog> { $0.exerciseId == exId })
-            let logs = (try? context.fetch(desc)) ?? []
-            // Best e1RM of each earlier session; a lone typo (>1.6x the next best) is ignored.
-            var tops: [Double] = []
-            for log in logs {
-                guard let s = log.session, s.id != session.id, s.date < session.date, s.isCompleted,
-                      s.profileId == owner else { continue }
-                if let t = log.sets.compactMap(e1rm).max() { tops.append(t) }
-            }
-            tops.sort(by: >)
-            if tops.count >= 2, tops[0] > tops[1] * 1.6 { tops.removeFirst() }
-            let prior = tops.first ?? 0
+            let prior = priorBestE1RM(exerciseId: ex.exerciseId, owner: owner, before: session.date,
+                                      excluding: session.id, context: context)
             // Current sets that fail the outlier guard never count as a record.
             let okSets = ex.sets.filter { set in
                 guard set.isCompleted else { return false }
@@ -179,6 +172,30 @@ struct SessionSummaryData {
             }
         }
         return out.sorted { $0.e1rmKg - $0.previousKg > $1.e1rmKg - $1.previousKg }
+    }
+
+    /// QA Dec 31: the ONE record rule, shared by the finish sheet (TrainView) and this celebration.
+    /// Best estimated 1RM (reps 1–12) of this person's earlier finished sessions for the exercise;
+    /// a lone typo (>1.6x the next best session) is ignored. 0 = no earlier data (first time is never a record).
+    @MainActor
+    static func priorBestE1RM(exerciseId: String, owner: UUID?, before date: Date, excluding sessionId: UUID?,
+                              context: ModelContext) -> Double {
+        let exId = exerciseId
+        let desc = FetchDescriptor<ExerciseLog>(predicate: #Predicate<ExerciseLog> { $0.exerciseId == exId })
+        let logs = (try? context.fetch(desc)) ?? []
+        var tops: [Double] = []
+        for log in logs {
+            guard let s = log.session, s.id != sessionId, s.date < date, s.isCompleted,
+                  s.profileId == owner else { continue }
+            let best = log.sets.compactMap { set -> Double? in
+                guard set.isCompleted, set.weightKg > 0, set.reps > 0, set.reps <= 12 else { return nil }
+                return set.e1RMKg
+            }.max()
+            if let t = best { tops.append(t) }
+        }
+        tops.sort(by: >)
+        if tops.count >= 2, tops[0] > tops[1] * 1.6 { tops.removeFirst() }
+        return tops.first ?? 0
     }
 
     // MARK: Formatting

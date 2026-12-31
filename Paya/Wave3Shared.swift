@@ -117,11 +117,18 @@ enum W3Payload {
             .replacingOccurrences(of: "=", with: "")
     }
 
+    /// QA Dec 31 (security): a crafted paya://plan or paya://partner link could hold a huge text or a
+    /// "zip bomb" that unpacks to hundreds of MB and crash or freeze the app. Real links are a few KB.
+    static let maxLinkBytes = 64 * 1024        // packed text in the link
+    static let maxUnpackedBytes = 1024 * 1024  // JSON after unpacking
+
     static func decode<T: Decodable>(_ type: T.Type, from s: String) -> T? {
+        guard !s.isEmpty, s.utf8.count <= maxLinkBytes else { return nil }   // QA Dec 31
         var b = s.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         while b.count % 4 != 0 { b += "=" }
         guard let z = Data(base64Encoded: b),
-              let json = try? (z as NSData).decompressed(using: .zlib) as Data else { return nil }
+              let json = try? (z as NSData).decompressed(using: .zlib) as Data,
+              json.count <= maxUnpackedBytes else { return nil }   // QA Dec 31: reject bigger
         return try? JSONDecoder().decode(type, from: json)
     }
 
@@ -197,6 +204,8 @@ enum Wave3Inbox {
         guard url.scheme == "paya", let host = url.host, let kind = Kind(rawValue: host),
               let d = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "d" })?.value,
               !d.isEmpty else { return false }
+        // QA Dec 31: our link, but too big to be real: swallow it (never store megabytes in settings).
+        guard d.utf8.count <= W3Payload.maxLinkBytes else { return true }
         UserDefaults.standard.set("\(kind.rawValue)|\(d)", forKey: key)
         NotificationCenter.default.post(name: .payaWave3LinkReceived, object: nil)
         return true

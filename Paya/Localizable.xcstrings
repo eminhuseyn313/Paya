@@ -98185,6 +98185,94 @@
           }
         }
       }
+    },
+    "Connect Health or check in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health-i qoş və ya halını qeyd et"
+          }
+        }
+      }
+    },
+    "Notifications are off for Paya" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya üçün bildirişlər bağlıdır"
+          }
+        }
+      }
+    },
+    "This is a different account. Data on this phone belongs to the other account. Remove it from this phone?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu başqa hesabdır. Bu telefondakı məlumatlar o biri hesaba aiddir. Telefondan silinsin?"
+          }
+        }
+      }
+    },
+    "Keep and add to this account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saxla və bu hesaba əlavə et"
+          }
+        }
+      }
+    },
+    "This account has a backup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesabın ehtiyat nüsxəsi var"
+          }
+        }
+      }
+    },
+    "Restore my backup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ehtiyat nüsxəmi qaytar"
+          }
+        }
+      }
+    },
+    "Keep this phone's data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefondakı məlumatları saxla"
+          }
+        }
+      }
+    },
+    "Restoring adds your backup to this phone. Nothing on this phone is deleted." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qaytarsan, ehtiyat nüsxən bu telefona əlavə olunacaq. Telefondakı heç nə silinməyəcək."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -4,6 +4,30 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { appleClientSecret } from "../_shared/apple.ts";
 
+// QA Dec 31: every file path under `prefix` in one bucket, going into sub-folders and reading
+// every page (the old code read one level and at most 100 files). Folders come back with id null.
+const PAGE = 100;
+const MAX_DEPTH = 10;
+const MAX_FILES = 10000;
+// deno-lint-ignore no-explicit-any
+async function listAllFiles(admin: any, bucket: string, prefix: string, depth = 0, out: string[] = []): Promise<string[]> {
+  if (depth > MAX_DEPTH || out.length >= MAX_FILES) return out;
+  for (let offset = 0; out.length < MAX_FILES; offset += PAGE) {
+    const { data, error } = await admin.storage.from(bucket).list(prefix, {
+      limit: PAGE, offset, sortBy: { column: "name", order: "asc" },
+    });
+    if (error) throw error;
+    const items = data ?? [];
+    for (const f of items) {
+      const path = `${prefix}/${f.name}`;
+      if (f.id === null || f.id === undefined) await listAllFiles(admin, bucket, path, depth + 1, out);
+      else out.push(path);
+    }
+    if (items.length < PAGE) break;
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   const auth = req.headers.get("Authorization") ?? "";
   const admin = createClient(
@@ -44,17 +68,29 @@ Deno.serve(async (req) => {
     return new Response("deletion failed", { status: 500 });
   }
 
-  // 2. Storage objects under <uid>/ in every bucket.
-  const { data: buckets } = await admin.storage.listBuckets();
-  for (const b of buckets ?? []) {
-    const { data: files } = await admin.storage.from(b.id).list(user.id);
-    if (files?.length) {
-      await admin.storage.from(b.id).remove(files.map((f) => `${user.id}/${f.name}`));
+  // 2. Storage objects under <uid>/ in every bucket, sub-folders and all pages included.
+  // QA Dec 31: recursive + paged; a storage problem is logged and stops the deletion (generic reply).
+  try {
+    const { data: buckets, error: bErr } = await admin.storage.listBuckets();
+    if (bErr) throw bErr;
+    for (const b of buckets ?? []) {
+      const paths = await listAllFiles(admin, b.id, user.id);
+      for (let i = 0; i < paths.length; i += PAGE) {
+        const { error: rmErr } = await admin.storage.from(b.id).remove(paths.slice(i, i + PAGE));
+        if (rmErr) throw rmErr;
+      }
     }
+  } catch (e) {
+    console.error("storage delete failed", String((e as Error)?.message ?? e));
+    return new Response("deletion failed", { status: 500 });
   }
 
   // 3. The auth user itself.
+  // QA Dec 31: the real error stays in the server log; the app gets a generic message.
   const { error: delErr } = await admin.auth.admin.deleteUser(user.id);
-  if (delErr) return new Response(delErr.message, { status: 500 });
+  if (delErr) {
+    console.error("auth user delete failed", delErr.message);
+    return new Response("deletion failed", { status: 500 });
+  }
   return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json" } });
 });

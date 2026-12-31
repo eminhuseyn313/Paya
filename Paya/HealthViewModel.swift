@@ -69,10 +69,13 @@ class HealthViewModel {
         let today = calendar.startOfDay(for: Date())
         let pid = ActiveProfile.id
 
-        let descriptor = FetchDescriptor<HealthLog>(
+        var descriptor = FetchDescriptor<HealthLog>(
             predicate: #Predicate<HealthLog> { $0.profileId == pid },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
+        // QA Dec 31: only the newest 14 are shown (recentLogs), and today's log is the newest one;
+        // it fetched the whole history on the main thread on every load.
+        descriptor.fetchLimit = 14
         let allLogs = (try? context.fetch(descriptor)) ?? []
 
         if let log = allLogs.first(where: { calendar.isDate($0.date, inSameDayAs: today) }) {

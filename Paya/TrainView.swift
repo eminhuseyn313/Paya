@@ -78,9 +78,10 @@ struct DayHeaderCard: View {
                     .frame(width: 5, height: 44)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(vm.selectedDay.name)
+                    // QA Dec 31: day name and focus were shown untranslated; same display helpers as Məşq.
+                    Text(verbatim: DayText.name(vm.selectedDay.name))
                         .font(.title3.bold())
-                    Text(vm.selectedDay.focus)
+                    Text(verbatim: DayText.focus(vm.selectedDay.focus))
                         .font(.pulse(.caption))
                         .foregroundColor(vm.selectedDay.color)
                 }
@@ -699,21 +700,43 @@ struct CompleteSessionSheet: View {
             .sorted()
     }
 
+    // QA Dec 31: one record rule everywhere. This sheet used to count SETS that beat last session's
+    // suggested weight, while the celebration right after counts EXERCISES that beat this person's
+    // best earlier set (SessionSummaryData.priorBestE1RM). Now both use the celebration's rule, so the
+    // two screens show the same number. Worked out once per sheet (the database is not read on every redraw).
+    private final class PRCountCache { var value: Int? }
+    @State private var prCache = PRCountCache()
+
     private var prCount: Int {
-        vm.orderedExercises.reduce(0) { count, ex in
-            guard let state = vm.exerciseStates[ex.id],
-                  ex.measurement.showsWeightField,
-                  let prev = vm.previousSessionData[ex.id] else { return count }
-            if ex.loadProfile.isAssisted { return count }
-            let prevE1RM = LoadMath.e1RM(weight: prev.weightKg, reps: prev.reps)
-            return count + state.sets.filter { s in
-                guard s.isCompleted, !s.isWarmup, s.weightKg > 0 else { return false }
-                // A mistyped weight is never a record (same guard as the live set check).
-                if SetOutlierGuard.check(weightKg: s.weightKg, exerciseName: ex.name, previousBestKg: prev.weightKg) != nil { return false }
-                let e1rm = LoadMath.e1RM(weight: s.weightKg, reps: ex.isUnilateral && s.repsRight > 0 ? min(s.reps, s.repsRight) : s.reps)
-                return e1rm > prevE1RM
-            }.count
+        if let v = prCache.value { return v }
+        let v = computePRCount()
+        prCache.value = v
+        return v
+    }
+
+    private func computePRCount() -> Int {
+        let owner = ActiveProfile.id
+        let start = vm.sessionStartTime ?? Date()
+        let bodyKg = vm.currentBodyKg
+        var count = 0
+        for ex in vm.orderedExercises {
+            guard let state = vm.exerciseStates[ex.id] else { continue }
+            let done = state.sets.filter { $0.isCompleted && !$0.isWarmup && $0.setType != .warmup }
+            guard !done.isEmpty else { continue }
+            let prior = SessionSummaryData.priorBestE1RM(exerciseId: ex.id, owner: owner, before: start,
+                                                         excluding: nil, context: modelContext)
+            guard prior > 0 else { continue }   // first time with a lift is never a record
+            let best = done.compactMap { s -> Double? in
+                guard s.weightKg > 0, s.reps > 0, s.reps <= 12 else { return nil }
+                // A mistyped weight is never a record (same guard as the celebration).
+                if SetOutlierGuard.check(weightKg: s.weightKg, exerciseName: ex.name, previousBestKg: prior) != nil { return nil }
+                return LoadMath.e1RMKg(entered: s.weightKg, reps: s.reps,
+                                       repsRight: ex.isUnilateral ? s.repsRight : 0, isWarmUp: false,
+                                       profile: ex.loadProfile, bodyKg: bodyKg)
+            }.max() ?? 0
+            if best > prior + 0.01 { count += 1 }
         }
+        return count
     }
 
     private var volumeDelta: Double? {
@@ -741,7 +764,8 @@ struct CompleteSessionSheet: View {
                             Text("Session Complete")
                                 .font(.pulse(size: 24, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
-                            Text(Tr.t(vm.selectedDay.name))
+                            // QA Dec 31: an empty workout showed the planned day's name; now the session's own title.
+                            Text(verbatim: vm.isEmptyWorkout ? vm.sessionTitle : DayText.name(vm.selectedDay.name))
                                 .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(vm.selectedDay.color)
                                 .lineLimit(1)

@@ -1585,6 +1585,14 @@ private struct LogSetPage: View {
         wc.setLabel.replacingOccurrences(of: "Set ", with: "").replacingOccurrences(of: " of ", with: "/")
     }
 
+    /// QA Dec 31: "Set 2/4" when the label holds a set position; any other label (the offline
+    /// "End to save" once the plan is done) is shown as it is, never as "Set End to save".
+    private var setHeaderText: Text {
+        let parts = wc.setLabel.components(separatedBy: " ")
+        if parts.count >= 2, Int(parts[1]) != nil { return Text("Set \(shortSetLabel)") }
+        return Text(verbatim: wc.setLabel)
+    }
+
     private enum HeaderMode { case cue, rep, suggestion, unsure, set }
 
     /// Today's priority: live cue, live rep count, the watch's count, unsure count, then "Set 2/4".
@@ -1633,7 +1641,7 @@ private struct LogSetPage: View {
             .font(.pulse(size: 13, weight: .bold, design: .rounded))
             .foregroundColor(WatchPulse.warning)
         case .set:
-            Text("Set \(shortSetLabel)")
+            setHeaderText   // QA Dec 31
                 .font(.pulse(size: 13, weight: .black, design: .rounded))
                 .foregroundColor(color)
         }
@@ -1669,7 +1677,7 @@ private struct LogSetPage: View {
     /// The set number is left out when the top line already shows it.
     private var hintLine: Text? {
         var parts: [Text] = []
-        if headerMode != .set, !wc.setLabel.isEmpty { parts.append(Text("Set \(shortSetLabel)")) }
+        if headerMode != .set, !wc.setLabel.isEmpty { parts.append(setHeaderText) }   // QA Dec 31
         if let side = wc.sideNote, !side.isEmpty {
             parts.append(Text(verbatim: side).bold().foregroundColor(color))
         }

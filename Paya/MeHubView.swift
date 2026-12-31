@@ -46,7 +46,7 @@ struct MeHubView: View {
         let score = appState.todayState.score
         return Button { page = .coach } label: {
             HStack(spacing: 14) {
-                TrainScoreRing(score: score, size: 64)
+                TrainScoreRing(score: score, size: 64, hasData: appState.todayState.hasReadinessData)   // QA Dec 31
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Tr.t("Virtual coach")).font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
                     Text(verbatim: appState.todayState.call.sentence).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)

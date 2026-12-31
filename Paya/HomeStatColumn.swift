@@ -77,9 +77,10 @@ struct HomeStatColumn: View {
                     }
                 }
                 if let sub = s.sub, s.subBelow {
+                    // QA Dec 31: two lines, so "Connect Health or check in" (no readiness data) is not cut.
                     Text(verbatim: sub)
                         .font(.pulse(size: 13, weight: .semibold)).foregroundColor(s.tint)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(2).minimumScaleFactor(0.8)
                 }
             }
             Spacer(minLength: 0)

@@ -361,8 +361,9 @@ final class WatchConnectivityManager: NSObject {
         startWorkoutForHR()
     }
 
-    private func stopWorkoutForHR() {
-        WorkoutManager.shared.end()
+    /// QA Dec 31: `discard` = the phone threw the session away, so the Watch drops the Health workout too.
+    private func stopWorkoutForHR(discard: Bool = false) {
+        WorkoutManager.shared.end(discard: discard)
     }
 
     // MARK: - Start today's session from the watch
@@ -498,7 +499,9 @@ final class WatchConnectivityManager: NSObject {
             startWorkoutForHR()
         } else if !sessionActive {
             suppressAutoStart = false
-            if wasActive { stopWorkoutForHR() }
+            // QA Dec 31: the phone sends "sessionDiscarded" = true with the "no session" context when the
+            // person tapped Discard; then the Watch must not save the workout to Apple Health.
+            if wasActive { stopWorkoutForHR(discard: context["sessionDiscarded"] as? Bool ?? false) }
         }
         exerciseName = context["exerciseName"] as? String ?? exerciseName
         setLabel = context["setLabel"] as? String ?? setLabel

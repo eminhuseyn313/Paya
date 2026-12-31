@@ -125,6 +125,17 @@ struct PulseDashboardView: View {
     private var weekDoneCount: Int { viewModel.thisWeekSessions }
     private var weekPlannedCount: Int { max(1, viewModel.thisWeekPossibleSessions) }
 
+    /// QA Dec 31: "Workout 0/1" for someone with no plan was a made-up goal. No plan: the workouts done
+    /// this week alone, or "—" when there are none; with a plan, "done/planned" as before.
+    private var weekWorkoutText: String {
+        guard viewModel.hasTrainingPlan else { return weekDoneCount > 0 ? "\(weekDoneCount)" : "—" }
+        return "\(weekDoneCount)/\(weekPlannedCount)"
+    }
+
+    private var weekWorkoutProgress: Double {
+        viewModel.hasTrainingPlan ? Double(weekDoneCount) / Double(max(1, weekPlannedCount)) : 0
+    }
+
     private var lastWorkoutText: String? {
         guard viewModel.lastSessionDaysAgo != nil else { return nil }
         return lastSessionLabel
@@ -150,7 +161,14 @@ struct PulseDashboardView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .adaptiveChanged)) { _ in adaptiveTick += 1; loadData() }
         .fullScreenCover(isPresented: $showSetup) {
-            AdaptiveSetupView { showSetup = false; adaptiveTick += 1 }
+            AdaptiveSetupView {
+                showSetup = false; adaptiveTick += 1
+                // QA Dec 31: the Apple Health explainer comes only after the first-launch setup has closed.
+                Task {
+                    try? await Task.sleep(nanoseconds: 900_000_000)
+                    offerHealthPrimerIfDue(checkSetup: false)
+                }
+            }
                 .environment(appState)
         }
         .sheet(isPresented: $showKnowsYou) {
@@ -177,23 +195,31 @@ struct PulseDashboardView: View {
         .task {
             // Explain before the system Health prompt (App Review expects clear
             // purpose text, and users accept far more often with context).
-            guard !UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else { return }
-            // Offer at most once per day — "Not now" must not nag on every tab switch.
-            let today = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
-            guard UserDefaults.standard.double(forKey: "healthPrimerLastOffered") < today else { return }
             try? await Task.sleep(nanoseconds: 1_200_000_000)
-            UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "healthPrimerLastOffered")
-            showHealthPrimer = true
+            offerHealthPrimerIfDue(checkSetup: true)
         }
+        // QA Dec 31 (App Review 5.1.1): one button that leads to Apple's own Health prompt, where the person
+        // can still say no. The old "Not now" before Apple's prompt is gone (owner: decide by best practice).
         .alert("Connect Apple Health?", isPresented: $showHealthPrimer) {
             Button("Continue") {
+                // QA Dec 31: stamped here, when the alert really appeared and was answered.
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "healthPrimerLastOffered")
                 UserDefaults.standard.set(true, forKey: "healthPrimerAccepted")
                 loadData()
             }
-            Button("Not now", role: .cancel) {}
         } message: {
             Text("Paya reads your sleep, heart rate, heart rate variability, steps, weight and workouts to personalize training, recovery and nutrition. It writes back only your weight and completed workouts. Your data stays on your device and is never sold.")
         }
+    }
+
+    /// QA Dec 31: shows the Apple Health explainer when it is due: not yet accepted, not offered today, and
+    /// never together with the first-launch setup screen (that one is shown first; its close calls this again).
+    private func offerHealthPrimerIfDue(checkSetup: Bool) {
+        guard !UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else { return }
+        guard !showSetup, !(checkSetup && AdaptiveStore.needsSetup) else { return }
+        let today = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        guard UserDefaults.standard.double(forKey: "healthPrimerLastOffered") < today else { return }
+        showHealthPrimer = true
     }
 
     private var homeStack: some View {
@@ -314,6 +340,9 @@ struct PulseDashboardView: View {
                 NotificationCenterView(profileId: profileId) { record in
                     routeNotification(category: record.category, destination: record.destination)
                 }
+            } else {
+                // QA Dec 31: no current profile → a short line and Close, never a blank sheet.
+                HomeEmptyCover { showNotifications = false }
             }
         }
         .sheet(isPresented: $showCheckIn) {
@@ -386,6 +415,9 @@ struct PulseDashboardView: View {
         .fullScreenCover(isPresented: $showHealthJourney) {
             if let profile = ProfileStore.current(context: modelContext) {
                 HealthJourneyView(profile: profile)
+            } else {
+                // QA Dec 31: a full-screen cover with nothing in it had no way out. Now a line and Close.
+                HomeEmptyCover { showHealthJourney = false }
             }
         }
         .sheet(isPresented: $showHealthProfileSummary) {
@@ -426,12 +458,13 @@ struct PulseDashboardView: View {
         let water = Double(waterTodayMl)
         let steps = Double(viewModel.appleHealthSteps ?? 0)
         let rec = Double(appState.todayState.score)
+        let recHasData = appState.todayState.hasReadinessData   // QA Dec 31: no input → "—", not a made-up 72/75
         return HomeRingsRow(rings: [
             .init(id: "train", icon: "dumbbell.fill", title: Tr.t("Workout"),
-                  value: "\(weekDoneCount)/\(weekPlannedCount)", progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                  value: weekWorkoutText, progress: weekWorkoutProgress,   // QA Dec 31
                   tint: Pulse.energy, action: { ringKind = HomeRingKind(id: "train") }),
             .init(id: "rec", icon: "heart.fill", title: Tr.t("Recovery"),
-                  value: "\(Int(rec))", progress: rec / 100,
+                  value: recHasData ? "\(Int(rec))" : "—", progress: recHasData ? rec / 100 : 0,
                   tint: Pulse.recovery, action: { ringKind = HomeRingKind(id: "rec") }),
             .init(id: "protein", icon: "fork.knife", title: Tr.t("Protein"),
                   value: "\(Int(protein))", progress: protein / proteinTarget,
@@ -462,12 +495,15 @@ struct PulseDashboardView: View {
         let steps = Double(viewModel.appleHealthSteps ?? 0)
         let score = appState.todayState.score
         let ready = appState.hasFreshToday
-        let readyTint = ready ? Pulse.scoreTint(.recovery, Double(score)) : Pulse.textTertiary
+        // QA Dec 31: a finished verdict with no real input (no check-in, Health or training) shows "—" and a hint.
+        let noData = ready && !appState.todayState.hasReadinessData
+        let readyTint = ready && !noData ? Pulse.scoreTint(.recovery, Double(score)) : Pulse.textTertiary
         let sleep = SleepSource.lastNight(fallback: viewModel.appleHealthSleep)
         return HomeStatColumn(stats: [
             .init(id: "rec", icon: "heart.fill", title: NCopy.t("Readiness", "Hazırlıq"),
-                  value: ready ? "\(score)" : "…", sub: ready ? appState.todayState.scoreWord : nil, subBelow: true,
-                  progress: ready ? Double(score) / 100 : 0, tint: readyTint, learning: true,
+                  value: noData ? "—" : (ready ? "\(score)" : "…"),
+                  sub: noData ? TodayState.noDataLine : (ready ? appState.todayState.scoreWord : nil), subBelow: true,
+                  progress: ready && !noData ? Double(score) / 100 : 0, tint: readyTint, learning: true,
                   action: { showReadinessDetail = true }),
             .init(id: "sleep", icon: "moon.stars.fill", title: NCopy.t("Sleep", "Yuxu"),
                   // "8:45 saat" fits the tile ("8 saat 45 dəq" was cut).
@@ -475,8 +511,8 @@ struct PulseDashboardView: View {
                   sub: sleep == nil ? nil : NCopy.t("h", "saat"), progress: (sleep ?? 0) / 8,
                   tint: Color(hex: "6366F1"), action: { selectedTab = 3 }),
             .init(id: "train", icon: "dumbbell.fill", title: Tr.t("Workout"),
-                  value: "\(weekDoneCount)/\(weekPlannedCount)", sub: Tr.t("this week"), subBelow: true,
-                  progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                  value: weekWorkoutText, sub: Tr.t("this week"), subBelow: true,   // QA Dec 31
+                  progress: weekWorkoutProgress,
                   tint: Pulse.energy, action: { ringKind = HomeRingKind(id: "train") }),
             .init(id: "protein", icon: "fork.knife", title: Tr.t("Protein"),
                   value: "\(Int(protein))", sub: "/ \(Int(proteinTarget)) " + NCopy.t("g", "q"),
@@ -520,17 +556,19 @@ struct PulseDashboardView: View {
         let water = Double(waterTodayMl)
         let steps = Double(viewModel.appleHealthSteps ?? 0)
         let rec = Double(appState.todayState.score)
+        let recHasData = appState.todayState.hasReadinessData   // QA Dec 31: no real input → "—" and the hint
         switch kind.id {
         case "train":
             RingDetailSheet(title: Tr.t("Workout"), icon: "dumbbell.fill", tint: Pulse.energy,
-                            value: "\(weekDoneCount)/\(weekPlannedCount)", unit: Tr.t("this week"),
-                            progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                            value: weekWorkoutText, unit: Tr.t("this week"),   // QA Dec 31
+                            progress: weekWorkoutProgress,
                             line: Tr.t("Workouts done against your plan this week."),
                             actionTitle: Tr.t("Open Workout"), action: { selectedTab = 1 })
         case "rec":
             RingDetailSheet(title: Tr.t("Recovery"), icon: "heart.fill", tint: Pulse.recovery,
-                            value: "\(Int(rec))", unit: appState.todayState.scoreWord, progress: rec / 100,
-                            line: Tr.t("Your readiness today, from recovery, sleep and training load."),
+                            value: recHasData ? "\(Int(rec))" : "—", unit: recHasData ? appState.todayState.scoreWord : "",
+                            progress: recHasData ? rec / 100 : 0,
+                            line: recHasData ? Tr.t("Your readiness today, from recovery, sleep and training load.") : TodayState.noDataLine,
                             actionTitle: Tr.t("Why this number?"), action: { showReadinessDetail = true })
         case "protein":
             RingDetailSheet(title: Tr.t("Protein"), icon: "fork.knife", tint: Pulse.nutrition,
@@ -1303,9 +1341,11 @@ struct PulseDashboardView: View {
                 // Dec 30 (Watch audit): the watch shows the SAME Hazırlıq number and advice as the phone
                 // (it used to get the engine's raw score and its own sentence, so the two could disagree).
                 let fresh = appState.hasFreshToday
+                let watchScore = fresh ? appState.todayState.score : readiness.score
                 WatchSessionManager.shared.pushReadiness(
-                    score: fresh ? appState.todayState.score : readiness.score,
-                    band: readiness.band.rawValue,
+                    score: watchScore,
+                    // QA Dec 31: the same (translated) word Home shows for this number, not the engine's English band.
+                    band: fresh ? appState.todayState.scoreWord : TodayState.word(for: watchScore),
                     recommendation: fresh ? appState.todayState.call.sentence : readiness.recommendation,
                     sleepScore: watchSleepScore,
                     effortScore: watchEffort
@@ -1442,16 +1482,18 @@ extension PulseDashboardView {
         let score = appState.todayState.score
         // No finished verdict for today yet: a neutral "…", never a number that then jumps (owner Dec 25).
         let ready = appState.hasFreshToday
-        let tint = ready ? Pulse.scoreTint(.recovery, Double(score)) : Pulse.textTertiary
+        // QA Dec 31: finished, but no real input (no check-in, Health or training): "—" and a hint, not 72/75.
+        let noData = ready && !appState.todayState.hasReadinessData
+        let tint = ready && !noData ? Pulse.scoreTint(.recovery, Double(score)) : Pulse.textTertiary
         return HStack(spacing: 8) {
             Button { showReadinessDetail = true } label: {
                 HStack(spacing: 8) {
                     ZStack {
                         Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 5)
-                        Circle().trim(from: 0, to: ready ? Double(score) / 100 : 0)
+                        Circle().trim(from: 0, to: ready && !noData ? Double(score) / 100 : 0)
                             .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                        Text(verbatim: ready ? "\(score)" : "…").font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
+                        Text(verbatim: noData ? "—" : (ready ? "\(score)" : "…")).font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
                             .foregroundColor(Pulse.textPrimary)
                     }
                     .frame(width: 40, height: 40)
@@ -1460,7 +1502,7 @@ extension PulseDashboardView {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: NCopy.t("Readiness", "Hazırlıq"))
                             .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                        Text(verbatim: ready ? appState.todayState.scoreWord : "…")
+                        Text(verbatim: noData ? TodayState.noDataLine : (ready ? appState.todayState.scoreWord : "…"))
                             .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .fixedSize(horizontal: true, vertical: false)   // Dec 30: "Bərpa g…" was cut; the chips give way
@@ -1715,5 +1757,31 @@ struct MoreTodaySheet: View {
         .padding(20)
         .background(Pulse.canvasFallback.ignoresSafeArea())
         .presentationDetents([.medium])
+    }
+}
+
+/// QA Dec 31: shown in place of a Home sheet or full-screen cover whose data isn't there (no current
+/// profile), so it is never blank and always has a Close button.
+private struct HomeEmptyCover: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(systemName: "person.crop.circle.badge.questionmark")
+                .font(.pulse(size: 44)).foregroundColor(Pulse.textTertiary)
+            Text(verbatim: Tr.t("No data yet"))
+                .font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            Button { onClose() } label: {
+                Text(verbatim: Tr.t("Close"))
+                    .font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    .frame(minWidth: 120, minHeight: 44)
+                    .background(Capsule().fill(Pulse.ink.opacity(0.08)))
+            }
+            .buttonStyle(.plain)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Pulse.canvasFallback.ignoresSafeArea())
     }
 }

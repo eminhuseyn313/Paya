@@ -1,0 +1,44 @@
+-- QA Dec 31: stop duplicate exercise lists (custom_sessions) in the cloud backup.
+-- *** DO NOT RUN YET. Everything below is commented out on purpose. ***
+--
+-- Why it is not switched on:
+--   The table and column names are certain (SyncManager.swift uploads custom_sessions with
+--   id, user_id, profile_id, session_type_raw, last_edited_at; custom_session_exercises points at
+--   it with session_id). But the app uploads by id. A phone can hold its own copy of a list with a
+--   different id than the one in the cloud (a reinstall that made fresh lists before restore, a
+--   second phone, or a local duplicate). With this unique index the server would refuse that
+--   upload. The app sends all of a person's lists in one batch, so the whole batch fails every
+--   time: none of that person's exercise lists would be backed up any more (and their exercises
+--   would fail too, pointing at lists the cloud does not have).
+--
+-- Turn it on only after the app changes (SyncManager.syncCustomSessions):
+--   - upload at most one row per (profile_id, session_type_raw): run SessionDaysRepair.repairLocal
+--     first, or skip duplicates before the upload, and
+--   - when the cloud already has a different id for the same list, use the cloud id (or delete the
+--     cloud copy first), so the upload never hits this index.
+-- Then remove the "-- " in front of the lines between BEGIN and END and run this file once.
+-- Safe to run more than once after that (it only deletes older duplicates and adds the index once).
+--
+-- What it will do:
+--   1. For each person + profile + list type, keep the newest list (last_edited_at, then id) and
+--      delete the older copies and their exercises.
+--   2. Add the unique index. "nulls not distinct" makes rows with no profile count as the same
+--      profile (Postgres 15+, which Supabase uses).
+
+-- BEGIN
+-- drop table if exists paya_old_custom_sessions;
+-- create temporary table paya_old_custom_sessions as
+--   select id from (
+--     select id, row_number() over (
+--              partition by user_id, profile_id, session_type_raw
+--              order by last_edited_at desc nulls last, id desc) as rn
+--     from public.custom_sessions
+--   ) r where rn > 1;
+--
+-- delete from public.custom_session_exercises where session_id in (select id from paya_old_custom_sessions);
+-- delete from public.custom_sessions where id in (select id from paya_old_custom_sessions);
+-- drop table if exists paya_old_custom_sessions;
+--
+-- create unique index if not exists custom_sessions_one_per_type
+--   on public.custom_sessions (user_id, profile_id, session_type_raw) nulls not distinct;
+-- END

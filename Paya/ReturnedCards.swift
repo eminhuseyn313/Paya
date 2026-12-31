@@ -43,16 +43,22 @@ struct HomeReturnedCards: View {
             let morning = Calendar.current.component(.hour, from: .now) < 12
             if morning { MorningBriefHeroCard(onOpen: { showBrief = true }).homeSlot() }
             MilestoneCelebrationCard().homeSlot()
-            if !appState.isTrainingDay { RestDayCard(readinessScore: appState.todayState.score).homeSlot() }
+            // QA Dec 31: no real readiness input → nil (the cards show "No data yet"), not the neutral 72/75.
+            if !appState.isTrainingDay { RestDayCard(readinessScore: readinessOrNil).homeSlot() }
             MoreCardsFold {
                 if !morning { MorningBriefHeroCard(onOpen: { showBrief = true }) }
                 MomentumCard()
-                ReadyToTrainCard(readinessScore: appState.todayState.score, freshMuscles: [], sorenessLevel: nil)
+                ReadyToTrainCard(readinessScore: readinessOrNil, freshMuscles: [], sorenessLevel: nil)
                 OfflineCoachCard()
                 QuickHydrationCard(modelContext: modelContext)
             }
         }
         .sheet(isPresented: $showBrief) { MorningBriefView() }
+    }
+
+    /// QA Dec 31: today's readiness number only when a real input fed it.
+    private var readinessOrNil: Int? {
+        appState.todayState.hasReadinessData ? appState.todayState.score : nil
     }
 }
 
@@ -124,7 +130,7 @@ struct HealthReturnedCards: View {
             BehaviorRecoveryCard()
             SleepStagesCard()
             MoreCardsFold {
-                StrainCard(readiness: appState.todayState.score)
+                StrainCard(readiness: appState.todayState.hasReadinessData ? appState.todayState.score : nil)   // QA Dec 31
                 NarrativeCard(narrative: narrative, isLoading: loading)
             }
                     }

@@ -107,11 +107,13 @@ class NotificationManager {
         guard !isQuietHours(hour: hour, minute: minute, profile: profile) else { return }
 
         // Backlog NC 5 A (Emin, Dec 26): no reminder on a day you already trained or reached the gym.
-        // A weekly repeating alarm can't skip one day, so each day is planned on its own, 4 days ahead,
-        // and planned again every time Paya wakes.
+        // A weekly repeating alarm can't skip one day, so each day is planned on its own, 7 days ahead,
+        // and planned again every time Paya wakes (NotificationEvents.refresh, background wakes included).
         let days = TrainingDayStore.allSnapshots(context: context).filter { (1...7).contains($0.weekday) }
         let today = calendar.startOfDay(for: .now)
-        for offset in 0..<4 {   // 4 days: iOS keeps only 64 planned notifications in all
+        // QA Dec 31: a week ahead (was 4 days), as NotificationEvents.refresh expects. Only training days get one,
+        // so this is at most 7 requests (usually 3-5) of the 64 iOS keeps; doses keep their own 28.
+        for offset in 0..<7 {
             guard let date = calendar.date(byAdding: .day, value: offset, to: today),
                   let day = days.first(where: { $0.weekday == calendar.component(.weekday, from: date) }) else { continue }
             if offset == 0, Self.skipTrainingToday(context: context) { continue }

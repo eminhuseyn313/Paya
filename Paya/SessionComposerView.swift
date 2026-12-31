@@ -292,7 +292,8 @@ struct ComposerExerciseCard: View {
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
                     HStack(spacing: 6) {
-                        Text(exercise.muscleGroup)
+                        // QA Dec 31: the muscle group showed in English; translated at display time only.
+                        Text(verbatim: MuscleNames.display(exercise.muscleGroup))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         if exercise.source == .library {

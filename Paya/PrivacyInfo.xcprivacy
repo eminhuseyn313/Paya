@@ -139,13 +139,15 @@
 
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
-		<!-- UserDefaults: app preferences, routine state, widget app group -->
+		<!-- UserDefaults: app preferences, routine state (CA92.1); shared App Group with the widgets and Watch (1C8F.1) -->
+		<!-- QA Dec 31: added 1C8F.1 for UserDefaults(suiteName: "group.Paya.Paya.shared") -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 		<!-- File timestamps: ImageCache reads contentModificationDate of its own cache files to expire old images -->

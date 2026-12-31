@@ -96,8 +96,9 @@ PAYA PRO (optional: yearly with 7-day free trial, monthly, or lifetime)
 • Progress photos
 
 Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Payment is charged to your Apple ID. Manage or cancel in Settings > Apple ID > Subscriptions.
-Terms of Use: https://eminhuseyn313.github.io/Paya/terms
-Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy
+Terms of Use: https://eminhuseyn313.github.io/Paya/terms.html
+Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy.html
+<!-- QA Dec 31: .html, same as the in-app links -->
 
 ---
 
@@ -125,16 +126,16 @@ guest mode (no account required). You can test any path:
   Option A — Sign In with Apple: tap "Continue with Apple" on the
   auth screen.
 
-  Option B — Guest mode: tap "Continue without account" at the
-  bottom of the auth screen. All features work locally; cloud sync
-  is disabled.
+  Option B — Guest mode: tap "Try it without an account" on the
+  auth screen. All features work locally; cloud sync, Gym Duo and
+  group challenges are disabled.
 
   Option C — Email: use these demo credentials:
-    Email: reviewer@getpaya.app
-    Password: PayaReview2026!
+    Email: <demo account email>        <- owner: replace
+    Password: <demo account password>  <- owner: replace
 
-After signing in, complete the 8-step onboarding (~60 seconds with
-any values).
+After signing in, complete the short onboarding (under a minute
+with any values).
 
 TESTING IN-APP PURCHASE
 The app uses StoreKit 2: auto-renewing subscriptions Paya Pro Yearly
@@ -147,11 +148,24 @@ are also in Settings > Paya Pro.
 In sandbox, test purchase and restore using a sandbox Apple ID.
 
 AI FEATURES
-AI coaching requires the user's own API key (Anthropic Claude or
-Google Gemini). The app does NOT bundle any API keys. Users must
-enable "Allow External AI" in Settings → AI Data Sharing before
-data is sent externally. On-device Apple Intelligence works without
-any API key or consent toggle.
+On-device Apple Intelligence writes AI text on the phone where the
+device supports it; nothing leaves the phone for that.
+Optional cloud AI features (AI weekly brief, session advisor, program
+review, Gym roadmap, AI health brief, AI food import from text or a
+recipe link, Daily health consultant) use Google Gemini through
+Paya's own Supabase server function, which holds the Gemini key. The
+app contains no AI key. Before anything is sent, a dialog names
+Google Gemini and says what is sent; nothing is sent until the user
+taps Allow. "Allow External AI" in Settings turns it off. Meal photos
+and spoken food are handled on the phone and are not sent to Google
+in this version. Free tier: 5 cloud AI messages a month; Pro: 60.
+
+GYM DUO AND GROUP CHALLENGES
+Optional, needs an account. People join only with an invite code.
+Members see each person's chosen display name, the activity each
+person chooses to share and an optional small photo. Every person
+can be blocked and reported in the app; reports are reviewed by the
+developer. The Terms of Use forbid objectionable content.
 
 HEALTH DATA
 The app reads HealthKit data: steps, heart rate, HRV, sleep, weight,
@@ -181,10 +195,8 @@ Location is used to fetch weather/UV/air quality data from Open-Meteo
 (open-source, no tracking). Optional background air quality alerts
 require Always location permission (off by default, user must opt in).
 
-PROMO CODES
-The app includes a promo code system for press/review access.
-Codes are stored as SHA-256 hashes — no plaintext in the binary.
 ```
+<!-- QA Dec 31: "PROMO CODES" note removed: promo codes never grant Pro in release builds (PurchaseManager S-16). -->
 
 ---
 
@@ -233,7 +245,7 @@ In App Store Connect → App Privacy:
 - Health & Fitness → used for App Functionality → linked to identity (if account created)
 - Fitness → used for App Functionality → linked to identity (if account created)
 - Body → used for App Functionality → linked to identity (if account created)
-- Photos → used for App Functionality → not linked to identity (local only)
+- Photos → used for App Functionality → linked to identity (Gym Duo "My photo", optional, uploaded; progress and meal photos stay on the phone)
 - Precise Location → used for App Functionality → not linked to identity (sent to Open-Meteo, not stored)
 - Name → used for App Functionality → linked to identity (if account created)
 - Email Address → used for App Functionality → linked to identity (if account created via email)

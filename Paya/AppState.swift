@@ -278,7 +278,24 @@ class AppState {
     var activeSessionType: SessionType? = ProgramData.todaySessionType
     var sessionStartTime: Date? = nil
     var isSessionActive: Bool = false
-    var isSessionPaused: Bool = false
+    var isSessionPaused: Bool = false {
+        // QA Dec 31: the floating bar's clock kept running while paused. AppState now keeps its own
+        // pause bookkeeping from this flag, so the bar subtracts paused time like the Train screen does.
+        didSet {
+            guard oldValue != isSessionPaused else { return }
+            if isSessionPaused {
+                if sessionPauseStartedAt == nil { sessionPauseStartedAt = Date() }
+            } else if let started = sessionPauseStartedAt {
+                sessionPausedElapsed += max(0, Date().timeIntervalSince(started))
+                sessionPauseStartedAt = nil
+            }
+        }
+    }
+    /// QA Dec 31: total paused seconds of the running session (before the current pause).
+    /// TrainViewModel should copy its own value here when it restores a saved session.
+    var sessionPausedElapsed: TimeInterval = 0
+    /// QA Dec 31: when the current pause began (nil while not paused).
+    var sessionPauseStartedAt: Date? = nil
 
     var activeSessionLabel: String = ""        // "Session A"
     var activeSessionColor: Color = .blue
@@ -364,6 +381,9 @@ class AppState {
     func startSession() {
         isSessionActive = true
         sessionStartTime = Date()
+        // QA Dec 31: a new session starts with no paused time.
+        sessionPausedElapsed = 0
+        sessionPauseStartedAt = nil
         // A flare/risk ping mid-workout is noise — drop today's pending one.
         UserDefaults.standard.set(true, forKey: "paya_session_active")
         NotificationManager.shared.cancelPreFlareAlertForToday()
@@ -374,6 +394,8 @@ class AppState {
         isSessionActive = false
         isSessionPaused = false
         sessionStartTime = nil
+        sessionPausedElapsed = 0   // QA Dec 31
+        sessionPauseStartedAt = nil
         activeSessionLabel = ""
         completedSetsInSession = 0
         totalSetsInSession = 0
@@ -393,13 +415,18 @@ class AppState {
 
     var sessionDurationMinutes: Int {
         guard let start = sessionStartTime else { return 0 }
-        return Int(Date().timeIntervalSince(start) / 60)
+        // QA Dec 31: subtract paused time (finished pauses + the one running now), same as TrainViewModel.activeElapsed.
+        let now = Date()
+        let currentPause = sessionPauseStartedAt.map { now.timeIntervalSince($0) } ?? 0
+        let active = now.timeIntervalSince(start) - sessionPausedElapsed - max(0, currentPause)
+        return Int(max(0, active) / 60)
     }
 
     var sessionDurationDisplay: String {
         let mins = sessionDurationMinutes
-        if mins < 60 { return "\(mins)m" }
-        return "\(mins / 60)h \(mins % 60)m"
+        // QA Dec 31: "45m" / "1h 5m" were English only; now translated.
+        if mins < 60 { return Tr.f("%lldm", mins) }
+        return Tr.f("%lldh %lldm", mins / 60, mins % 60)
     }
 
     var sessionProgressPercent: Double {

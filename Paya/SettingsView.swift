@@ -13,6 +13,18 @@ enum SettingsData {
 
     // MARK: - Export CSV
 
+    /// QA Dec 31: dates as yyyy-MM-dd. "Dec 31, 2026" has a comma and moved every column after it.
+    private static let csvDayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    private static func csvDay(_ d: Date) -> String { csvDayFormatter.string(from: d) }
+
     static func exportCSV(context: ModelContext) -> String {
         var lines: [String] = []
         let pid = ActiveProfile.id
@@ -30,8 +42,8 @@ enum SettingsData {
                     total + ex.sets.filter { $0.isCompleted }
                         .reduce(0.0) { $0 + $1.volumeKg }
                 }
-                let date = s.date.formatted(.dateTime.day().month().year())
-                lines.append("\(date),\(s.sessionType),\(s.durationMinutes),\(s.isFlareDay),\(Int(volume))")
+                let date = csvDay(s.date)   // QA Dec 31: ISO day, no comma
+                lines.append("\(date),\(s.sessionType.replacingOccurrences(of: ",", with: " ")),\(s.durationMinutes),\(s.isFlareDay),\(Int(volume))")
             }
         }
 
@@ -41,7 +53,7 @@ enum SettingsData {
         lines.append("Date,Exercise,Set,Warm-up,Weight entered(kg),Reps (left or both),Reps right,Body weight(kg),Volume(kg)")
         if let sessions = try? context.fetch(sessionDesc) {
             for s in sessions {
-                let date = s.date.formatted(.dateTime.day().month().year())
+                let date = csvDay(s.date)   // QA Dec 31: ISO day, no comma
                 for ex in s.exercises.sorted(by: { $0.orderIndex < $1.orderIndex }) {
                     let name = ex.exerciseName.replacingOccurrences(of: ",", with: " ")
                     for set in ex.sets.filter({ $0.isCompleted }).sorted(by: { $0.setNumber < $1.setNumber }) {
@@ -61,7 +73,7 @@ enum SettingsData {
         )
         if let logs = try? context.fetch(nutritionDesc) {
             for log in logs {
-                let date = log.date.formatted(.dateTime.day().month().year())
+                let date = csvDay(log.date)   // QA Dec 31: ISO day, no comma
                 lines.append("\(date),\(Int(log.totalProtein)),\(Int(log.totalCalories)),\(Int(log.proteinTarget)),\(Int(log.calorieTarget))")
             }
         }
@@ -76,7 +88,7 @@ enum SettingsData {
         )
         if let logs = try? context.fetch(weightDesc) {
             for log in logs {
-                let date = log.date.formatted(.dateTime.day().month().year())
+                let date = csvDay(log.date)   // QA Dec 31: ISO day, no comma
                 lines.append("\(date),\(log.weightKg)")
             }
         }
@@ -91,7 +103,7 @@ enum SettingsData {
         )
         if let logs = try? context.fetch(healthDesc) {
             for log in logs {
-                let date = log.date.formatted(.dateTime.day().month().year())
+                let date = csvDay(log.date)   // QA Dec 31: ISO day, no comma
                 let energy = log.energyLevel == 1 ? "Low" : log.energyLevel == 2 ? "OK" : "High"
                 lines.append("\(date),\(log.jointPainLevel),\(log.sleepHours),\(energy),\(log.isFlareDay)")
             }
@@ -259,6 +271,7 @@ struct ProfileProteinRow: View {
                 set: { newValue in
                     appState.profile.proteinTargetG = newValue
                     persistToProfile(context: modelContext) { $0.proteinTargetG = newValue }
+                    ManualTargets.mark(true, profileId: ActiveProfile.id)   // QA Dec 31: set by hand; a weigh-in keeps it
                 }
             ), format: .number)
             .keyboardType(.decimalPad)
@@ -286,6 +299,7 @@ struct ProfileCalorieRows: View {
                 set: { newValue in
                     appState.profile.trainingDayCalories = newValue
                     persistToProfile(context: modelContext) { $0.trainingDayCalories = newValue }
+                    ManualTargets.mark(true, profileId: ActiveProfile.id)   // QA Dec 31: set by hand; a weigh-in keeps it
                 }
             ), format: .number)
             .keyboardType(.decimalPad)
@@ -303,6 +317,7 @@ struct ProfileCalorieRows: View {
                 set: { newValue in
                     appState.profile.restDayCalories = newValue
                     persistToProfile(context: modelContext) { $0.restDayCalories = newValue }
+                    ManualTargets.mark(true, profileId: ActiveProfile.id)   // QA Dec 31: set by hand; a weigh-in keeps it
                 }
             ), format: .number)
             .keyboardType(.decimalPad)

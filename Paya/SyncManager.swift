@@ -26,94 +26,79 @@ final class SyncManager {
         client.syncError = nil
         defer { client.isSyncing = false }
 
-        do {
+        // QA Dec 31: every table is its own step. Before, the first table that failed stopped the
+        // whole backup, so the tables after it were never uploaded and "Last sync" never moved.
+        // Now each table is tried, failures are collected, and the ones that worked are recorded.
+        let steps: [(table: String, run: () async throws -> Void)] = [
             // 1. Profile
-            try await syncProfiles(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-
+            ("profiles", { try await self.syncProfiles(context: context, userId: uid) }),
             // 2. Training
-            try await syncTrainingSessions(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncExerciseLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncSetLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-
+            ("training_sessions", { try await self.syncTrainingSessions(context: context, userId: uid) }),
+            ("exercise_logs", { try await self.syncExerciseLogs(context: context, userId: uid) }),
+            ("set_logs", { try await self.syncSetLogs(context: context, userId: uid) }),
             // 3. Nutrition
-            try await syncNutritionLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncMealLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-
+            ("nutrition_logs", { try await self.syncNutritionLogs(context: context, userId: uid) }),
+            ("meal_logs", { try await self.syncMealLogs(context: context, userId: uid) }),
             // 4. Health
-            try await syncHealthLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncBodyWeightLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncBodyMeasurementLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncDailyCheckIns(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncWaterEventLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncBloodPressureLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncOutdoorTimeLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncSorenessRegionLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncMobilityCheckIns(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncSymptomLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-
+            ("health_logs", { try await self.syncHealthLogs(context: context, userId: uid) }),
+            ("body_weight_logs", { try await self.syncBodyWeightLogs(context: context, userId: uid) }),
+            ("body_measurement_logs", { try await self.syncBodyMeasurementLogs(context: context, userId: uid) }),
+            ("daily_check_ins", { try await self.syncDailyCheckIns(context: context, userId: uid) }),
+            ("water_event_logs", { try await self.syncWaterEventLogs(context: context, userId: uid) }),
+            ("blood_pressure_logs", { try await self.syncBloodPressureLogs(context: context, userId: uid) }),
+            ("outdoor_time_logs", { try await self.syncOutdoorTimeLogs(context: context, userId: uid) }),
+            ("soreness_region_logs", { try await self.syncSorenessRegionLogs(context: context, userId: uid) }),
+            ("mobility_check_ins", { try await self.syncMobilityCheckIns(context: context, userId: uid) }),
+            ("symptom_logs", { try await self.syncSymptomLogs(context: context, userId: uid) }),
             // 5. Supplements & Meds
-            try await syncUserSupplements(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncMedications(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncMedicationDoseLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-
+            ("user_supplements", { try await self.syncUserSupplements(context: context, userId: uid) }),
+            ("medications", { try await self.syncMedications(context: context, userId: uid) }),
+            ("medication_dose_logs", { try await self.syncMedicationDoseLogs(context: context, userId: uid) }),
             // 6. Templates & Config
-            try await syncCustomSessions(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncCustomSessionExercises(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncTrainingDayConfigs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncCustomMealTemplates(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-
+            ("custom_sessions", { try await self.syncCustomSessions(context: context, userId: uid) }),
+            ("custom_session_exercises", { try await self.syncCustomSessionExercises(context: context, userId: uid) }),
+            ("training_day_configs", { try await self.syncTrainingDayConfigs(context: context, userId: uid) }),
+            ("custom_meal_templates", { try await self.syncCustomMealTemplates(context: context, userId: uid) }),
             // 7. Bathroom
-            try await syncBathroomLogs(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-
+            ("bathroom_logs", { try await self.syncBathroomLogs(context: context, userId: uid) }),
             // 8. Misc
-            try await syncAchievements(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncEnvironmentalReadings(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
-            try await syncWellnessInsightRecords(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
+            ("achievements", { try await self.syncAchievements(context: context, userId: uid) }),
+            ("environmental_readings", { try await self.syncEnvironmentalReadings(context: context, userId: uid) }),
+            ("wellness_insight_records", { try await self.syncWellnessInsightRecords(context: context, userId: uid) }),
+            // The "experiments" table may not exist server-side yet; now its failure blocks nothing.
+            ("experiments", { try await self.syncExperiments(context: context, userId: uid) }),
+            ("narrative_history_entries", { try await self.syncNarrativeHistory(context: context, userId: uid) }),
+        ]
 
-            // Last: the "experiments" Supabase table doesn't exist yet
-            // server-side (needs to be created before this can succeed) —
-            // kept last so a failure here doesn't block every other table's
-            // backup, which upstream would fail first if this threw earlier
-            // in the chain. Local storage is unaffected either way; this
-            // only blocks the cloud copy.
-            try await syncExperiments(context: context, userId: uid)
+        var firstError: Error?
+        var failed: [String] = []
+        var succeeded = 0
+        for step in steps {
+            do {
+                try await step.run()
+                succeeded += 1
+                UserDefaults.standard.set(Date(), forKey: "paya_sync_ok_\(step.table)")   // last good upload per table
+            } catch {
+                if firstError == nil { firstError = error }
+                failed.append(step.table)
+                DebugLog.log("sync", "Table \(step.table) failed: \(error.localizedDescription)")
+                // Signed out mid-way (refresh token refused): the rest would only fail the same way.
+                if !client.isSignedIn { break }
+            }
             await Task.yield()   // let the UI breathe between big table uploads
-            try await syncNarrativeHistory(context: context, userId: uid)
-            await Task.yield()   // let the UI breathe between big table uploads
+        }
+        lastFailedTables = failed
 
-            client.markSynced()
-        } catch {
-            client.syncError = error.localizedDescription
-            throw error
+        // "Last sync" moves when at least one table was saved; the warning row still shows a failure.
+        if succeeded > 0 { client.markSynced() }
+        if let firstError {
+            client.syncError = firstError.localizedDescription
+            throw firstError
         }
     }
+
+    /// QA Dec 31: tables that failed in the last syncAll (empty when all worked).
+    private(set) var lastFailedTables: [String] = []
 
     // MARK: - Table Sync Methods
 
@@ -666,21 +651,26 @@ final class SyncManager {
     // MARK: - Bathroom Logs
 
     private func syncBathroomLogs(context: ModelContext, userId: UUID) async throws {
-        let pid = ActiveProfile.id
-        let descriptor = FetchDescriptor<BathroomLog>(
-            predicate: #Predicate { $0.profileId == pid }
-        )
-        let logs = try context.fetch(descriptor)
+        // QA Dec 31: every profile's logs are backed up (before: only the active profile's), and a log
+        // without a profile gets the active profile's id once, saved on the log, so its profile_id stays
+        // the same on every sync (before: a new random id each time). No profile at all: left out.
+        let logs = try context.fetch(FetchDescriptor<BathroomLog>())
+        if let active = ActiveProfile.id {
+            var adopted = false
+            for log in logs where log.profileId == nil { log.profileId = active; adopted = true }
+            if adopted { try? context.save() }
+        }
         // PostgREST requires every row in a batch to have the same set
         // of keys ("all object keys must match"). Always include optional
         // columns with NSNull when nil, and let upsertJSON's compactMapValues
         // strip them uniformly — or better, always send the key with a
         // Supabase-friendly JSON null so the column set is consistent.
-        let rows: [[String: Any]] = logs.map { log in
-            [
+        let rows: [[String: Any]] = logs.compactMap { log in
+            guard let profileId = log.profileId else { return nil }
+            return [
                 "id": log.id.uuidString,
                 "user_id": userId.uuidString,
-                "profile_id": (log.profileId ?? UUID()).uuidString,
+                "profile_id": profileId.uuidString,
                 "date": iso(log.date),
                 "type": log.type,
                 "bristol_scale": log.bristolScale as Any,

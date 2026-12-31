@@ -67,15 +67,17 @@ struct TrainDayThumb: View {
 struct TrainScoreRing: View {
     let score: Int
     var size: CGFloat = 54
+    /// QA Dec 31: false when readiness has no real input: the ring stays empty and shows "—", not 72/75.
+    var hasData: Bool = true
 
     var body: some View {
         let tint = Pulse.scoreTint(.recovery, Double(score))
         return ZStack {
             Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 5)
-            Circle().trim(from: 0, to: Double(score) / 100)
+            Circle().trim(from: 0, to: hasData ? Double(score) / 100 : 0)
                 .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Text(verbatim: "\(score)")
+            Text(verbatim: hasData ? "\(score)" : "—")
                 .font(.pulse(size: 16, weight: .heavy, design: .rounded)).monospacedDigit()
                 .foregroundColor(Pulse.textPrimary)
         }

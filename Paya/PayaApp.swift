@@ -23,6 +23,10 @@ struct PayaApp: App {
         ReadinessPrecompute.startObserving()
         // Backlog NC (Dec 26): new sleep and workouts in Apple Health wake Paya so notifications fit what you do.
         NotificationEvents.startObserving()
+        // QA Dec 31: start the Watch link at launch, not only when the first screen appears, so a set
+        // or check-in sent while iOS wakes Paya in the background is not missed. Safe to call twice
+        // (ContentView calls it again): it only sets the delegate and activates the same WCSession.
+        WatchSessionManager.shared.activate()
         // Emin Dec 25: Turkish and Russian removed. Anyone who had picked them goes back to the phone's language
         // (Azerbaijani if the phone is Azerbaijani, otherwise English).
         let d = UserDefaults.standard

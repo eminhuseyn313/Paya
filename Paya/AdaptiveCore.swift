@@ -40,8 +40,22 @@ enum AdaptiveStore {
     static var defaults: UserDefaults = .standard
 
     static var personaName: String {
-        get { defaults.string(forKey: personaKey) ?? "" }
-        set { defaults.set(newValue, forKey: personaKey) }
+        // QA Dec 31 (App Review 2.1): the test personas (Emin / Nigar / Murad) are a developer tool. In Release
+        // the switch is hidden (SettingsPages) and a persona left over from an older test build never applies.
+        get {
+            #if DEBUG
+            return defaults.string(forKey: personaKey) ?? ""
+            #else
+            return ""
+            #endif
+        }
+        set {
+            #if DEBUG
+            defaults.set(newValue, forKey: personaKey)
+            #else
+            defaults.set("", forKey: personaKey)
+            #endif
+        }
     }
 
     // Dec 26 (Emin: "donur, smooth deyil"): Home reads the profile ~14 times per redraw; decode once per change.
@@ -437,6 +451,8 @@ enum AdaptiveComposer {
 }
 
 // MARK: - Personas (Settings > Developer)
+// QA Dec 31: debug builds only in practice. The type stays in Release so the files that name it still build,
+// but AdaptiveStore.personaName is always "" there, so no persona is ever applied.
 
 enum Persona: String, CaseIterable {
     case emin, nigar, murad

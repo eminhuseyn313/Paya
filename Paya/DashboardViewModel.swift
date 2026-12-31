@@ -1,6 +1,20 @@
 import SwiftUI
 import SwiftData
 
+/// QA Dec 31: remembers, per profile, that the user set the protein / calorie targets by hand in Settings,
+/// so logging a weight no longer overwrites them. "Recompute targets" or picking a goal clears it again.
+enum ManualTargets {
+    private static func key(_ profileId: UUID?) -> String {
+        "targetsSetByHand." + (profileId?.uuidString ?? "none")
+    }
+    static func isSet(profileId: UUID?) -> Bool {
+        UserDefaults.standard.bool(forKey: key(profileId))
+    }
+    static func mark(_ on: Bool, profileId: UUID?) {
+        UserDefaults.standard.set(on, forKey: key(profileId))
+    }
+}
+
 @MainActor
 @Observable
 class DashboardViewModel {
@@ -19,6 +33,8 @@ class DashboardViewModel {
     // Session progress
     var thisWeekSessions: Int = 0
     var thisWeekPossibleSessions: Int = 3
+    /// QA Dec 31: false when no training days are set up (thisWeekPossibleSessions is still at least 1).
+    var hasTrainingPlan: Bool = true
     var lastSession: TrainingSession? = nil
     var weekStreak: Int = 0
     var thisWeekVolume: Double = 0
@@ -163,7 +179,9 @@ class DashboardViewModel {
         let weekStart = GymWeek.start()
         let weekSessions = completedSessions.filter { $0.date >= weekStart }
         thisWeekSessions = GymWeek.dayCount(completedSessions)
-        thisWeekPossibleSessions = max(1, TrainingDayStore.all(context: context).count)
+        let plannedDays = TrainingDayStore.all(context: context).count
+        hasTrainingPlan = plannedDays > 0   // QA Dec 31
+        thisWeekPossibleSessions = max(1, plannedDays)
         lastSession = completedSessions.first
 
         // Weekly volume
@@ -377,21 +395,24 @@ class DashboardViewModel {
 
         appState.profile.currentWeightKg = kg
 
-        let targets = GoalEngine.targets(
-            goal: appState.profile.goal,
-            bodyWeightKg: kg,
-            age: appState.profile.age,
-            heightCm: appState.profile.heightCm,
-            sexRaw: appState.profile.sexRaw
-        )
-        appState.profile.proteinTargetG = targets.proteinG
-        appState.profile.trainingDayCalories = targets.trainingDayCalories
-        appState.profile.restDayCalories = targets.restDayCalories
-        if let profile = ProfileStore.current(context: context) {
-            profile.proteinTargetG = targets.proteinG
-            profile.trainingDayCalories = targets.trainingDayCalories
-            profile.restDayCalories = targets.restDayCalories
-            try? context.save()
+        // QA Dec 31: targets the user set by hand in Settings stay as they are; only automatic ones follow the weight.
+        if !ManualTargets.isSet(profileId: ActiveProfile.id) {
+            let targets = GoalEngine.targets(
+                goal: appState.profile.goal,
+                bodyWeightKg: kg,
+                age: appState.profile.age,
+                heightCm: appState.profile.heightCm,
+                sexRaw: appState.profile.sexRaw
+            )
+            appState.profile.proteinTargetG = targets.proteinG
+            appState.profile.trainingDayCalories = targets.trainingDayCalories
+            appState.profile.restDayCalories = targets.restDayCalories
+            if let profile = ProfileStore.current(context: context) {
+                profile.proteinTargetG = targets.proteinG
+                profile.trainingDayCalories = targets.trainingDayCalories
+                profile.restDayCalories = targets.restDayCalories
+                try? context.save()
+            }
         }
 
         // Also write to Apple Health

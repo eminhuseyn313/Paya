@@ -15,6 +15,16 @@ enum CloudRestore {
         var inserted = 0
         var failedTables: [String] = []
         var restoredProfile: PersonProfile?
+        /// QA Dec 31: true when a table failed because the phone could not reach the server
+        /// (offline, timeout), so ContentView can try once more later.
+        var networkFailed = false
+    }
+
+    /// QA Dec 31: offline, timed out or no connection, as opposed to the server answering "no".
+    static func isNetworkError(_ error: Error) -> Bool {
+        if error is URLError { return true }
+        if let e = error as? SupabaseClient.SyncError, case .networkError = e { return true }
+        return (error as NSError).domain == NSURLErrorDomain
     }
 
     private static let pageSize = 1000
@@ -48,6 +58,7 @@ enum CloudRestore {
                 return map
             } catch {
                 result.failedTables.append(table)
+                if isNetworkError(error) { result.networkFailed = true }   // QA Dec 31
                 return existing(type, id, context)
             }
         }
@@ -326,6 +337,107 @@ enum CloudRestore {
             if let v = r.uuid("id") { t.id = v }
             t.profileId = r.uuid("profile_id")
             return t
+        }
+
+        // QA Dec 31: the 10 tables SyncManager uploads but restore used to skip. Column names are the
+        // ones SyncManager sends. Every one of these models can be rebuilt from what is uploaded.
+        _ = await run("blood_pressure_logs", BloodPressureLog.self, \.id) { r in
+            guard let sys = r.int("systolic"), let dia = r.int("diastolic") else { return nil }
+            let b = BloodPressureLog(date: r.date("date") ?? .now, systolic: sys, diastolic: dia,
+                                     source: r.str("source") ?? "manual")
+            if let v = r.uuid("id") { b.id = v }
+            b.profileId = r.uuid("profile_id")
+            return b
+        }
+
+        _ = await run("outdoor_time_logs", OutdoorTimeLog.self, \.id) { r in
+            let o = OutdoorTimeLog(date: r.date("date") ?? .now, minutes: r.double("minutes") ?? 0)
+            if let v = r.uuid("id") { o.id = v }
+            o.profileId = r.uuid("profile_id")
+            return o
+        }
+
+        _ = await run("soreness_region_logs", SorenessRegionLog.self, \.id) { r in
+            let s = SorenessRegionLog(date: r.date("date") ?? .now)
+            if let v = r.uuid("id") { s.id = v }
+            s.regionsRaw = r.str("regions_raw") ?? ""
+            s.profileId = r.uuid("profile_id")
+            return s
+        }
+
+        _ = await run("mobility_check_ins", MobilityCheckIn.self, \.id) { r in
+            let m = MobilityCheckIn(date: r.date("date") ?? .now,
+                                    shoulderScore: r.int("shoulder_score") ?? 2,
+                                    hipScore: r.int("hip_score") ?? 2,
+                                    ankleScore: r.int("ankle_score") ?? 2)
+            if let v = r.uuid("id") { m.id = v }
+            m.profileId = r.uuid("profile_id")
+            return m
+        }
+
+        _ = await run("bathroom_logs", BathroomLog.self, \.id) { r in
+            guard let kind = r.str("type") else { return nil }
+            let b = BathroomLog(type: kind, bristolScale: r.int("bristol_scale"),
+                                color: r.str("color"), note: r.str("note"))
+            if let v = r.uuid("id") { b.id = v }
+            if let v = r.date("date") { b.date = v }
+            b.profileId = r.uuid("profile_id")   // init sets the active profile; the backup's own wins
+            return b
+        }
+
+        // An achievement is earned once per profile: skip one this phone already has (same key).
+        var haveAchievementKeys = Set((try? context.fetch(FetchDescriptor<Achievement>()))?
+            .map { "\($0.profileId?.uuidString ?? "")|\($0.key)" } ?? [])
+        _ = await run("achievements", Achievement.self, \.id) { r in
+            guard let key = r.str("key") else { return nil }
+            let k = "\(r.uuid("profile_id")?.uuidString ?? "")|\(key)"
+            if haveAchievementKeys.contains(k) { return nil }
+            haveAchievementKeys.insert(k)
+            let a = Achievement(key: key, title: r.str("title") ?? "", subtitle: r.str("subtitle") ?? "",
+                                icon: r.str("icon") ?? "", colorHex: r.str("color_hex") ?? "",
+                                category: r.str("category") ?? "")
+            if let v = r.uuid("id") { a.id = v }
+            if let v = r.date("earned_at") { a.earnedAt = v }
+            a.profileId = r.uuid("profile_id")
+            return a
+        }
+
+        _ = await run("environmental_readings", EnvironmentalReading.self, \.id) { r in
+            let e = EnvironmentalReading(date: r.date("date") ?? .now,
+                                         barometricPressureKPa: r.double("barometric_pressure_kpa"),
+                                         airQualityIndex: r.double("air_quality_index"))
+            if let v = r.uuid("id") { e.id = v }
+            e.profileId = r.uuid("profile_id")
+            return e
+        }
+
+        _ = await run("wellness_insight_records", WellnessInsightRecord.self, \.id) { r in
+            guard let kind = r.str("kind") else { return nil }
+            let w = WellnessInsightRecord(date: r.date("date") ?? .now, kind: kind)
+            if let v = r.uuid("id") { w.id = v }
+            w.profileId = r.uuid("profile_id")
+            return w
+        }
+
+        _ = await run("experiments", Experiment.self, \.id) { r in
+            let e = Experiment(title: r.str("title") ?? "", metric: .flareFrequency,
+                               startDate: r.date("start_date") ?? .now, notes: r.str("notes") ?? "")
+            if let v = r.uuid("id") { e.id = v }
+            if let v = r.str("metric_raw") { e.metricRaw = v }
+            if let v = r.date("created_at") { e.createdAt = v }
+            if let v = r.bool("is_active") { e.isActive = v }
+            e.profileId = r.uuid("profile_id")
+            return e
+        }
+
+        _ = await run("narrative_history_entries", NarrativeHistoryEntry.self, \.id) { r in
+            guard let headline = r.str("headline") else { return nil }
+            let n = NarrativeHistoryEntry(date: r.date("date") ?? .now, headline: headline,
+                                          source: r.str("source") ?? "", icon: r.str("icon") ?? "",
+                                          colorHex: r.str("color_hex") ?? "")
+            if let v = r.uuid("id") { n.id = v }
+            n.profileId = r.uuid("profile_id")
+            return n
         }
 
         // Activate a profile (mirrors ProfileStore.setCurrent / onboarding).

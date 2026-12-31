@@ -350,7 +350,12 @@ final class WatchSessionManager: NSObject {
 
     // MARK: - Push state to watch
 
+    /// QA Dec 31: set by Discard right before the "no session" push, so the Watch throws its
+    /// Health workout away instead of saving it (Watch reads "sessionDiscarded").
+    var nextEndIsDiscard = false
+
     func pushSessionSnapshot(_ snapshot: WatchSessionSnapshot?) {
+        if snapshot != nil { nextEndIsDiscard = false }   // QA Dec 31: a running workout is never a discard
         guard isFullyConnected, WCSession.default.activationState == .activated else {
             // Queue for retry when connectivity returns — only the latest
             // snapshot matters (older ones are stale by definition).
@@ -369,6 +374,7 @@ final class WatchSessionManager: NSObject {
         if let snapshot {
             context["sessionActive"] = true
             context["allSetsDone"] = snapshot.allSetsDone   // QA Dec 31
+            context["sessionDiscarded"] = false             // QA Dec 31
             context["exerciseName"] = snapshot.exerciseName
             context["setLabel"] = snapshot.setLabel
             context["suggestedWeightKg"] = snapshot.suggestedWeightKg
@@ -424,6 +430,8 @@ final class WatchSessionManager: NSObject {
         } else {
             context["sessionActive"] = false
             context["allSetsDone"] = false   // QA Dec 31
+            context["sessionDiscarded"] = nextEndIsDiscard   // QA Dec 31: Discard → Watch drops its Health workout
+            nextEndIsDiscard = false
         }
         if sendContext(context, tag: "snapshot seq=\(snapshotSeq)") {
             pendingSnapshot = nil
@@ -449,10 +457,12 @@ final class WatchSessionManager: NSObject {
     }
 
     /// Today's exercises, so the watch can run the session without the phone.
-    func pushPlan(dayName: String, colorHex: String, exercises: [[String: Any]]) {
+    func pushPlan(dayName: String, colorHex: String, exercises: [[String: Any]], dayCode: String? = nil) {
         guard isFullyConnected, WCSession.default.activationState == .activated else { return }
         var context = currentApplicationContext()
         context["planDayName"] = DayText.name(dayName)   // Dec 30: in the app language ("Bütün bədən B")
+        // QA Dec 31: the day's code too, so a Watch-only workout can be saved under it (Watch must echo it as "dayCode").
+        if let dayCode, !dayCode.isEmpty { context["planDayCode"] = dayCode }
         context["planColorHex"] = colorHex
         context["planExercises"] = exercises
         sendContext(context, tag: "context")

@@ -764,7 +764,7 @@ struct PulseTrainView: View {
             // applies Watch sets and a Watch End that were parked by WatchSessionManager.
             vm?.applyPendingLockScreenSets(profile: appState.profile)
             WatchSessionManager.shared.onSetLogged = { [weak viewModel] w, r in viewModel?.logSetFromWatch(weightKg: w, reps: r, context: modelContext) }
-            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.sessionTitle, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
+            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.sessionTitle, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload(), dayCode: vm.watchPlanDayCode) }   // QA Dec 31: day code for Watch-only workouts
             WatchSessionManager.shared.onAddWarmupsRequested = { [weak viewModel] in viewModel?.addWarmupsFromWatch() }
             WatchSessionManager.shared.onNoteReceived = { [weak viewModel] text in viewModel?.appendWatchNote(text) }
             WatchSessionManager.shared.pushPreferences(prefersLbs: appState.profile.prefersLbs)
@@ -805,7 +805,7 @@ struct PulseTrainView: View {
             }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             vm?.reloadDays(context: modelContext)
-            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.sessionTitle, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
+            if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.sessionTitle, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload(), dayCode: vm.watchPlanDayCode) }   // QA Dec 31: day code for Watch-only workouts
             if appState.activeTab == 1 || appState.isSessionActive {
                 Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
             }
@@ -1214,7 +1214,7 @@ struct PulseTrainView: View {
                 }
                 Spacer(minLength: 4)
                 Button { showTrainWhy = true } label: {
-                    TrainScoreRing(score: appState.todayState.score)
+                    TrainScoreRing(score: appState.todayState.score, hasData: appState.todayState.hasReadinessData)   // QA Dec 31
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .buttonStyle(.plain)

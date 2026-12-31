@@ -495,30 +495,47 @@ enum DoseStore {
         var n = todayDone ? 1 : 0
         let hist = history(days: 60, context: context)
         for d in hist.dropLast().reversed() {
+            if d.due == 0 { continue }   // QA Dec 31: a day with nothing due neither breaks nor adds to the streak
             if d.rate >= 0.999 { n += 1 } else { break }
         }
         return n
     }
 
-    struct DayRate: Hashable { let day: String; let rate: Double }
+    struct DayRate: Hashable {
+        let day: String
+        let rate: Double
+        /// QA Dec 31: doses due that day (0 = nothing scheduled; rate is then 1, nothing was missed).
+        var due: Int = 1
+    }
 
     /// Share of scheduled doses taken per day (supplement checklist + medicine logs), oldest first.
+    /// QA Dec 31: only doses due on that day count (weekday schedule and start date, DoseMeta.takenOn);
+    /// it used to count every supplement as due every day, so a Mon/Wed/Fri dose broke the streak.
     static func history(days: Int, context: ModelContext) -> [DayRate] {
         let pid = ActiveProfile.id
         let start = Calendar.current.date(byAdding: .day, value: -(days - 1), to: Calendar.current.startOfDay(for: .now)) ?? .now
         let logs = (try? context.fetch(FetchDescriptor<HealthLog>(predicate: #Predicate { $0.profileId == pid && $0.date >= start }))) ?? []
         let medLogs = (try? context.fetch(FetchDescriptor<MedicationDoseLog>(predicate: #Predicate { $0.profileId == pid && $0.takenAt >= start }))) ?? []
+        let f = load()
         let sups = UserSupplementStore.active(context: context)
-        let dailyMeds = MedicationStore.active(context: context).filter { $0.frequency == .daily && !meta(key($0)).courseDone }
-        let planned = sups.count + dailyMeds.reduce(0) { $0 + meta(key($1)).dosesPerDay }
-        guard planned > 0 else { return [] }
+        let dailyMeds = MedicationStore.active(context: context).filter { $0.frequency == .daily && !(f.meta[key($0)]?.courseDone ?? false) }
+        guard !sups.isEmpty || !dailyMeds.isEmpty else { return [] }
+        // A supplement without a saved card has no weekday list or start date: due every day (same as slots()).
+        let supMeta: [(name: String, meta: DoseMeta?)] = sups.map { ($0.name, f.meta[key($0)]) }
+        let medMeta: [(id: UUID, meta: DoseMeta)] = dailyMeds.map { ($0.id, f.meta[key($0)] ?? DoseMeta()) }
         let dailyIds = Set(dailyMeds.map(\.id))   // weekly / as-needed logs do not count toward daily doses
         return CrewDay.range(from: start, to: .now).map { day in
+            let dayDate = CrewDay.date(day) ?? start
+            let dueSups = supMeta.filter { $0.meta?.takenOn(dayDate) ?? true }
+            let dueMeds = medMeta.filter { $0.meta.takenOn(dayDate) }
+            let planned = dueSups.count + dueMeds.reduce(0) { $0 + $1.meta.dosesPerDay }
+            guard planned > 0 else { return DayRate(day: day, rate: 1, due: 0) }
             let names = Set(logs.filter { CrewDay.key($0.date) == day }.flatMap(\.supplementsTaken))
-            let s = sups.filter { names.contains($0.name) }.count
-            let m = min(medLogs.filter { dailyIds.contains($0.medicationId) && CrewDay.key($0.takenAt) == day }.count,
-                        dailyMeds.reduce(0) { $0 + meta(key($1)).dosesPerDay })
-            return DayRate(day: day, rate: Double(s + m) / Double(planned))
+            let s = dueSups.filter { names.contains($0.name) }.count
+            let dueMedIds = Set(dueMeds.map { $0.id })
+            let m = min(medLogs.filter { dailyIds.contains($0.medicationId) && dueMedIds.contains($0.medicationId) && CrewDay.key($0.takenAt) == day }.count,
+                        dueMeds.reduce(0) { $0 + $1.meta.dosesPerDay })
+            return DayRate(day: day, rate: Double(s + m) / Double(planned), due: planned)
         }
     }
 
@@ -653,29 +670,42 @@ enum DoseReminders {
     static func syncAll(context: ModelContext) {
         let plan = buildPlan(context: context)
         syncTask?.cancel()
-        syncTask = Task {
-            let c = UNUserNotificationCenter.current()
-            let planIds = Set(plan.map(\.identifier))
-            // Dec 30: a moved reminder only stays while its dose still exists at that time. After an edit
-            // (morning → night) or a delete, the old moved one is removed too.
-            let planSlots = Set(plan.compactMap { $0.content.userInfo[slotKey] as? String })
-            let old = await c.pendingNotificationRequests()
-                // Backlog NC: a reminder the shared check moved later (you were driving or asleep) stays,
-                // unless the new plan has the same reminder.
-                .filter { r in
-                    guard NotifyGate.isDeferred(r) else { return true }
-                    if planIds.contains(r.identifier) { return true }
-                    guard let slot = r.content.userInfo[slotKey] as? String else { return false }
-                    return !planSlots.contains(slot)
-                }
-                .map(\.identifier)
-                .filter { $0.hasPrefix("dose_") && !$0.hasSuffix("_refill") && !$0.hasSuffix("_event") }   // workout reminders (T5) stay   // also clears the old repeating ones
-            guard !Task.isCancelled else { return }
-            c.removePendingNotificationRequests(withIdentifiers: old)
-            for r in plan {
-                guard !Task.isCancelled else { return }
-                try? await c.add(r)
+        syncTask = Task { await apply(plan) }
+    }
+
+    /// QA Dec 31: same as `syncAll`, but finishes before it returns. NotificationEvents.refresh calls it on every
+    /// wake (background ones too), so the rolling window of dose reminders (28 requests, up to 7 days) moves
+    /// forward even when the app isn't opened, and the work is done before iOS suspends the app again.
+    static func syncAllAndWait(context: ModelContext) async {
+        let plan = buildPlan(context: context)
+        syncTask?.cancel()
+        syncTask = nil
+        await apply(plan)
+    }
+
+    /// Replaces the pending dose reminders with `plan` (refill and workout-event reminders stay).
+    private static func apply(_ plan: [UNNotificationRequest]) async {
+        let c = UNUserNotificationCenter.current()
+        let planIds = Set(plan.map(\.identifier))
+        // Dec 30: a moved reminder only stays while its dose still exists at that time. After an edit
+        // (morning → night) or a delete, the old moved one is removed too.
+        let planSlots = Set(plan.compactMap { $0.content.userInfo[slotKey] as? String })
+        let old = await c.pendingNotificationRequests()
+            // Backlog NC: a reminder the shared check moved later (you were driving or asleep) stays,
+            // unless the new plan has the same reminder.
+            .filter { r in
+                guard NotifyGate.isDeferred(r) else { return true }
+                if planIds.contains(r.identifier) { return true }
+                guard let slot = r.content.userInfo[slotKey] as? String else { return false }
+                return !planSlots.contains(slot)
             }
+            .map(\.identifier)
+            .filter { $0.hasPrefix("dose_") && !$0.hasSuffix("_refill") && !$0.hasSuffix("_event") }   // workout reminders (T5) stay   // also clears the old repeating ones
+        guard !Task.isCancelled else { return }
+        c.removePendingNotificationRequests(withIdentifiers: old)
+        for r in plan {
+            guard !Task.isCancelled else { return }
+            try? await c.add(r)
         }
     }
 
