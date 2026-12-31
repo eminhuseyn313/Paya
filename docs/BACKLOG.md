@@ -1399,3 +1399,16 @@ Spec: /mnt/project-files/paya-redesign-dec30/SEVEN-SCREENS-SPEC.md (design sessi
 - 1A Bədənim "Canlı xəritə": tap the small body picture on the Məşq card → full screen, Ön/Arxa, Bərpa / Bu həftə set / Güc colours, tap a muscle → card (Bərpa %, Set vs ideal, Güc 4 həftədə, one line). No own picture → anatomy figure + "Öz şəklini əlavə et". The old "Bu günün əzələləri" sheet opens from a row inside (kept). PRO chip shown; no lock (everyone has Pro now).
 - 12B Day names "Sıra nömrəsi": days Paya named (ready-made programs, Session A/B/C, New day) show as "1-ci məşq, 2-ci məşq…" in program order everywhere (Məşq card, Başla, program list, Watch, history, share). A name he typed stays. Məşq card: 20 pt name + week dots + top 3 muscle tags (focus line replaced by tags, as picked). Program list: number badge + tags line.
 - Dec 31, 08:29 Baku (Emin: "Send again to testflight"): the 00:17 build never left the Xcode Cloud queue (no build mail after 1005), so a new build was sent with the same work.
+
+## Dec 31, 08:47–09:00 Baku — Emin's points on the new build
+1. "İki dəfə düşüb günə başla" — FIXED (coded): the Home composer added its own "Gününə başla" copy with a "Niyə?" line on top of the fixed card. Only the fixed card shows now.
+2. "Daha yüngül və qısa variantı necəsə bir button kimi" — mocks A (merge into the Variant row) / B (one advice button opening a sheet). Page: https://claude.ai/artifact/Hb38xxg9b3pBScupLNgtNP. Waiting on his pick.
+3. "Butterfly zad exerciseləri expandable ya səliqəyə salmaq" — mocks A (one card, expandable rows, Hevy) / B (2-column photo tiles). Same page. Waiting on his pick.
+4. "2 dənə archer pull up var" — the library has one Archer Pull-Up and one Archer Push-Up (different moves); the picture under the pull-up name belongs to the push-up card below it. Full sweep of all 1116 moves:
+   - Real duplicate the Dec 30 review missed: Leverage Shoulder Press = Machine Shoulder Press. PROPOSAL: hide Leverage Shoulder Press (old name opens Machine Shoulder Press). Needs his OK.
+   - Near duplicates, PROPOSAL: hide "Pushups (Close and Wide Hand Positions)" (opens Pushups). Keep as separate moves: Cable Lateral Raise / Cable Seated Lateral Raise, Body Saw / TRX Body Saw, Squat with Bands (barbell) / Squats - With Bands, Band Good Morning / (Pull Through).
+   - Wrong equipment tags FIXED (9): Close-Grip EZ Bar Curl, Decline EZ Bar Triceps Extension, Reverse-Grip EZ Bar Curl → EZ bar; Lying Close-Grip Barbell Triceps Press To Chin, Reverse Barbell Preacher Curls → barbell; Smith Incline Shoulder Raise → machine; Band Assisted Pull-Up, Seated Band Hamstring Curl → bands; Medicine Ball Rotational Throw → medicine ball.
+   - Wrong 3D clips, PROPOSAL (needs OK): Band pushdowns and Resistance Band Pushdown show a cable clip; Outdoor Walking shows a treadmill clip.
+   - 108 moves have no own photo or 3D clip (app guesses a picture by name or shows the muscle icon), e.g. Archer Pull-Up, Suitcase Carry, Lateral Lunge.
+5. "Bud xarici · 1" tile — FIXED (coded): tile counts were made while "recommended only" was on and never redone when he switched to all moves (abductors are 10).
+6. Hərəkət seç: filters hide on scroll down, come back on scroll up — CODED (search, switch, filters and tiles all kept). The total no longer shows twice.
