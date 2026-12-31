@@ -247,6 +247,7 @@ struct ExerciseLibraryView: View {
                 }
                 .onChange(of: db.showOnlyRecommended) { _, _ in
                     recomputeResults()
+                    muscleCounts = db.muscleCounts()   // Dec 31: tile counts followed the old switch ("Bud xarici · 1")
                 }
     }
 }
@@ -255,6 +256,8 @@ struct ExerciseLibraryView: View {
 
 struct RecommendedToggleRow: View {
     @Bindable var db: ExerciseDatabase
+    /// Dec 31: off where a count line below already shows the number ("cəmi 1116" and "1116 hərəkət" twice).
+    var showsCount = true
 
     var body: some View {
         HStack(spacing: 10) {
@@ -278,7 +281,7 @@ struct RecommendedToggleRow: View {
                 .clipShape(Capsule())
             }
 
-            if db.isLoaded {
+            if db.isLoaded && showsCount {
                 Text(db.showOnlyRecommended
                      ? Tr.f("%lld essentials", db.recommendedCount)
                      : Tr.f("%lld total", db.totalCuratedCount))
@@ -816,4 +819,32 @@ final class LibraryScrollMemo {
     /// Scroll offset where the current up/down run started (header show/hide).
     var anchorY: CGFloat = 0
     var lastFlip = Date.distantPast
+
+    /// The header's new hidden state after a scroll to `new`, or nil when it stays as it is.
+    /// Hides after ~40 pt down, shows after ~40 pt up or near the top; ignores flips right after a flip
+    /// (hiding the header resizes the list and nudges the offset). Shared by the library and "Hərəkət seç".
+    func headerState(offset new: CGFloat, hidden: Bool) -> Bool? {
+        let now = Date()
+        let hide: Bool
+        if new < 40 {
+            anchorY = new
+            hide = false
+        } else if now.timeIntervalSince(lastFlip) < 0.4 {
+            anchorY = new
+            return nil
+        } else if hidden {
+            anchorY = max(anchorY, new)
+            guard anchorY - new > 40 else { return nil }
+            anchorY = new
+            hide = false
+        } else {
+            anchorY = min(anchorY, new)
+            guard new - anchorY > 40 else { return nil }
+            anchorY = new
+            hide = true
+        }
+        guard hide != hidden else { return nil }
+        lastFlip = now
+        return hide
+    }
 }

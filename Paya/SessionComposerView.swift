@@ -586,6 +586,19 @@ struct LibraryPickerSheet: View {
     @State private var byBody = false
     @AppStorage("paya_library_big_cards") private var bigCards = true   // same switch as the library
     @State private var muscleCounts: [String: Int] = [:]
+    // Dec 31 (Emin: filters take too much room): search, switch, filters and muscle tiles hide on scroll down
+    // and come back on any scroll up. Nothing is removed; the count line stays.
+    @State private var headerHidden = false
+    @State private var memo = LibraryScrollMemo()
+
+    private func recount() {
+        var c: [String: Int] = [:]
+        for m in db.allMuscles {
+            var f = ExerciseDatabase.Filter(); f.muscle = m
+            c[m] = db.filtered(f).count
+        }
+        muscleCounts = c
+    }
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -614,12 +627,13 @@ struct LibraryPickerSheet: View {
                         dismiss()
                     }
                 } else {
+                if !headerHidden {
                 LibrarySearchBar(text: $filter.query)
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
                     .padding(.bottom, 6)
 
-                RecommendedToggleRow(db: db)
+                RecommendedToggleRow(db: db, showsCount: false)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
 
@@ -629,6 +643,7 @@ struct LibraryPickerSheet: View {
                 // Pick the muscle first, then browse its exercises as big photo cards.
                 MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle, counts: muscleCounts)
                     .fixedSize(horizontal: false, vertical: true)
+                }
 
                 HStack {
                     Text(verbatim: filter.muscle.map { Tr.f("%lld exercises · %@", results.count, LibraryText.value($0)) }
@@ -694,6 +709,11 @@ struct LibraryPickerSheet: View {
                         .padding(.top, 4)   // Dec 30: the first card no longer starts flush under the count line
                         .padding(.bottom, 20)
                     }
+                    .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, new in
+                        if let hide = memo.headerState(offset: new, hidden: headerHidden) {
+                            withAnimation(.easeOut(duration: 0.2)) { headerHidden = hide }
+                        }
+                    }
                 }
                 }
             }
@@ -711,15 +731,8 @@ struct LibraryPickerSheet: View {
         }
         .onChange(of: filter) { _, _ in recomputeResults() }
         .onChange(of: db.isLoaded) { _, _ in recomputeResults() }
-        .onChange(of: db.showOnlyRecommended) { _, _ in recomputeResults() }
-        .task(id: db.isLoaded) {
-            var c: [String: Int] = [:]
-            for m in db.allMuscles {
-                var f = ExerciseDatabase.Filter(); f.muscle = m
-                c[m] = db.filtered(f).count
-            }
-            muscleCounts = c
-        }
+        .onChange(of: db.showOnlyRecommended) { _, _ in recomputeResults(); recount() }   // Dec 31: tiles follow the switch
+        .task(id: db.isLoaded) { recount() }
     }
 }//
 //  SessionComposerView.swift
