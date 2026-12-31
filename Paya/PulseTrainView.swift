@@ -79,6 +79,7 @@ struct PulseTrainView: View {
     @State private var showTrainWhy = false
     @State private var showTrainMuscles = false
     @State private var showBodyLive = false   // Dec 30: Bədənim full screen
+    @State private var showAdviceSheet = false   // Dec 31: recovery advice sheet (pick 1B)
     @State private var showFinishClock = false
     @State private var showVariantSheet = false   // Dec 30 · 2B
     @State private var showNotesSheet = false     // Dec 30 · 1A: Set hədəfi tile → Qeydlər
@@ -521,6 +522,15 @@ struct PulseTrainView: View {
             }
             .sheet(isPresented: $showTrainWhy) {
                 TrainWhySheet(state: appState.todayState, isLight: isLight) { lightChoice = true }
+            }
+            .sheet(isPresented: $showAdviceSheet) {
+                if let vm, let adjustment = vm.currentAdjustment {
+                    TrainAdviceSheet(adjustment: adjustment,
+                                     canShorten: (adjustment.severity == .caution || adjustment.severity == .deload)
+                                        && vm.fullExerciseCountBeforeQuickMode == nil) {
+                        vm.applyQuickSessionMode()
+                    }
+                }
             }
             .fullScreenCover(isPresented: $showBodyLive) {
                 if let vm {
@@ -1164,7 +1174,7 @@ struct PulseTrainView: View {
         // spacing as a dead gap between the hero card and the Plan & Coach row.
         let hasFlareWarning = appState.flareEngineEnabled && appState.isFlareDay && !appState.flareWarningText.isEmpty
         let hasGlucose = (vm.preWorkoutGlucoseAlert?.level ?? .optimal) != .optimal
-        let hasAdvice = hasFlareWarning || hasGlucose || vm.currentAdjustment != nil
+        let hasAdvice = hasFlareWarning || hasGlucose   // Dec 31 (pick 1B): the recovery advice is a button in the card
 
         return VStack(spacing: 10) {
         VStack(alignment: .leading, spacing: 12) {
@@ -1217,6 +1227,12 @@ struct PulseTrainView: View {
                 TrainVariantRow(value: variantLabel(vm: vm, minutes: estimatedMin)) {
                     Haptics.light(); showVariantSheet = true
                 }
+            }
+
+            // Dec 31 (Emin's pick 1B "Bir məsləhət düyməsi"): the lighter-day banner and the "Qısa et" card are one
+            // small button; its sheet holds the reasons, "What do these mean?" and Qısa et. Nothing removed.
+            if let adjustment = vm.currentAdjustment {
+                TrainAdviceButton(adjustment: adjustment) { showAdviceSheet = true }
             }
 
             if FocusModeManager.shared.isEnabled {
@@ -1280,29 +1296,6 @@ struct PulseTrainView: View {
                 )
             }
 
-            // Recovery adjustment
-            if let adjustment = vm.currentAdjustment {
-                PulseRecoveryBadge(adjustment: adjustment)
-
-                if (adjustment.severity == .caution || adjustment.severity == .deload) && vm.fullExerciseCountBeforeQuickMode == nil {
-                    Button { vm.applyQuickSessionMode() } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "bolt.fill").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energyText)
-                            Text("Shorter option: 20 min, big lifts only").font(.pulse(size: 13, weight: .regular)).foregroundColor(Pulse.textSecondary)
-                                .multilineTextAlignment(.leading)
-                            Spacer()
-                            Text("Use shorter").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energyText)
-                                .padding(.horizontal, 10).padding(.vertical, 8)
-                                .overlay(Capsule().stroke(Pulse.energy.opacity(0.5), lineWidth: 1))
-                        }
-                    }
-                    .buttonStyle(PulsePress())
-                    .padding(10)
-                    .frame(minHeight: 44)
-                    .background(Pulse.surfaceFallback)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-            }
         }
         }
         }

@@ -552,7 +552,7 @@ enum Exercise3DNames {
         "Band curls": "band-curl",
         "Band external rotations": "band-external-rotation",
         "Band face pulls": "band-high-face-pull",
-        "Band pushdowns": "cable-rope-pushdown",
+        // Dec 31 (Emin, "Hamısını gizlət"): "Band pushdowns" showed a cable clip, so it has none now (muscle icon).
         "Banded Lateral Walk": "banded-monster-walk",
         "Barbell Back Squat": "barbell-squat",
         "Barbell Bench": "barbell-bench-press",

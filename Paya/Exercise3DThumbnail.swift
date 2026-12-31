@@ -133,11 +133,11 @@ enum Exercise3DExtraNames {
         "Medicine Ball Rotational Throw": "medicine-ball-throw", // Medicine Ball Throw
         "Neck Extension Machine": "neck-extension", // Neck Extension
         "Neck Side Flexion (Manual Resistance)": "seated-lateral-neck-flexion-hold", // Seated Lateral Neck Flexion Hold
-        "Outdoor Walking": "incline-treadmill-walk", // Incline Treadmill Walk
+        // Dec 31 (Emin): "Outdoor Walking" showed a treadmill clip; removed.
         "Plate-Loaded Lat Pulldown": "machine-pulldown", // Machine Pulldown
         "Prone W-Raise": "prone-y-t-raises", // Prone Y T Raises
         "Resistance Band Front Raise": "cable-front-raise", // Cable Front Raise
-        "Resistance Band Pushdown": "machine-cable-v-bar-push-downs", // Machine Cable V Bar Push Downs
+        // Dec 31 (Emin): "Resistance Band Pushdown" showed a cable clip; removed.
         "Ring Push-Up": "suspension-feet-elevated-push-up", // Suspension Feet Elevated Push-Up
         "Single-Leg Box Jump": "box-jump", // Box Jump
         "Slider Leg Curl": "slider-leg-curl", // Single-Leg Slider Leg Curl

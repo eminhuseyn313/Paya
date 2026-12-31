@@ -30,6 +30,9 @@ nonisolated enum ExerciseDuplicates {
         "shoulder press - with bands": "Resistance Band Overhead Press",
         "cat stretch": "Cat Cow",
         "hyperextensions (back extensions)": "45-Degree Hip Extension",
+        // Dec 31 (Emin, "Hamısını gizlət (5)"): missed in the Dec 30 review, found in the full sweep.
+        "leverage shoulder press": "Machine Shoulder Press",
+        "pushups (close and wide hand positions)": "Pushups",
     ]
 
     /// The kept name when `name` is a removed copy, else nil.
