@@ -6,7 +6,7 @@ Everything you need to fill in App Store Connect for submission.
 
 ## App Information
 
-- **App Name:** Paya: Workout & Health Tracker  (30 characters; the words help search. If App Store Connect already holds the name "Paya", change it in App Information.)
+- **App Name:** Paya Fitness (as reserved in App Store Connect)
 - **Subtitle:** Training, nutrition & recovery  (30 characters)
 - **Bundle ID:** Paya.Paya
 - **SKU:** paya-fitness-2026
@@ -86,7 +86,7 @@ Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy.html
 **Keywords (100 chars max, comma-separated):**
 
 ```
-gym,fitness,strength,weightlifting,macros,calories,protein,readiness,HRV,sleep,log,planner,AI,watch
+gym,tracker,strength,weightlifting,macros,calories,protein,readiness,HRV,sleep,log,planner,AI,watch
 ```
 
 (Words already in the name and subtitle are indexed by Apple, so they are not repeated here.)
@@ -155,7 +155,7 @@ Paya is a fitness, nutrition and wellness tracker. It is not a medical device.
 
 ## App Privacy (Nutrition Labels)
 
-Declare in App Store Connect → App Privacy. Paya does not track users. Everything below is **Linked to You** (it syncs to an account), used for **App Functionality** only, **not used for tracking**:
+Entered in App Store Connect on Jan 1, 2027 (Publish is still his step). Location is not declared: weather and place lookups are live requests and no location is stored on Paya's server. Symptoms and medications are declared under Health. Paya does not track users. Everything below is **Linked to You** (it syncs to an account), used for **App Functionality** only, **not used for tracking**:
 
 | Data Type (Apple category) | Notes |
 |---|---|
@@ -163,9 +163,7 @@ Declare in App Store Connect → App Privacy. Paya does not track users. Everyth
 | Identifiers → User ID | account id |
 | Health & Fitness → Health, Fitness | HealthKit-derived + logs |
 | Body → (weight, height, measurements) under Health & Fitness/Sensitive Info | profile and trends |
-| Sensitive Info → health conditions entered by the user | symptoms, medications |
 | Photos or Videos | Gym Duo "My photo" (optional, uploaded and shown to crew/challenge mates); progress and meal photos stay on-device |
-| Location → Precise & Coarse | weather/air quality (sent to Open-Meteo, not stored) |
 | User Content → Other User Content | notes, logs, Gym Duo / challenge activity shared with members, reports |
 | Contact Info → Name | the display name chosen for Gym Duo / challenges, profile name |
 | Purchases → Purchase History | Pro status via StoreKit |
@@ -197,15 +195,14 @@ Also needed: one paywall screenshot per in-app purchase, for the review (App Sto
 
 ## Age Rating (App Store Connect questionnaire)
 
-- Violence, sexual content, nudity, profanity, horror, gambling, alcohol/tobacco/drugs: None
-- Medical or treatment information: Infrequent/Mild (health scores and symptom logging, labelled as not medical advice)
-- Unrestricted web access: No
-- User-generated content: Yes (Gym Duo and challenges: display name, optional photo and shared activity; block and report are in the app)
-- Messaging or chat: No
-- Advertising: No
-- Age assurance / parental controls: No
+Entered in App Store Connect on Jan 1, 2027. Apple's result: 13+.
 
-Apple works out the rating from these answers. It may be higher than 4+ because of user-generated content, which is fine.
+- Parental controls, age assurance, unrestricted web, social feed, messaging, location sharing, advertising: No
+- User-generated content: No (Gym Duo is invite-only small groups, not broad sharing)
+- Profanity, horror, alcohol/drugs, dating, sexual content, violence, gambling, loot boxes: None / No
+- Medical or treatment information: Infrequent
+- Health or wellness topics: Yes
+- Contests: Infrequent (group challenges)
 
 ---
 
