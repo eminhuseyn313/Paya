@@ -80,13 +80,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Paya uses your camera to scan barcodes and nutrition labels and to photograph meals. If you use AI food recognition, the meal photo is sent to Google Gemini to estimate calories and protein. If you use \"Check my form\", the camera watches one set on your phone to score each rep; the video is not saved or sent anywhere."
+            "value" : "Paya uses your camera to scan barcodes and nutrition labels and to photograph meals. Meal photos are read on your phone and are not sent anywhere. If you use \"Check my form\", the camera watches one set on your phone to score each rep; the video is not saved or sent anywhere."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya kameranı barkod və qida etiketlərini skan etmək, yeməyin şəklini çəkmək üçün işlədir. Süni intellektlə yemək tanımanı işlətsən, kalori və zülalı təxmin etmək üçün yeməyin şəkli Google Gemini-yə göndərilir. \"Formamı yoxla\"nı işlətsən, kamera hər təkrarı qiymətləndirmək üçün telefonda bir seti izləyir; video saxlanmır və heç yerə göndərilmir."
+            "value" : "Paya kameranı barkod və qida etiketlərini skan etmək, yeməyin şəklini çəkmək üçün işlədir. Yemək şəkli telefonunda oxunur və heç yerə göndərilmir. \"Formamı yoxla\"nı işlətsən, kamera hər təkrarı qiymətləndirmək üçün telefonda bir seti izləyir; video saxlanmır və heç yerə göndərilmir."
           }
         }
       }
@@ -188,13 +188,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Paya uses your microphone only while you dictate a food description, or for a few seconds after a set when you turn on \"Log sets by voice\", so you can log by voice instead of typing. Set answers are turned into text by Apple speech recognition. If you use AI food logging, the short food recording is sent to Google Gemini to turn it into text."
+            "value" : "Paya uses your microphone only while you dictate a food description, or for a few seconds after a set when you turn on \"Log sets by voice\", so you can log by voice instead of typing. Set answers and food descriptions are turned into text by Apple speech recognition. The recording is not sent to Paya or Google."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya mikrofonu yalnız yeməyi səslə təsvir edəndə və ya \"Seti səslə yaz\" açıq olanda setdən sonra bir neçə saniyəlik işlədir ki, yazmaq əvəzinə səslə qeyd edəsən. Set cavabları Apple nitq tanıma ilə mətnə çevrilir. Süni intellektlə yemək qeydini işlətsən, qısa yemək səsi mətnə çevrilmək üçün Google Gemini-yə göndərilir."
+            "value" : "Paya mikrofonu yalnız yeməyi səslə təsvir edəndə və ya \"Seti səslə yaz\" açıq olanda setdən sonra bir neçə saniyəlik işlədir ki, yazmaq əvəzinə səslə qeyd edəsən. Set cavabları və yemək təsvirləri Apple nitq tanıma ilə mətnə çevrilir. Səs yazısı Paya-ya və ya Google-a göndərilmir."
           }
         }
       }
@@ -260,13 +260,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Paya uses Apple's speech recognition to turn your spoken words into text. For AI nutrition estimates, that text is sent to Google Gemini."
+            "value" : "Paya uses Apple's speech recognition to turn your spoken words into text, so you can log food and sets by voice."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya danışdığın sözləri mətnə çevirmək üçün Apple nitq tanımasını işlədir. Süni intellektlə qidalanma təxminləri üçün həmin mətn Google Gemini-yə göndərilir."
+            "value" : "Paya danışdığın sözləri mətnə çevirmək üçün Apple nitq tanımasını işlədir ki, yeməyi və setləri səslə qeyd edəsən."
           }
         }
       }

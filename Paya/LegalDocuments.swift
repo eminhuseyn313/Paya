@@ -24,7 +24,7 @@ struct PrivacyPolicyView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Group {
                         sectionHeader("Privacy policy")
-                        Text("Last updated: November 15, 2026")
+                        Text("Last updated: December 31, 2026")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                         Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy.html")!)
@@ -183,7 +183,7 @@ struct TermsOfServiceView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Group {
                         sectionHeader("Terms of service")
-                        Text("Last updated: November 15, 2026")
+                        Text("Last updated: December 31, 2026")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                         Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms.html")!)

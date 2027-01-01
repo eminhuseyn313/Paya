@@ -29,7 +29,7 @@ struct Exercise: Identifiable, Codable, Hashable {
 
     // MARK: - Image URLs
 
-    static let imageBaseURL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
+    static let imageBaseURL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/"
 
     var imageURLs: [URL] {
         let own = (images ?? []).compactMap {
