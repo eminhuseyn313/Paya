@@ -21,7 +21,8 @@ Everything you need to fill in App Store Connect for submission.
 ## Pricing
 
 - **Price:** Free (Freemium)
-- **In-App Purchases (subscription group "Paya Pro"):**
+- **Price: Free, no in-app purchases in version 1.0** (Emin Jan 1 2027: launch free; `PurchaseManager.paidProEnabled = false`). The products below stay saved in App Store Connect, NOT attached to the version, for "activate" later:
+- **In-App Purchases (subscription group "Paya Pro", kept for later):**
   - `com.paya.pro.yearly` — Paya Pro Yearly — auto-renewing, 1 year, 7-day free trial (intro offer). US base $29.99. Level 1.
   - `com.paya.pro.monthly` — Paya Pro Monthly — auto-renewing, 1 month, no trial. US base $4.99. Level 2.
   - `com.paya.pro.lifetime` — Paya Pro Lifetime — Non-Consumable. US base $79.99.
@@ -73,9 +74,8 @@ YOURS
 
 Paya is a wellness and fitness tool, not a medical device, and does not provide medical advice.
 
-Paya Pro is optional. Logging, Apple Watch, HealthKit sync and safety alerts are free, with 5 AI coach messages a month. Paya Pro (yearly with a 7-day free trial, monthly, or one-time lifetime) adds the AI coach (60 messages a month), deep analytics, the full weekly report, Doctor Report PDF and progress photos.
+Paya is free, with every feature included: logging, Apple Watch, HealthKit sync, safety alerts, deep analytics, the full weekly report, Doctor Report PDF, progress photos and up to 60 AI coach messages a month.
 
-Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Payment is charged to your Apple ID. Manage or cancel any time in Settings > Apple ID > Subscriptions.
 
 Terms of Use: https://eminhuseyn313.github.io/Paya/terms.html
 Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy.html
@@ -96,7 +96,7 @@ gym,tracker,strength,weightlifting,macros,calories,protein,readiness,HRV,sleep,l
 **Promotional Text (170 chars, can be updated without review):**
 
 ```
-Log workouts fast, track macros and see a readiness score from your Apple Watch data. Free to start, with optional Paya Pro for the AI coach.
+Log workouts fast, track macros and see a readiness score from your Apple Watch data. Free, with every feature included.
 ```
 
 ---
@@ -110,7 +110,7 @@ Welcome to Paya!
 • Nutrition logging with barcode scanner and macro targets
 • Apple Health + Apple Watch readiness and recovery insights
 • Sign in with Apple, cloud backup and restore
-• Optional Paya Pro: yearly with 7-day free trial, monthly, or lifetime
+• Free, every feature included
 ```
 
 ---
@@ -132,7 +132,7 @@ Paya is a fitness, nutrition and wellness tracker. It is not a medical device.
 
 2. HEALTHKIT: Reads sleep, steps, active energy, heart rate, HRV, resting HR, respiratory rate, blood oxygen, VO2 max, wrist temperature, weight, body fat, blood glucose, menstrual flow and mindful minutes to compute a readiness score and trends. Writes body weight and workouts. Background delivery is used only for step-milestone notifications. The app works without Health access (manual logging).
 
-3. IN-APP PURCHASES: Auto-renewing subscriptions Paya Pro Yearly (com.paya.pro.yearly, 7-day free trial) and Paya Pro Monthly (com.paya.pro.monthly) in the group "Paya Pro", plus a non-consumable Paya Pro Lifetime (com.paya.pro.lifetime). Free tier includes full workout and nutrition tracking and 5 AI coach messages a month. Paywall: Settings > Paya Pro > Upgrade to Paya Pro. "Restore purchases", Terms and Privacy are on the paywall; Restore and Manage subscription are also in Settings > Paya Pro. Use a sandbox account to test.
+3. PRICE: This version is free and has no in-app purchases. Every feature is open to every user, with a limit of 60 cloud AI coach messages a month. Purchase code exists in the binary but is switched off and no products are attached to this version.
 
 4. BLUETOOTH: Optional, for BLE heart-rate straps during workouts (central role).
 
@@ -142,7 +142,7 @@ Paya is a fitness, nutrition and wellness tracker. It is not a medical device.
 
 7. NETWORK: Supabase (account, backup, Gym Duo and group challenges), Open-Meteo (weather/air quality), OpenFoodFacts and USDA (food data; USDA through Paya's server), OpenStreetMap (place names), GitHub raw and Wikimedia Commons (exercise images), Hugging Face (public exercise list), Nager.Date (public holidays). No analytics, advertising or tracking SDKs.
 
-8. AI: AI text is written on the phone by Apple Intelligence where the device supports it (nothing leaves the phone). Optional cloud AI features (AI weekly brief, session advisor, program review, Gym roadmap, AI health brief, AI food import from text or a recipe link, Daily health consultant) use Google Gemini. Before anything is sent, a consent dialog names Google Gemini and explains what is sent; nothing is sent until the user taps Allow, and "Allow External AI" in Settings turns it off. Requests go through Paya's own Supabase server function, which holds the Gemini key; the app contains no AI key. Health and training data goes only as rounded totals (no name, email or dates); the food import sends the meal text or recipe link the user typed. Meal photos and spoken food are handled on the phone (Apple Vision, Apple speech recognition) and are not sent to Google in this version. The free tier includes 5 cloud AI messages a month; Paya Pro includes 60.
+8. AI: AI text is written on the phone by Apple Intelligence where the device supports it (nothing leaves the phone). Optional cloud AI features (AI weekly brief, session advisor, program review, Gym roadmap, AI health brief, AI food import from text or a recipe link, Daily health consultant) use Google Gemini. Before anything is sent, a consent dialog names Google Gemini and explains what is sent; nothing is sent until the user taps Allow, and "Allow External AI" in Settings turns it off. Requests go through Paya's own Supabase server function, which holds the Gemini key; the app contains no AI key. Health and training data goes only as rounded totals (no name, email or dates); the food import sends the meal text or recipe link the user typed. Meal photos and spoken food are handled on the phone (Apple Vision, Apple speech recognition) and are not sent to Google in this version. Every user gets up to 60 cloud AI messages a month.
 
 9. GYM DUO / GROUP CHALLENGES (user-to-user, optional, needs an account): people join only with an invite code. Members see the display name each person chooses and the activity each person chooses to share, plus an optional small profile photo. Each person can be blocked and reported in the app; reports are reviewed by the developer. The Terms of Use forbid objectionable content.
 
@@ -166,7 +166,6 @@ Entered in App Store Connect on Jan 1, 2027 (Publish is still his step). Locatio
 | Photos or Videos | Gym Duo "My photo" (optional, uploaded and shown to crew/challenge mates); progress and meal photos stay on-device |
 | User Content → Other User Content | notes, logs, Gym Duo / challenge activity shared with members, reports |
 | Contact Info → Name | the display name chosen for Gym Duo / challenges, profile name |
-| Purchases → Purchase History | Pro status via StoreKit |
 
 Audio is NOT collected in this version: voice logging uses Apple speech recognition on the phone, and the Gemini voice path is switched off (GeminiSwitch.enabled = false). If that switch is ever turned on, declare Audio Data. <!-- QA Dec 31 -->
 
@@ -187,9 +186,9 @@ Order (first 3 matter most, they show in search):
 4. Recovery: sleep, heart rate and HRV
 5. Progress: body weight and strength records
 6. Gym Duo: training with a friend
-7. Paya Pro: what Pro adds (real prices)
+7. AI coach: a daily advice card
 
-Also needed: one paywall screenshot per in-app purchase, for the review (App Store Connect → each product → Review Information).
+(Paywall screenshots are only needed later, when paid Pro is activated.)
 
 ---
 
