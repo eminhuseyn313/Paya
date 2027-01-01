@@ -201,12 +201,20 @@ struct TermsOfServiceView: View {
                         personalized insights.
                         """)
 
-                        sectionHeader("Paya Pro (one-time purchase)")
-                        bodyText("""
-                        Paya Pro is a one-time, non-consumable purchase through the Apple App Store. \
-                        It is not a subscription and never renews. Payment is charged to your Apple ID. \
-                        You can restore a previous purchase from Settings. Refunds are handled by Apple. \
-                        Apple's Standard End User License Agreement also applies to your use of the app.
+                        sectionHeader(PurchaseManager.paidProEnabled ? "Paya Pro" : "Price")
+                        bodyText(PurchaseManager.paidProEnabled ? """
+                        Paya Pro is sold through the Apple App Store as a yearly or monthly \
+                        auto-renewing subscription, or as a one-time lifetime purchase. The price and \
+                        any free trial are shown before you buy. Payment is charged to your Apple ID. \
+                        A subscription renews unless you turn it off at least 24 hours before the period \
+                        ends; you can manage or cancel it in your Apple ID settings. You can restore a \
+                        purchase from Settings. Refunds are handled by Apple. Apple's Standard End User \
+                        License Agreement also applies to your use of the app.
+                        """ : """
+                        Paya is free, and every feature is included. If paid options are added later, \
+                        the price and terms will be shown in the app before any purchase, and nothing is \
+                        charged without your confirmation. Apple's Standard End User License Agreement \
+                        also applies to your use of the app.
                         """)
 
                         sectionHeader("2. Not medical advice")
@@ -218,11 +226,12 @@ struct TermsOfServiceView: View {
                         """)
 
                         sectionHeader("3. In-app purchase")
-                        bodyText("""
-                        Paya offers a one-time "Paya Pro" purchase that unlocks premium features. \
-                        This is a non-consumable purchase — you pay once and keep access forever, \
-                        including across device transfers and family sharing. Purchases are processed \
-                        by Apple and subject to Apple's refund policies.
+                        bodyText(PurchaseManager.paidProEnabled ? """
+                        Paya offers "Paya Pro", which unlocks premium features, as a yearly or monthly \
+                        subscription or a one-time lifetime purchase. Purchases are processed by Apple \
+                        and subject to Apple's refund policies.
+                        """ : """
+                        Paya has no in-app purchases right now.
                         """)
 
                         sectionHeader("4. AI features")

@@ -83,7 +83,10 @@ async function consumeQuota(uid: string): Promise<boolean> {
   if (!url || !svc) return false; // fail closed
   // COACH_MONTHLY_CAP stays as an upper safety ceiling over the plan cap.
   const ceiling = Math.max(1, Math.min(1000, Number(Deno.env.get("COACH_MONTHLY_CAP") ?? "100") || 100));
-  const cap = Math.min((await isPro(uid)) ? PRO_CAP : FREE_CAP, ceiling);
+  // Free launch (Emin, Jan 1 2027): every signed-in user gets the Pro cap until paid Pro is turned on.
+  // To turn paid on later: supabase secrets set PAYA_PAID_PRO=1 (same day as PurchaseManager.paidProEnabled = true).
+  const paidPro = Deno.env.get("PAYA_PAID_PRO") === "1";
+  const cap = Math.min((!paidPro || (await isPro(uid))) ? PRO_CAP : FREE_CAP, ceiling);
   try {
     const r = await fetch(`${url}/rest/v1/rpc/coach_consume_quota`, {
       method: "POST",

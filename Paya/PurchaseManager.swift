@@ -80,9 +80,15 @@ final class PurchaseManager {
         return storeOK || role.grantsPro
     }
 
-    /// Owner's decision (22 Dec): for now every user gets Paya Pro, nobody buys it.
-    /// Set to false to turn the paywall back on; the purchase code below is unchanged.
-    static let everyoneIsPro = false   // Emin Dec 24 "All three": paywall back on (was true since Dec 22)
+    /// THE PAID SWITCH. Emin Jan 1 2027: launch free first, turn paid Pro on later when he says "activate"
+    /// (after his tax number and bank account are set up in App Store Connect).
+    ///   false = every user gets every Pro feature; no paywall, price, trial, restore or "upgrade" is shown.
+    ///   true  = paid Pro: paywall, yearly/monthly/lifetime products, restore and redeem come back.
+    /// The purchase code below stays in the app either way. To activate: set true, attach the 3 products
+    /// to the App Store version in App Store Connect, send a build.
+    nonisolated static let paidProEnabled = false
+    /// Every user counts as Pro while paid Pro is off.
+    nonisolated static var everyoneIsPro: Bool { !paidProEnabled }
     // MARK: Role (server-side, set only in Supabase `user_roles`; the app can read but never write it)
     //   free  → default, no row needed
     //   pro   → paying customer granted outside StoreKit (web purchase, comp, support)

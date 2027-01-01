@@ -70,9 +70,11 @@ struct InviteRewardSheet: View {
                     }
                     .pulseSurface(radius: 20, padding: 16)
 
-                    Text(W3.t("Pro is open for everyone right now"))
-                        .font(.pulse(size: 13))
-                        .foregroundColor(Pulse.textSecondary)
+                    if PurchaseManager.everyoneIsPro {
+                        Text(W3.t("Pro is open for everyone right now"))
+                            .font(.pulse(size: 13))
+                            .foregroundColor(Pulse.textSecondary)
+                    }
 
                     if let link {
                         W3QRCard(url: link, caption: W3.t("Your friend opens this to join your crew"))

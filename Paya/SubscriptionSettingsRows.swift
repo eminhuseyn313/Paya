@@ -19,10 +19,14 @@ struct SubscriptionSettingsRows: View {
 
     var body: some View {
         Group {
-            if pm.isPro { proRows } else { freeRows }
-            aiUsageRow
-            restoreRow
-            if !pm.isPro { redeemRow }
+            if PurchaseManager.paidProEnabled {
+                if pm.isPro { proRows } else { freeRows }
+                aiUsageRow
+                restoreRow
+                if !pm.isPro { redeemRow }
+            } else {
+                aiUsageRow   // free launch: nothing to buy or restore
+            }
         }
         .manageSubscriptionsSheet(isPresented: $showManage)
         .offerCodeRedemption(isPresented: $showRedeem) { _ in

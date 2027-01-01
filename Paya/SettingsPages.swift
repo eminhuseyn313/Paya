@@ -1185,8 +1185,13 @@ struct DataSettingsPage: View {
             SGroup(label: Tr.t("Account")) { AccountTiles() }
 
             SGroup {
-                SLinkTile(icon: "star.fill", tint: Pulse.ai, title: Tr.t("Paya Pro"),
-                          value: pm.isPro ? "Pro" : Tr.t("Free plan"), valueTint: pm.isPro ? Pulse.positive : Pulse.textSecondary) { ProSettingsPage() }
+                if PurchaseManager.paidProEnabled {
+                    SLinkTile(icon: "star.fill", tint: Pulse.ai, title: Tr.t("Paya Pro"),
+                              value: pm.isPro ? "Pro" : Tr.t("Free plan"), valueTint: pm.isPro ? Pulse.positive : Pulse.textSecondary) { ProSettingsPage() }
+                } else {
+                    // Free launch: no plan to show, so the same page only shows the AI coach meter.
+                    SLinkTile(icon: "sparkles", tint: Pulse.ai, title: Tr.t("AI coach messages")) { ProSettingsPage() }
+                }
                 STile(icon: "trash", tint: Pulse.critical, title: Tr.t("Clear All Data"), titleTint: Pulse.criticalText) { showClearConfirm = true }
             }
         }
@@ -1264,7 +1269,7 @@ struct ProSettingsPage: View {
         }
         .scrollContentBackground(.hidden)
         .background(Pulse.canvasFallback.ignoresSafeArea())
-        .navigationTitle(Tr.t("Paya Pro"))
+        .navigationTitle(PurchaseManager.paidProEnabled ? Tr.t("Paya Pro") : Tr.t("AI coach messages"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPaywall) { PaywallView() }
     }

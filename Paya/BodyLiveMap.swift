@@ -76,8 +76,10 @@ struct BodyLiveMapView: View {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 6) {
                         Text(NCopy.t("My body", "Bədənim")).font(.pulse(size: 17, weight: .semibold))
-                        Text(verbatim: "PRO").font(.pulse(size: 11, weight: .heavy)).foregroundColor(Pulse.onFill)
-                            .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Pulse.energy))
+                        if PurchaseManager.paidProEnabled {   // no Pro badge while the app is free
+                            Text(verbatim: "PRO").font(.pulse(size: 11, weight: .heavy)).foregroundColor(Pulse.onFill)
+                                .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Pulse.energy))
+                        }
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
