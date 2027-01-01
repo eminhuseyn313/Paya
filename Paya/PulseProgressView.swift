@@ -589,7 +589,7 @@ struct PulseProgressView: View {
 
     @ViewBuilder
     private var latestRecordHero: some View {
-        if let pr = ProgressAnalytics.recentPRs(sessions: viewModel.allSessions, daysBack: 14).first {
+        if let pr = ProgressAnalytics.headlinePR(sessions: viewModel.allSessions, daysBack: 14) {
             Button {
                 withAnimation(Pulse.Motion.standard) { section = .records }
                 Haptics.select()
@@ -609,7 +609,7 @@ struct PulseProgressView: View {
                         .font(.pulse(size: 18, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(2)
-                    Text(String(format: "%.1f \(Tr.t("kg"))", pr.value) + (pr.reps.map { " × \($0)" } ?? ""))
+                    Text((pr.kind == .e1rm ? "≈ " : "") + String(format: "%.1f \(Tr.t("kg"))", pr.value) + (pr.reps.map { " × \($0)" } ?? ""))
                         .font(.pulse(size: 15, weight: .medium))
                         .foregroundColor(Pulse.textSecondary)
                 }

@@ -32,7 +32,7 @@ enum MilestoneEngine {
         // 0. New personal record in the last 2 days (celebrated once per record)
         let recent = (try? context.fetch(FetchDescriptor<TrainingSession>(
             sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
-        if let pr = ProgressAnalytics.recentPRs(sessions: recent, daysBack: 2).first {
+        if let pr = ProgressAnalytics.headlinePR(sessions: recent, daysBack: 2) {
             milestones.append(Milestone(
                 id: "pr_\(pr.exerciseName)_\(Int(pr.date.timeIntervalSince1970 / 86400))",
                 title: Tr.f("New record: %@ 🏆", pr.exerciseName),

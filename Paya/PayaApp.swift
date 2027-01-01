@@ -39,6 +39,9 @@ struct PayaApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                // Jan 1 2027: after switching language in Settings, cards kept the old language until a restart
+                // (SwiftUI skips cards whose inputs didn't change). A new id rebuilds every screen in the new language.
+                .id(language)
                 .environment(appState)
                 .environment(\.locale, (language == "en" || language == "az") ? Locale(identifier: language) : Locale.autoupdatingCurrent)
                 // simultaneousGesture (not onTapGesture): a window-level tap

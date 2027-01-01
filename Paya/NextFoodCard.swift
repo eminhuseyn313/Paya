@@ -35,7 +35,8 @@ struct NextFoodCard: View {
         // "Yemək əlavə et" and "Boşqab" are two outlined pills under it.
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(verbatim: mealName)
+                // Jan 1 2027: the header read like a logged meal ("Dinner 310 kcal" while Today showed 0).
+                Text(verbatim: pick == nil ? mealName : mealName + " · " + Tr.t("Add again"))
                     .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                 Spacer()
                 if let e = pick {

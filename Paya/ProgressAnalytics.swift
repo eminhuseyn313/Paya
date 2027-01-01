@@ -245,6 +245,13 @@ enum ProgressAnalytics {
 
         return events.sorted { $0.date > $1.date }
     }
+
+    /// The one record to headline on a card: the newest heaviest-weight record, else the newest estimated max.
+    /// Never a volume record: Jan 1 2027 the Progress card showed a Butterfly session total as "2760.0 kg".
+    static func headlinePR(sessions: [TrainingSession], daysBack: Int) -> PREvent? {
+        let all = recentPRs(sessions: sessions, daysBack: daysBack)
+        return all.first { $0.kind == .weight } ?? all.first { $0.kind == .e1rm }
+    }
 }//
 //  ProgressAnalytics.swift
 //  Paya
