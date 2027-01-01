@@ -5,14 +5,13 @@ import UniformTypeIdentifiers
 
 // MARK: - Bədən şəklim wizard · "B · Addım-addım" (Emin picked, 23 Dec)
 //
-// Mock: paya-redesign-dec20/bedenim/index.html, tab "B · Addım-addım". Four steps, one job each:
-//   1/4 Şəkil çək        two photos of the person (front, back), Camera or Photos
-//   2/4 AI ilə şəklin    the prompt to copy (EN / AZ), send photos + prompt to Gemini / ChatGPT
-//   3/4 Nəticəni yüklə   pick the two AI pictures from Photos
-//   4/4 Hazırdır         preview on the muscle map, "Məşq yoldaşında göstər", save
-// The photos from step 1 stay in memory only (Paya does not save them); they leave the phone
-// only if the person shares them. The saved picture is the one from step 3, after
-// BodyPictureStore cuts it out and fits it to the muscle map's frame.
+// Mock: paya-redesign-dec20/bedenim/index.html, tab "B · Addım-addım".
+// Jan 1 (Emin): the photo step is gone; the person adds their photos inside Gemini. Three steps:
+//   1/3 AI ilə şəklin    the prompt (EN / AZ): "Copy and open Gemini" (hero), Copy only, ChatGPT
+//   2/3 Nəticəni yüklə   pick the two AI pictures (front, back) from Photos
+//   3/3 Hazırdır         preview on the muscle map, "Məşq yoldaşında göstər", save
+// Paya never takes or sends the person's own photos. The saved picture is the one from step 2,
+// after BodyPictureStore cuts it out and fits it to the muscle map's frame.
 
 /// Every visible word of the feature (EN, AZ, TR, RU).
 enum BodyPictureText {
@@ -20,13 +19,17 @@ enum BodyPictureText {
 
     static var myPicture: String { DeepL10n.t("My body picture", az: "Bədən şəklim", tr: "Vücut fotoğrafım", ru: "Моё фото тела") }
     static var addOwn: String { DeepL10n.t("Add your picture", az: "Öz şəklini qoy", tr: "Kendi fotoğrafını ekle", ru: "Добавь своё фото") }
-    static var takePhoto: String { DeepL10n.t("Take a photo", az: "Şəkil çək", tr: "Fotoğraf çek", ru: "Сделай фото") }
     static var front: String { DeepL10n.t("Front", az: "Ön", tr: "Ön", ru: "Спереди") }
     static var back: String { DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади") }
     static var withAI: String { DeepL10n.t("Your picture with AI", az: "AI ilə şəklin", tr: "AI ile fotoğrafın", ru: "Твоё фото с ИИ") }
     static var copyPrompt: String { DeepL10n.t("Copy prompt", az: "Mətni kopyala", tr: "Mətni kopyala", ru: "Скопировать промпт") }
     static var copied: String { DeepL10n.t("Copied", az: "Kopyalandı", tr: "Kopyalandı", ru: "Скопировано") }
-    static var sendBoth: String { DeepL10n.t("Send photos + prompt", az: "Şəkil və mətni göndər", tr: "Fotoğrafları ve promptu gönder", ru: "Отправить фото и промпт") }
+    static var copyOpenGemini: String { DeepL10n.t("Copy and open Gemini", az: "Kopyala və Gemini-ni aç", tr: "Copy and open Gemini", ru: "Copy and open Gemini") }
+    static var copyOnly: String { DeepL10n.t("Copy only", az: "Ancaq kopyala", tr: "Copy only", ru: "Copy only") }
+    static var inGemini: String { DeepL10n.t("In Gemini: add a front and a back photo, paste, then save both pictures",
+                                             az: "Gemini-də: öndən və arxadan şəklini əlavə et, mətni yapışdır, sonra hər iki şəkli saxla",
+                                             tr: "In Gemini: add a front and a back photo, paste, then save both pictures",
+                                             ru: "In Gemini: add a front and a back photo, paste, then save both pictures") }
     static var upload: String { DeepL10n.t("Upload the result", az: "Nəticəni yüklə", tr: "Sonucu yükle", ru: "Загрузи результат") }
     static var ready: String { DeepL10n.t("Ready", az: "Hazırdır", tr: "Hazır", ru: "Готово") }
     static var showInDuo: String { DeepL10n.t("Show in Gym Duo", az: "Məşq yoldaşında göstər", tr: "Gym Duo'da göster", ru: "Показывать в Gym Duo") }
@@ -34,14 +37,10 @@ enum BodyPictureText {
     static var change: String { DeepL10n.t("Change", az: "Dəyiş", tr: "Değiştir", ru: "Изменить") }
     static var delete: String { DeepL10n.t("Delete", az: "Sil", tr: "Sil", ru: "Удалить") }
     static var deleteQuestion: String { DeepL10n.t("Delete your body picture?", az: "Bədən şəklin silinsin?", tr: "Vücut fotoğrafın silinsin mi?", ru: "Удалить фото тела?") }
-    static var camera: String { DeepL10n.t("Camera", az: "Kamera", tr: "Kamera", ru: "Камера") }
-    static var photos: String { DeepL10n.t("Photos", az: "Şəkillər", tr: "Fotoğraflar", ru: "Фото") }
     static var next: String { DeepL10n.t("Next", az: "Növbəti", tr: "İleri", ru: "Далее") }
     static var goBack: String { DeepL10n.t("Back", az: "Geri", tr: "Geri", ru: "Назад") }
     static var close: String { DeepL10n.t("Close", az: "Bağla", tr: "Kapat", ru: "Закрыть") }
     static var cancel: String { DeepL10n.t("Cancel", az: "Ləğv et", tr: "Vazgeç", ru: "Отмена") }
-    static var standStraight: String { DeepL10n.t("Stand straight, arms a little apart", az: "Düz dur, qollar bir az aralı", tr: "Dik dur, kollar biraz açık", ru: "Стой прямо, руки чуть в стороны") }
-    static var saveToPhotos: String { DeepL10n.t("Save the result to Photos", az: "Nəticəni Şəkillərə saxla", tr: "Sonucu Fotoğraflar'a kaydet", ru: "Сохрани результат в Фото") }
     static var onlyThisPhone: String { DeepL10n.t("Stored only on this phone", az: "Ancaq bu telefonda saxlanır", tr: "Yalnızca bu telefonda saklanır", ru: "Хранится только на этом телефоне") }
     static var didNotWork: String { DeepL10n.t("This picture didn't work. Pick another.", az: "Bu şəkil alınmadı. Başqasını seç.", tr: "Bu fotoğraf olmadı. Başka birini seç.", ru: "Это фото не подошло. Выбери другое.") }
 
@@ -68,35 +67,25 @@ Hər iki şəklin ölçüsü, pozası və kadrı tam eyni olsun.
 """
 }
 
-/// One of the step-1 photos as a JPEG file for the share sheet (Gemini / ChatGPT read it as a picture).
-nonisolated struct BodyShotJPEG: Transferable {
-    let data: Data
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .jpeg) { shot in shot.data }
-    }
-}
-
 struct BodyPictureWizard: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
     private enum Slot: Int, Identifiable {
-        case shotFront, shotBack, resultFront, resultBack
+        case resultFront, resultBack
         var id: Int { rawValue }
-        var isFront: Bool { self == .shotFront || self == .resultFront }
-        var isResult: Bool { self == .resultFront || self == .resultBack }
+        var isFront: Bool { self == .resultFront }
     }
 
     @State private var step = 1
     /// What each slot shows.
     @State private var images: [Slot: UIImage] = [:]
-    /// Step 1: upright JPEG for sharing. Step 3: the picked file as it came.
+    /// The picked AI picture as it came (PNG may carry transparency).
     @State private var files: [Slot: Data] = [:]
 
     @State private var pickerTarget: Slot?
     @State private var pickerItem: PhotosPickerItem?
     @State private var showPicker = false
-    @State private var cameraTarget: Slot?
 
     @State private var promptInAZ = BodyPictureText.isAZ
     @State private var copied = false
@@ -109,7 +98,6 @@ struct BodyPictureWizard: View {
     @State private var saving = false
     @State private var showInDuo = BodyPictureStore.shared.useInGymDuo
 
-    private var cameraAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
     private var prompt: String { promptInAZ ? BodyPictureText.promptAZ : BodyPictureText.promptEN }
 
     var body: some View {
@@ -128,20 +116,13 @@ struct BodyPictureWizard: View {
         .interactiveDismissDisabled(saving)
         .photosPicker(isPresented: $showPicker, selection: $pickerItem, matching: .images)
         .onChange(of: pickerItem) { _, item in loadPicked(item) }
-        .fullScreenCover(item: $cameraTarget) { slot in
-            FoodPhotoPicker(onCaptured: { img in
-                cameraTarget = nil
-                if let d = img.jpegData(compressionQuality: 0.9) { Task { await assign(d, to: slot) } }
-            }, onCancel: { cameraTarget = nil })
-            .ignoresSafeArea()
-        }
     }
 
     // MARK: Header / footer
 
     private var header: some View {
         ZStack {
-            Text(verbatim: "\(step) / 4")
+            Text(verbatim: "\(step) / 3")
                 .font(.pulse(size: 15, weight: .semibold)).monospacedDigit()
                 .foregroundColor(Pulse.textSecondary)
             HStack {
@@ -177,9 +158,8 @@ struct BodyPictureWizard: View {
 
     private var canGoOn: Bool {
         switch step {
-        case 1: return files[.shotFront] != nil && files[.shotBack] != nil
-        case 2: return true
-        case 3: return files[.resultFront] != nil && files[.resultBack] != nil
+        case 1: return true
+        case 2: return files[.resultFront] != nil && files[.resultBack] != nil
         default: return preparedFront != nil && preparedBack != nil && !saving
         }
     }
@@ -187,17 +167,17 @@ struct BodyPictureWizard: View {
     private var footer: some View {
         Button(action: primaryAction) {
             ZStack {
-                if step == 4 && (saving || preparing) {
+                if step == 3 && (saving || preparing) {
                     ProgressView().tint(Pulse.onFill)
                 } else {
-                    Text(verbatim: step == 4 ? BodyPictureText.save : BodyPictureText.next)
+                    Text(verbatim: step == 3 ? BodyPictureText.save : BodyPictureText.next)
                 }
             }
             .font(.pulse(size: 17, weight: .bold))
-            .foregroundColor(Pulse.onFill)
+            .foregroundColor(footerIsSoft ? Pulse.energy : Pulse.onFill)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(canGoOn ? Pulse.energy : Pulse.energy.opacity(0.35)))
+                .fill(footerIsSoft ? Pulse.energy.opacity(0.14) : (canGoOn ? Pulse.energy : Pulse.energy.opacity(0.35))))
         }
         .buttonStyle(PulsePrimaryPress())
         .disabled(!canGoOn)
@@ -206,12 +186,15 @@ struct BodyPictureWizard: View {
         .padding(.top, 4)
     }
 
+    /// Step 1 has its own hero ("Copy and open Gemini"), so Next stays quiet until the prompt is copied.
+    private var footerIsSoft: Bool { step == 1 && !copied }
+
     private func primaryAction() {
         guard canGoOn else { return }
         Haptics.select()
-        if step < 4 {
+        if step < 3 {
             withAnimation(.easeInOut(duration: 0.2)) { step += 1 }
-            if step == 4, preparedFront == nil { prepare() }
+            if step == 3, preparedFront == nil { prepare() }
         } else {
             save()
         }
@@ -222,9 +205,8 @@ struct BodyPictureWizard: View {
     @ViewBuilder
     private var content: some View {
         switch step {
-        case 1: stepTake
-        case 2: stepPrompt
-        case 3: stepUpload
+        case 1: stepPrompt
+        case 2: stepUpload
         default: stepReady
         }
     }
@@ -245,30 +227,7 @@ struct BodyPictureWizard: View {
             .frame(maxWidth: .infinity)
     }
 
-    // 1/4 Şəkil çək
-    private var stepTake: some View {
-        VStack(spacing: 18) {
-            title(BodyPictureText.takePhoto)
-            HStack(spacing: 14) {
-                takeSlot(.shotFront)
-                takeSlot(.shotBack)
-            }
-            line(BodyPictureText.standStraight)
-        }
-    }
-
-    private func takeSlot(_ slot: Slot) -> some View {
-        Menu {
-            if cameraAvailable {
-                Button { cameraTarget = slot } label: { Label(BodyPictureText.camera, systemImage: "camera") }
-            }
-            Button { openPhotos(for: slot) } label: { Label(BodyPictureText.photos, systemImage: "photo.on.rectangle") }
-        } label: {
-            slotView(slot)
-        }
-    }
-
-    // 2/4 AI ilə şəklin
+    // 1/3 AI ilə şəklin (the person adds their own photos inside Gemini)
     private var stepPrompt: some View {
         VStack(spacing: 14) {
             HStack(alignment: .bottom) {
@@ -294,52 +253,41 @@ struct BodyPictureWizard: View {
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5))
 
             Button {
-                UIPasteboard.general.string = prompt
-                Haptics.success()
-                copied = true
+                copyPrompt()
+                if let u = URL(string: "https://gemini.google.com/app") { openURL(u) }
             } label: {
-                Label(copied ? BodyPictureText.copied : BodyPictureText.copyPrompt,
-                      systemImage: copied ? "checkmark" : "doc.on.doc")
-                    .font(.pulse(size: 16, weight: .bold))
-                    .foregroundColor(Pulse.energy)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Pulse.energy.opacity(0.14)))
+                Label(BodyPictureText.copyOpenGemini, systemImage: "sparkles")
+                    .font(.pulse(size: 17, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Pulse.energy))
             }
-            .buttonStyle(PulsePress())
+            .buttonStyle(PulsePrimaryPress())
             .onChange(of: promptInAZ) { _, _ in copied = false }
 
-            ShareLink(items: sharedShots, subject: Text(verbatim: "Paya"), message: Text(verbatim: prompt),
-                      preview: { shot in
-                          SharePreview(BodyPictureText.takePhoto, image: Image(uiImage: UIImage(data: shot.data) ?? UIImage()))
-                      }) {
-                Label(BodyPictureText.sendBoth, systemImage: "square.and.arrow.up")
-                    .font(.pulse(size: 15, weight: .semibold))
-                    .foregroundColor(Pulse.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Pulse.surfaceFallback))
-            }
-            .buttonStyle(PulsePress())
-
             HStack(spacing: 10) {
-                appChip("Gemini", url: "https://gemini.google.com/app")
-                appChip("ChatGPT", url: "https://chatgpt.com")
+                chip(copied ? BodyPictureText.copied : BodyPictureText.copyOnly,
+                     icon: copied ? "checkmark" : "doc.on.doc", action: copyPrompt)
+                chip("ChatGPT", icon: "arrow.up.right") {
+                    if let u = URL(string: "https://chatgpt.com") { openURL(u) }
+                }
                 Spacer(minLength: 0)
             }
-            line(BodyPictureText.saveToPhotos)
+            line(BodyPictureText.inGemini)
         }
     }
 
-    private var sharedShots: [BodyShotJPEG] {
-        [files[.shotFront], files[.shotBack]].compactMap { $0 }.map { BodyShotJPEG(data: $0) }
+    private func copyPrompt() {
+        UIPasteboard.general.string = prompt
+        Haptics.success()
+        copied = true
     }
 
-    private func appChip(_ name: String, url: String) -> some View {
-        Button {
-            if let u = URL(string: url) { openURL(u) }
-        } label: {
+    private func chip(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             HStack(spacing: 5) {
-                Text(verbatim: name)
-                Image(systemName: "arrow.up.right").font(.pulse(size: 11, weight: .bold))
+                Text(verbatim: title)
+                Image(systemName: icon).font(.pulse(size: 11, weight: .bold))
             }
             .font(.pulse(size: 14, weight: .semibold))
             .foregroundColor(Pulse.textPrimary)
@@ -352,7 +300,7 @@ struct BodyPictureWizard: View {
         .buttonStyle(.plain)
     }
 
-    // 3/4 Nəticəni yüklə
+    // 2/3 Nəticəni yüklə
     private var stepUpload: some View {
         VStack(spacing: 18) {
             title(BodyPictureText.upload)
@@ -363,7 +311,7 @@ struct BodyPictureWizard: View {
         }
     }
 
-    // 4/4 Hazırdır
+    // 3/3 Hazırdır
     private var stepReady: some View {
         VStack(spacing: 18) {
             title(BodyPictureText.ready)
@@ -435,7 +383,7 @@ struct BodyPictureWizard: View {
             }
             .overlay {
                 if picture == nil {
-                    Image(systemName: slot.isResult ? "photo.badge.plus" : "camera.fill")
+                    Image(systemName: "photo.badge.plus")
                         .font(.pulse(size: 22, weight: .semibold))
                         .foregroundColor(Pulse.textSecondary)
                 }
@@ -473,11 +421,9 @@ struct BodyPictureWizard: View {
         let jpeg = await Task.detached(priority: .userInitiated) { BodyPictureProcessor.jpeg(data) }.value
         guard let jpeg, let img = UIImage(data: jpeg) else { return }
         images[slot] = img
-        // Step 1 photos are shared as upright JPEGs; step 3 results keep the original file (PNG may carry transparency).
-        files[slot] = slot.isResult ? data : jpeg
-        if slot.isResult {
-            preparedFront = nil; preparedBack = nil; previewFront = nil; failed = false
-        }
+        // Keep the original file (PNG may carry transparency); the JPEG is only for the preview.
+        files[slot] = data
+        preparedFront = nil; preparedBack = nil; previewFront = nil; failed = false
     }
 
     // MARK: Save
