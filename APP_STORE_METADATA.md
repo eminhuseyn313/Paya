@@ -6,15 +6,15 @@ Everything you need to fill in App Store Connect for submission.
 
 ## App Information
 
-- **App Name:** Paya
-- **Subtitle:** Training, nutrition & health
+- **App Name:** Paya: Workout & Health Tracker  (30 characters; the words help search. If App Store Connect already holds the name "Paya", change it in App Information.)
+- **Subtitle:** Training, nutrition & recovery  (30 characters)
 - **Bundle ID:** Paya.Paya
 - **SKU:** paya-fitness-2026
 - **Primary Language:** English (U.S.)
 - **Category:** Health & Fitness
 - **Secondary Category:** Lifestyle
-- **Content Rights:** Does not contain third-party content that requires rights
-- **Age Rating:** 4+ (no objectionable content)
+- **Content Rights:** Yes, it contains third-party content, and I have the rights. (Exercise photos come from Wikimedia Commons under CC licenses, credited in the app; the free-exercise-db pictures are public domain. Check the license of the talktofit 3D exercise clips before you tick this.)
+- **Age Rating:** answer the questionnaire in the Age Rating section below
 
 ---
 
@@ -34,8 +34,10 @@ Everything you need to fill in App Store Connect for submission.
 
 ## Version Information
 
-- **Marketing Version:** 1.0.0
-- **Build Number:** 1
+- **Version:** 1.0
+- **Build:** pick the newest TestFlight build (the one made on Jan 1, 2027 or later). Older builds lack the go-live fixes.
+- **Copyright:** 2027 Emin Huseynzade
+- **Export compliance:** nothing to answer. The app already says it uses only standard encryption (ITSAppUsesNonExemptEncryption = NO).
 
 ---
 
@@ -47,7 +49,7 @@ Paya brings your training, nutrition and recovery into one calm place — and it
 
 TRAIN
 • Log sets, reps and weight with a fast, gym-friendly screen and a smart rest timer
-• Customizable A/B/C programs, exercise library with muscle-map illustrations
+• Your own training programs and an exercise library with muscle-map pictures
 • Progressive overload suggestions in real gym increments (2.5 / 5 kg)
 • Volume, personal records and history at a glance
 • Apple Watch companion: log sets from your wrist, live heart rate
@@ -84,15 +86,17 @@ Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy.html
 **Keywords (100 chars max, comma-separated):**
 
 ```
-fitness,workout,tracker,nutrition,calories,protein,health,gym,training,weightlifting,recovery,AI
+gym,fitness,strength,weightlifting,macros,calories,protein,readiness,HRV,sleep,log,planner,AI,watch
 ```
+
+(Words already in the name and subtitle are indexed by Apple, so they are not repeated here.)
 
 ---
 
 **Promotional Text (170 chars, can be updated without review):**
 
 ```
-Train, eat and recover with one app. Log workouts fast, track macros, and see a readiness score built from your Apple Watch data. Free to start. Optional Paya Pro for the AI coach and deep analytics.
+Log workouts fast, track macros and see a readiness score from your Apple Watch data. Free to start, with optional Paya Pro for the AI coach.
 ```
 
 ---
@@ -115,7 +119,7 @@ Welcome to Paya!
 
 **Sign-in required:** Yes (optional account). The app is fully usable without an account via "Continue without an account"; an account enables cloud backup/restore.
 
-**Demo account** (create it first — see docs/release-review/DEMO_ACCOUNT.md):
+**Demo account** (make it first: in the app, tap sign up with email, use a mailbox you own, confirm it from the email, finish onboarding and log one workout so the reviewer sees data):
 - Username: `review@<your-domain>`  ← replace
 - Password: `<generated password>`  ← replace
 
@@ -126,7 +130,7 @@ Paya is a fitness, nutrition and wellness tracker. It is not a medical device.
 
 1. ACCOUNT: Use the demo account above, or tap "Try it without an account" on the first screen. Sign in with Apple is also offered. Delete Account is in Settings → Account (permanent; removes cloud data).
 
-2. HEALTHKIT: Reads sleep, steps, heart rate, HRV, resting HR, respiratory rate, blood oxygen, wrist temperature and weight to compute a readiness score and trends. Writes body weight and workouts. Background delivery is used only for step-milestone notifications. The app works without Health access (manual logging).
+2. HEALTHKIT: Reads sleep, steps, active energy, heart rate, HRV, resting HR, respiratory rate, blood oxygen, VO2 max, wrist temperature, weight, body fat, blood glucose, menstrual flow and mindful minutes to compute a readiness score and trends. Writes body weight and workouts. Background delivery is used only for step-milestone notifications. The app works without Health access (manual logging).
 
 3. IN-APP PURCHASES: Auto-renewing subscriptions Paya Pro Yearly (com.paya.pro.yearly, 7-day free trial) and Paya Pro Monthly (com.paya.pro.monthly) in the group "Paya Pro", plus a non-consumable Paya Pro Lifetime (com.paya.pro.lifetime). Free tier includes full workout and nutrition tracking and 5 AI coach messages a month. Paywall: Settings > Paya Pro > Upgrade to Paya Pro. "Restore purchases", Terms and Privacy are on the paywall; Restore and Manage subscription are also in Settings > Paya Pro. Use a sandbox account to test.
 
@@ -172,26 +176,42 @@ Audio is NOT collected in this version: voice logging uses Apple speech recognit
 
 ## Screenshots Needed
 
-Prepare screenshots for:
-- **iPhone 6.9"** (iPhone 16 Pro Max) — required
-- **iPhone 6.7"** (iPhone 15 Plus) — required  
-- **iPhone 6.5"** (iPhone 11 Pro Max) — optional but recommended
-- **iPad 13"** — if supporting iPad
+Paya is iPhone only, so no iPad screenshots.
 
-**Recommended screenshot flow (5-8 screens):**
-1. Dashboard / Home — readiness score + daily summary
-2. Training session — active workout with rest timer
-3. Nutrition tracking — meal logging with macros
-4. Health overview — sleep, steps, HR charts
-5. Progress — body weight chart + strength gains
-6. AI coaching insight (Pro badge)
-7. Paywall / Pro features overview
+- **iPhone 6.9"**: 1320 × 2868 (or 1290 × 2796). Required. Apple shrinks these for smaller iPhones.
+- **Apple Watch**: 422 × 514. Required because the app has a Watch app.
+- 3 to 10 per size. Make them with "7 Make App Store Images" (style A, AZ + EN) from fresh screenshots of the new build.
+
+Order (first 3 matter most, they show in search):
+1. Home: readiness score with its reason
+2. Workout: logging a set with the rest timer
+3. Nutrition: a day's meals and macros
+4. Recovery: sleep, heart rate and HRV
+5. Progress: body weight and strength records
+6. Gym Duo: training with a friend
+7. Paya Pro: what Pro adds (real prices)
+
+Also needed: one paywall screenshot per in-app purchase, for the review (App Store Connect → each product → Review Information).
+
+---
+
+## Age Rating (App Store Connect questionnaire)
+
+- Violence, sexual content, nudity, profanity, horror, gambling, alcohol/tobacco/drugs: None
+- Medical or treatment information: Infrequent/Mild (health scores and symptom logging, labelled as not medical advice)
+- Unrestricted web access: No
+- User-generated content: Yes (Gym Duo and challenges: display name, optional photo and shared activity; block and report are in the app)
+- Messaging or chat: No
+- Advertising: No
+- Age assurance / parental controls: No
+
+Apple works out the rating from these answers. It may be higher than 4+ because of user-generated content, which is fine.
 
 ---
 
 ## URLs Required
 
-Host the `website/` folder (see docs/release-review/HOSTING.md) and use:
+These pages are served by GitHub Pages from the `docs/` folder on the `main` branch. The Dec 31 privacy and terms updates are on the work branch and go live once they are on `main`:
 
 | Field | URL |
 |-------|-----|
