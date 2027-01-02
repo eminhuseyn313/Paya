@@ -8,7 +8,7 @@ import SwiftData
 //   -PayaUITest            test mode: its own database file, no Apple Health prompt
 //   -PayaUITestReset       start from a fresh install (settings and test database wiped)
 //   -PayaUITestHealth      fake Apple Health: last night from an Apple Watch (7 h 11 m) and steps
-//   -PayaUITestSeed        4 past weeks with 3 gym days each, plus 1 this week (week streak checks)
+//   -PayaUITestSeed        4 past weeks with 5 gym days each (Mon to Fri), plus 1 this week (week streak checks)
 //   env PAYA_UITEST_FITBIT_SYNC_AFTER=<seconds>: a Fitbit band "syncs" a fuller night (7 h 55 m) that
 //        many seconds after launch, through the same refresh path a real Health change takes.
 enum UITestMode {
@@ -46,7 +46,8 @@ enum UITestMode {
         let monday = GymWeek.start()
         let pid = ActiveProfile.id
         var days: [Date] = []
-        for w in 1...4 { for d in [0, 2, 4] { days.append(cal.date(byAdding: .day, value: -7 * w + d, to: monday) ?? monday) } }
+        // Mon to Fri: 5 gym days a week meets any plan of up to 5 days, so a 0 flame is never the seed's fault.
+        for w in 1...4 { for d in [0, 1, 2, 3, 4] { days.append(cal.date(byAdding: .day, value: -7 * w + d, to: monday) ?? monday) } }
         days.append(monday)
         for day in days {
             let s = TrainingSession(sessionType: "Strength", date: day.addingTimeInterval(18 * 3600),

@@ -10,7 +10,7 @@ Emin: "Can we expand the testing and can we build the logic that you can do manu
   pop-up, and fake Apple Health data (Paya/UITestFakeHealth.swift): a 7 h 11 min Apple Watch night, 7,000 steps,
   heart rate, HRV and weight for 30 days. `PAYA_UITEST_FITBIT_SYNC_AFTER=45` makes a Fitbit band "sync" a
   7 h 55 min night 45 s after launch, through the same refresh a real Health change takes.
-- `-PayaUITestSeed` adds 13 finished workouts (3 a week for 4 weeks, 1 this week) for the week flame checks.
+- `-PayaUITestSeed` adds 21 finished workouts (Mon to Fri for 4 weeks, 1 this week) for the week flame checks.
 
 ## The 9 phone checks, automated
 | # | Phone check | Test | What the simulator proves |
@@ -41,14 +41,17 @@ Emin: "Can we expand the testing and can we build the logic that you can do manu
    fine-grained token for eminhuseyn313/Paya only, permission Contents: read and write. Emin makes and pastes it
    himself; Claude never sees it. Then each run pushes its pictures to the branch `ui-test-shots`
    (newest 6 runs kept; that branch never starts a build).
-4. Cost: about 10 min to build plus about 15 to 20 min of tests, so roughly 0.5 compute hours a run.
+4. Cost: run 1017 (Jan 2) took 16 min in all, build included, so about 0.27 compute hours a run.
 
 ## Reading the result
 - `ui-test-shots/runs/<run>/index.md`: pass or fail per test with the failure text, then the picture list.
 - `python3 tools/ui_shots/compare.py <older run> <newer run>`: snapshot comparison. It says how much of each
   screen changed and saves old | new | red-marked pictures for screens that moved more than 0.5%.
 
-## Honest status
-Written without a Mac: not compiled, never run. Syntax checked with the Swift 6.2 parser; the project file was
-checked for broken links. The first cloud run will show which labels need fixing (expect a few), and the tests
-will then be adjusted. The TestFlight archive does not build the test target, so this cannot break a build.
+## Status
+- Jan 2, run 1017 (manual, iPhone 17 Pro simulator, iOS 27.3): built with 0 errors; 8 of 9 tests passed, including
+  the Fitbit sync update (7 h 11 to 7 h 55 with no tap) and the every-screen pass (5 min 33 s, no crash).
+  test05 failed: the Home flame read "0 week streak" the moment it appeared. The test now waits up to 20 s for the
+  loaded number and the seed has 5 gym days a week; a 0 that stays would be a real bug.
+- Workflow "Paya UI Tests": manual start only, so pushes never trigger it. PAYA_SHOTS_TOKEN is set (secret).
+- The TestFlight archive does not build the test target, so the tests cannot break a build.

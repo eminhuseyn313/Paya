@@ -1446,4 +1446,4 @@ Findings + verdict in the QA report (Go-live sections). Verdict: not ready yet.
 - Test mode -PayaUITest (own database, English, fake Apple Health with a Watch night and a Fitbit sync, seeded workouts). Off for everyone else. CODED.
 - Cloud read-back: ci_post_xcodebuild.sh exports screenshots after a test run and, with Emin's secret PAYA_SHOTS_TOKEN, pushes them to branch ui-test-shots. tools/ui_shots/compare.py compares two runs. CODED, checked locally on made-up pictures.
 - New Linux logic tests: gym_logic_test (Tidy my days, Gym Brain statistics, 28 checks), health_logic_test +5 (fake Health numbers). PASS.
-- Waiting on Emin: make the manual "Paya UI Tests" workflow and say go for the first run (about 0.5 cloud hours). Details in docs/UI_TESTS.md.
+- Jan 2 (Emin "Set it up and run"): workflow "Paya UI Tests" made (manual start only, iPhone 17 Pro simulator). Run 1017: 0 build errors, 8 of 9 passed, 16 min. test05 flame read 0 on first paint; test now waits for the loaded number. Emin added PAYA_SHOTS_TOKEN. Next run waits for his go.

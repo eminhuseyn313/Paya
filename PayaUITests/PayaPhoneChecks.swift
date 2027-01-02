@@ -69,15 +69,19 @@ final class PayaPhoneChecks: PayaUITestCase {
     func test05_StreakSameOnHomeAndProgress() {
         var app = launch(seed: true)
         passSignInAndSetup(app)
-        app.terminate()                                   // start again so every screen reads the 13 seeded workouts
+        app.terminate()                                   // start again so every screen reads the 21 seeded workouts
         app = launch(reset: false, seed: true)
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
         let pred = NSPredicate(format: "label CONTAINS[c] %@", "week streak")
         let homeFlame = app.descendants(matching: .any).matching(pred).firstMatch
         XCTAssertTrue(homeFlame.waitForExistence(timeout: 15), "No week flame on Home")
-        let homeLabel = homeFlame.exists ? homeFlame.label : ""
-        shot(app, "Home flame \(homeLabel)")
-        XCTAssertFalse(homeLabel.hasPrefix("0 "), "Home flame shows 0 with 4 full weeks logged")
+        // Run 1017: the flame read 0 the moment it appeared. Home fills it in after loading, so wait up to
+        // 20 s for the real number before judging it. A 0 that stays is a real bug and fails below.
+        var homeLabel = homeFlame.exists ? homeFlame.label : ""
+        var waited = 0
+        while homeLabel.hasPrefix("0 ") && waited < 20 { sleep(1); waited += 1; homeLabel = homeFlame.label }
+        shot(app, "Home flame \(homeLabel) after \(waited)s")
+        XCTAssertFalse(homeLabel.hasPrefix("0 "), "Home flame still shows 0 after 20 s with 4 full weeks logged")
         openTab(app, "Progress")
         shot(app, "Progress")
         let progFlame = app.descendants(matching: .any).matching(pred).firstMatch
