@@ -71,3 +71,10 @@ Emin: "I don't want this experience any crash in my app anymore." Each test fail
 - 19 Rotate every tab.
 - 20 No Health permission: every tab and a logged set.
 Test switches: PAYA_UITEST_OPEN=library, PAYA_UITEST_LOCKTAPS=N, PAYA_UITEST_LOCKTAPS_AFTER=seconds.
+- 21 Share "All cards": every preview must be drawn, not grey (expert review Jan 2). Expected to fail until the share screen draws all cards; the design waits on Emin's picks.
+
+## Known share-number issues (preflight 2d warnings, from the Jan 2 expert review)
+- Share numbers use .formatted() (phone region), not the app language, for thousands separators.
+- Share duration comes from whole saved minutes unless a Watch workout matched (TrainingSession keeps minutes only).
+- Lift comparisons under 10 show a decimal count ("2.3 tractors").
+These stay as warnings until Emin picks the share design; then each becomes a failing check and gets fixed.

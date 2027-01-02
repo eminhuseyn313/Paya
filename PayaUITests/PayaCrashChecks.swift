@@ -155,4 +155,30 @@ final class PayaCrashChecks: PayaUITestCase {
         shot(app, "Set logged with no permissions")
         assertStillRunning(app, after: "a set with no permissions")
     }
+
+    // 21. Jan 2 expert review: in "All cards" every share card must show its picture, not a grey box.
+    // Known to fail today: the screen draws only the current card and its two neighbours (share design waits on Emin).
+    @MainActor
+    func test21_ShareAllCardsShowPictures() {
+        let app = launch()
+        passSignInAndSetup(app)
+        guard startWorkout(app) else { return }
+        for _ in 0..<3 { _ = logOneSet(app) }
+        guard tap(app, anyElement(app, containing: ["Finish workout", "Finish"])) else { shot(app, "No finish"); return }
+        tap(app, anyElement(app, containing: ["Finish", "Save", "Done"]), timeout: 3)
+        guard tap(app, anyElement(app, containing: ["Share workout", "Share"]), timeout: 10) else { shot(app, "No share button"); return }
+        sleep(3)
+        guard tap(app, app.buttons["All cards"], timeout: 8) else { shot(app, "No All cards button"); return }
+        sleep(6)   // give every picture time to draw
+        shot(app, "All cards")
+        assertStillRunning(app, after: "opening All cards")
+        var empty = app.descendants(matching: .any).matching(identifier: "share.thumb.empty").count
+        for _ in 0..<4 {
+            app.swipeUp(); sleep(2)
+            empty += app.descendants(matching: .any).matching(identifier: "share.thumb.empty").count
+        }
+        let ready = app.descendants(matching: .any).matching(identifier: "share.thumb.ready").count
+        shot(app, "All cards after scrolling")
+        XCTAssertEqual(empty, 0, "All cards: \(empty) grey previews seen while scrolling (\(ready) drawn on the last screen)")
+    }
 }

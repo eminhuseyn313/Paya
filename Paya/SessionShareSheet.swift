@@ -213,10 +213,13 @@ struct SessionShareSheet: View {
                                 Group {
                                     if let img = image(for: p) {
                                         Image(uiImage: img).resizable().scaledToFit()
+                                            .accessibilityIdentifier("share.thumb.ready")   // Jan 2: UI test id only
                                     } else {
                                         RoundedRectangle(cornerRadius: 10).fill(Pulse.surfaceFallback)
                                             .aspectRatio(0.5625, contentMode: .fit)
                                             .overlay(Image(systemName: "photo").foregroundColor(Pulse.textTertiary))
+                                            .accessibilityElement()
+                                            .accessibilityIdentifier("share.thumb.empty")   // Jan 2: UI test id only
                                     }
                                 }
                                 .clipShape(RoundedRectangle(cornerRadius: 10))

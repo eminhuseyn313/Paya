@@ -278,10 +278,13 @@ struct ShareCardGallery: View {
                                 Group {
                                     if let img = cache[s.id] {
                                         Image(uiImage: img).resizable().scaledToFit()
+                                            .accessibilityIdentifier("share.thumb.ready")   // Jan 2: UI test id only
                                     } else {
                                         RoundedRectangle(cornerRadius: 10).fill(Pulse.surfaceFallback)
                                             .aspectRatio(0.5625, contentMode: .fit)
                                             .onAppear { renderThumb(s) }
+                                            .accessibilityElement()
+                                            .accessibilityIdentifier("share.thumb.empty")   // Jan 2: UI test id only
                                     }
                                 }
                                 .clipShape(RoundedRectangle(cornerRadius: 10))

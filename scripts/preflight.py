@@ -109,6 +109,22 @@ if re.search(r'(FamilyControls|ManagedSettings|DeviceActivity)\.framework', pbx)
 if 'PAYA_FAMILY_CONTROLS' in pbx and 'com.apple.developer.family-controls' not in ents.replace('com.apple.developer.family-controls intentionally', ''):
     fail("PAYA_FAMILY_CONTROLS is on but no entitlement file has com.apple.developer.family-controls")
 
+# 2d. Known open issues, reported as warnings until fixed (do not fail the push).
+# Jan 2 2027 expert review: share numbers. The share design waits on Emin's picks, so these stay listed here.
+print("2d. Known share-number issues (warnings)")
+warn = 0
+for f in sorted(glob.glob(os.path.join(ROOT, 'Paya/ShareCard*.swift'))):
+    for n, line in enumerate(open(f, encoding='utf-8', errors='ignore'), 1):
+        if '.formatted()' in line and 'preflight-ok' not in line:
+            warn += 1
+print(f"  ! {warn} share numbers use .formatted(): phone region separators, not the app language")
+ssd = open(os.path.join(ROOT, 'Paya/SessionSummaryData.swift'), encoding='utf-8').read()
+if 'durationMinutes * 60' in ssd:
+    print("  ! share duration comes from whole saved minutes (durationMinutes * 60): seconds are lost without a Watch workout")
+lec = open(os.path.join(ROOT, 'Paya/LiftEquivalentCard.swift'), encoding='utf-8').read()
+if 'num1(r.ratio)' in lec:
+    print("  ! lift comparisons under 10 show a decimal count (\"2.3 tractors\")")
+
 # 3. syntax of changed files
 print("3. Swift syntax of changed files")
 swiftc = os.environ.get('SWIFTC') or 'swiftc'
