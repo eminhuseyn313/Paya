@@ -59,7 +59,7 @@ struct WatchHomeView: View {
                         "\(wc.meds.filter(\.taken).count)/\(wc.meds.count)")
                 }
                 row(.water, "drop.fill", WatchPulse.hydration, SW.t("Water", "Su"))
-                row(.pain, "bandage.fill", WatchPulse.vitals, SW.t("Pain log", "Ağrı qeydi"))
+                row(.pain, "square.and.pencil", WatchPulse.vitals, SW.t("Quick log", "Tez qeyd"))   // Jan 2 2027: it opens weight and meals
                 row(.rings, "circle.circle", WatchPulse.ai, SW.t("Rings", "Halqalar"))
                 row(.tools, "square.grid.2x2.fill", WatchPulse.recovery, SW.t("Tools", "Alətlər"), "7")
             }

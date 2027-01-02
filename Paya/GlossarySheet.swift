@@ -48,7 +48,8 @@ struct GlossarySheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(GlossaryTerm.all) { t in
+                    // Jan 2 2027 (expert review): "Flare day" only for people with condition tracking on.
+                    ForEach(GlossaryTerm.all.filter { $0.id != "flare" || ConditionGate.isOnNow }) { t in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(Tr.t(t.term))
                                 .font(.pulse(size: 15, weight: .bold))

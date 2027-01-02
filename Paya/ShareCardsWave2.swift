@@ -144,7 +144,7 @@ enum ShareCardsWave2 {
     static func patchLines(_ d: ShareCardData) -> (new: [String], fixed: [String], issues: [String]) {
         var n: [String] = [], f: [String] = [], i: [String] = []
         if let p = d.prs.first { n.append(Tr.f("New personal best: %@", p.name)) }
-        if d.teaGlassesMonth > 0 { n.append(Tr.t("Çay tracking added")) }
+        if d.teaGlassesMonth > 0 { n.append(Tr.t("Tea tracking added")) }
         if d.weekProteinHitDays > 0 { f.append(Tr.f("Protein target met on %@ days", d.n("\(d.weekProteinHitDays)"))) }
         if d.weekStepDays.contains(where: { ($0 ?? 0) >= 8000 }) { f.append(Tr.t("Steps above 8,000 restored")) }
         if d.weekSessions >= 3 { f.append(Tr.t("Training streak stabilised")) }

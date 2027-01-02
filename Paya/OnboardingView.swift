@@ -33,7 +33,8 @@ struct OnboardingView: View {
     @State private var weightKg: Double = 75
     @State private var showOptionalProfileDetails: Bool = false
     @State private var hasRA: Bool = false
-    @State private var chronicCondition: ChronicCondition = .rheumatoidArthritis
+    // Jan 2 2027 (expert review): the picker started on Rheumatoid arthritis. Nothing is picked until the person picks.
+    @State private var chronicCondition: ChronicCondition? = nil
 
     // Goal
     @State private var goal: TrainingGoal = .stayFit
@@ -227,8 +228,9 @@ struct OnboardingView: View {
 
                     if hasRA {
                         Picker("Condition", selection: $chronicCondition) {
+                            Text(Tr.t("Choose…")).tag(ChronicCondition?.none)
                             ForEach(ChronicCondition.allCases) { condition in
-                                Text(condition.displayName).tag(condition)
+                                Text(condition.displayName).tag(ChronicCondition?.some(condition))
                             }
                         }
                         .payaCard(padding: 14)
@@ -1018,7 +1020,7 @@ struct OnboardingView: View {
         profile.bodyWeightGoalKg = weightKg
         profile.goal = goal
         profile.hasInflammatoryCondition = hasRA
-        profile.chronicCondition = chronicCondition
+        profile.chronicCondition = hasRA ? (chronicCondition ?? .other) : .other
         profile.preferredTrainingDaysPerWeek = daysPerWeek
         profile.experienceLevel = experience
         profile.equipmentAccess = equipment

@@ -189,7 +189,7 @@ struct BiologicalAgeCard: View {
         ))
 
         // RHR: lower = fitter. Norms: fit adult 55-65, average 65-75
-        let rhrExpected = 68.0
+        let rhrExpected = BioAgeNorms.rhrExpected(sexRaw: appState.profile.sexRaw)   // Jan 2 2027: women ~3 bpm higher
         let rhrDelta = (avgRHR - rhrExpected) / rhrExpected
         let rhrAgeImpact = rhrDelta * 8
         ageAdjustments.append(rhrAgeImpact)
@@ -238,8 +238,10 @@ struct BiologicalAgeCard: View {
 
         // VO2max: strongest mortality predictor (Nes 2011)
         if let vo2Data = vo2 {
-            // VO2max norms vary by age/sex. Rough: excellent for 30yo male = 48+
-            let vo2Expected = max(25, 52 - Double(chronAge) * 0.4)
+            // VO2max norms vary by age/sex. Rough: excellent for 30yo male = 48+.
+            // Jan 2 2027 (expert review): everyone was judged by the male norm. Women's norms sit about
+            // 15% lower (ACSM tables); with sex not set, the midpoint is used.
+            let vo2Expected = BioAgeNorms.vo2Expected(age: chronAge, sexRaw: appState.profile.sexRaw)
             let vo2Delta = (vo2Data.value - vo2Expected) / vo2Expected
             let vo2Impact = -vo2Delta * 15
             ageAdjustments.append(vo2Impact)
@@ -325,5 +327,25 @@ private struct BioAgeComponent: Identifiable {
         if impact < -0.5 { return Pulse.positive }
         if impact > 0.5 { return Pulse.warning }
         return .secondary
+    }
+}
+
+/// Jan 2 2027 (expert review): sex-aware norms for the biological age estimate (it used a male formula for everyone).
+nonisolated enum BioAgeNorms {
+    static func vo2Expected(age: Int, sexRaw: String) -> Double {
+        let male = max(25, 52 - Double(age) * 0.4)
+        switch sexRaw.lowercased() {
+        case "female": return max(21, male * 0.85)
+        case "male": return male
+        default: return max(23, male * 0.925)
+        }
+    }
+
+    static func rhrExpected(sexRaw: String) -> Double {
+        switch sexRaw.lowercased() {
+        case "female": return 71
+        case "male": return 68
+        default: return 69.5
+        }
     }
 }

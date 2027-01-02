@@ -21,6 +21,9 @@ enum RepTargetNormalization {
     static func normalizeIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: flagKey) else { return }
         UserDefaults.standard.set(true, forKey: flagKey)
+        // Jan 2 2027 (expert review, "Paya for everybody"): this was the owner's one-time change and it has
+        // already run on his phone (its flag is set there). On any other phone it only marks itself done.
+        guard OwnerOnlyFixes.mayRun else { return }
 
         let descriptor = FetchDescriptor<CustomSessionExercise>()
         let all = (try? context.fetch(descriptor)) ?? []

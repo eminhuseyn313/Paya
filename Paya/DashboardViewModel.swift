@@ -459,7 +459,7 @@ class DashboardViewModel {
 
         let sexWord = profile.sexRaw.lowercased() == "female" ? "woman" : "man"
         let personProfile = ProfileStore.current(context: context)
-        let conditionClause = (personProfile?.hasInflammatoryCondition == true)
+        let conditionClause = (personProfile?.hasInflammatoryCondition == true && ConditionGate.isOnNow)
             ? ", managing \(personProfile?.chronicCondition.promptClause ?? "a chronic condition"),"
             : ""
         let focusClause = (personProfile?.priorityMuscle).flatMap { $0 == .none ? nil : $0.displayName }
@@ -468,19 +468,20 @@ class DashboardViewModel {
         let system = """
         You are a personal coach reviewing a client's week. \
         They're a \(profile.age)-year-old \(sexWord)\(conditionClause) \
-        training \(personProfile?.preferredTrainingDaysPerWeek ?? 3)x/week for \(profile.goal.displayName.lowercased())\(focusClause). \
+        training \(max(1, TrainingDayStore.all(context: context).count))x/week for \(profile.goal.displayName.lowercased())\(focusClause). \
         Give one specific observation and one specific suggestion for next week. Direct tone. 3-4 sentences.
         """
 
-        let userMessage = """
-        This week:
-        - \(GymWeek.dayCount(weekSessions)) gym days completed this week of 3 planned
-        - \(flareDays) flare days
-        - Avg sleep: \(num1(avgSleep))h
-        - Avg joint pain: \(avgPain)/10
-
-        What's your take?
-        """
+        // Jan 2 2027 (expert review): the prompt always said "of 3 planned", "flare days" and "joint pain 0/10".
+        // It now uses their planned days, and the condition lines go only to people with condition tracking on.
+        let planned = max(1, TrainingDayStore.all(context: context).count)
+        var weekLines = ["- \(GymWeek.dayCount(weekSessions)) gym days completed this week of \(planned) planned",
+                         "- Avg sleep: \(num1(avgSleep))h"]
+        if ConditionGate.isOnNow {
+            weekLines.append("- \(flareDays) flare days")
+            weekLines.append("- Avg joint pain: \(avgPain)/10")
+        }
+        let userMessage = "This week:\n" + weekLines.joined(separator: "\n") + "\n\nWhat's your take?"
 
         weeklyInsight = await AIService.shared.generate(
             system: system,

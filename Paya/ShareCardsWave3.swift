@@ -9,7 +9,7 @@ enum ShareCardsWave3 {
     static var cards: [ShareCardSpec] { [
         ShareCardSpec(id: "22", name: Tr.t("Weekly report card"), wave: 3, needs: [.stats]) { s, d, _ in s == .a ? report22A(d) : report22B(d) },
         ShareCardSpec(id: "23", name: Tr.t("Sleep bank"), wave: 3, needs: [.stats]) { s, d, _ in s == .a ? bank23A(d) : bank23B(d) },
-        ShareCardSpec(id: "24", name: Tr.t("Çay counter"), wave: 3, needs: [.drinks]) { s, d, _ in s == .a ? cay24A(d) : cay24B(d) },
+        ShareCardSpec(id: "24", name: Tr.t("Tea counter"), wave: 3, needs: [.drinks]) { s, d, _ in s == .a ? cay24A(d) : cay24B(d) },
         ShareCardSpec(id: "25", name: Tr.t("Strength stock"), wave: 3, needs: [.workout]) { s, d, _ in s == .a ? stock25A(d) : stock25B(d) },
         ShareCardSpec(id: "26", name: Tr.t("Sleep forecast"), wave: 3, needs: [.sleep]) { s, d, _ in s == .a ? fore26A(d) : fore26B(d) },
         ShareCardSpec(id: "27", name: Tr.t("Sleep animal"), wave: 3, needs: [.sleep]) { s, d, _ in s == .a ? animal27A(d) : animal27B(d) },
@@ -121,7 +121,7 @@ enum ShareCardsWave3 {
     // MARK: 24 Cay counter
 
     static func cay24A(_ d: ShareCardData) -> AnyView {
-        scCard(Tr.t("Çay counter"), bg: scBG(Color(hex: "3B2314"))) {
+        scCard(Tr.t("Tea counter"), bg: scBG(Color(hex: "3B2314"))) {
             VStack(spacing: 14) {
                 Spacer()
                 Text(d.n("\(d.teaGlassesMonth)")).font(SC.big(88)).foregroundColor(Color(hex: "FFB347"))
@@ -135,7 +135,7 @@ enum ShareCardsWave3 {
         }
     }
     static func cay24B(_ d: ShareCardData) -> AnyView {
-        scCard(Tr.t("Çay counter"), dark: false, bg: scBG(Color(hex: "F2E3CF"))) {
+        scCard(Tr.t("Tea counter"), dark: false, bg: scBG(Color(hex: "F2E3CF"))) {
             VStack(spacing: 14) {
                 Spacer()
                 SCArt(name: "cay_teapot", fallback: "🫖", size: 190, glow: Color(hex: "B3541E"))

@@ -671,7 +671,7 @@ struct MedsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Text("MEDICATIONS")
+                Text(verbatim: SW.t("SUPPLEMENTS", "QİDA ƏLAVƏLƏRİ"))   // Jan 2 2027: same word as the row that opens it
                     .font(.pulse(size: 13, weight: .black, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)

@@ -20,7 +20,12 @@ enum WhatsNew {
         var tab: Int? = nil        // tab to open when "Show me" is tapped
     }
 
-    static let pages: [Page] = [
+    /// Jan 2 2027 (expert review): the Watch page showed to people without an Apple Watch.
+    @MainActor static var pages: [Page] {
+        allPages.filter { $0.icon != "applewatch" || WatchSessionManager.shared.isWatchPaired }
+    }
+
+    private static let allPages: [Page] = [
         Page(icon: "sparkles",
              title: Tr.t("AI check-up for your program"),
              text: Tr.t("Finds lifts ready for more weight and muscles that need more work."),

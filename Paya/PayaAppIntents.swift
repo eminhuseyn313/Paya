@@ -59,15 +59,30 @@ struct LogBodyWeightIntent: AppIntent {
     static var title: LocalizedStringResource = "Log Body Weight"
     static var description = IntentDescription("Log your current body weight in Paya.")
 
-    @Parameter(title: "Weight (kg)")
-    var weightKg: Double
+    // Jan 2 2027 (expert review): a plain number in kilograms saved "150" said in pounds as 150 kg, in Paya and
+    // Apple Health. A mass parameter lets Siri and Shortcuts take "150 pounds" or "70 kilos"; a bare number
+    // uses the unit picked in Paya.
+    @Parameter(title: "Weight")
+    var weight: Measurement<UnitMass>
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Log body weight of \(\.$weightKg)kg")
+        Summary("Log body weight of \(\.$weight)")
+    }
+
+    /// The pounds switch from the saved profile (the intent runs without the app's state).
+    private static var prefersLbs: Bool {
+        guard let data = UserDefaults.standard.data(forKey: "userProfile"),
+              let p = try? JSONDecoder().decode(UserProfile.self, from: data) else { return false }
+        return p.prefersLbs
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        let lbs = Self.prefersLbs
+        let weightKg = IntentWeight.kilograms(value: weight.value, unitSymbol: weight.unit.symbol, prefersLbs: lbs)
+        guard IntentWeight.isPlausibleKg(weightKg) else {
+            return .result(dialog: IntentDialog(stringLiteral: Tr.t("That weight looks wrong, so nothing was saved. Try again with the unit, like 150 pounds.")))
+        }
         let context = ModelContext(SharedModelContainer.shared)
         let log = BodyWeightLog(weightKg: weightKg)
         log.profileId = ActiveProfile.id
@@ -77,7 +92,8 @@ struct LogBodyWeightIntent: AppIntent {
         }
         try? context.save()
         _ = await HealthKitManager.shared.saveBodyWeight(weightKg)
-        return .result(dialog: IntentDialog(stringLiteral: Tr.f("Logged %.1fkg.", weightKg)))
+        let shown = WeightUnit.display(weightKg, useLbs: lbs)
+        return .result(dialog: IntentDialog(stringLiteral: Tr.f("Logged %@ %@.", String(format: "%.1f", shown), WeightUnit.label(lbs))))
     }
 }
 
@@ -87,6 +103,10 @@ struct LogFlareIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Jan 2 2027 (expert review): "Log a Flare" wrote a flare day for anyone. Only with flare tracking on.
+        guard ConditionGate.isOnNow else {
+            return .result(dialog: IntentDialog(stringLiteral: Tr.t("Flare tracking is off. You can turn it on in Paya under How Paya knows you.")))
+        }
         let context = ModelContext(SharedModelContainer.shared)
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())

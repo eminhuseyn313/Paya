@@ -98372,6 +98372,116 @@
           }
         }
       }
+    },
+    "Tea counter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay sayğacı"
+          }
+        }
+      }
+    },
+    "Tea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay"
+          }
+        }
+      }
+    },
+    "Tea tracking added" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay izləmə əlavə olundu"
+          }
+        }
+      }
+    },
+    "Journal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündəlik"
+          }
+        }
+      }
+    },
+    "Choose…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçin…"
+          }
+        }
+      }
+    },
+    "Logged %@ %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ yazıldı."
+          }
+        }
+      }
+    },
+    "That weight looks wrong, so nothing was saved. Try again with the unit, like 150 pounds." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu çəki səhv görünür, heç nə yazılmadı. Vahidlə yenidən deyin, məsələn 70 kilo."
+          }
+        }
+      }
+    },
+    "Only %lldml logged so far. Your goal today is %@ L. Being low on fluids can make training feel harder." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndiyədək cəmi %lld ml yazılıb. Bu günkü hədəfin %@ L-dir. Az maye məşqi çətinləşdirə bilər."
+          }
+        }
+      }
+    },
+    "No pain logged. If you log pain after training, Gym brain checks which exercise it tends to follow." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağrı yazılmayıb. Məşqdən sonra ağrını yazsan, Gym brain onun hansı hərəkətdən sonra gəldiyini yoxlayar."
+          }
+        }
+      }
+    },
+    "Name (e.g. Vitamin D, Ibuprofen)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad (məs. Vitamin D, İbuprofen)"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

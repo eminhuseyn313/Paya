@@ -233,13 +233,13 @@ private struct AddMedicationSheet: View {
 
     @State private var name = ""
     @State private var dose = ""
-    @State private var frequency: MedicationFrequency = .weekly
+    @State private var frequency: MedicationFrequency = .daily   // Jan 2 2027 (expert review): most medicines are daily
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Medication") {
-                    TextField("Name (e.g. Humira, Methotrexate)", text: $name)
+                    TextField("Name (e.g. Vitamin D, Ibuprofen)", text: $name)   // Jan 2 2027: neutral example
                     TextField("Dose (e.g. 40mg)", text: $dose)
                 }
                 Section("Schedule") {

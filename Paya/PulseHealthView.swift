@@ -925,7 +925,7 @@ struct PulseHealthView: View {
                          value: vm.applHealthSteps.map { HS.num($0) }, grouped: true) { eSheet = .movement }
             TrainLinkRow(icon: "figure.arms.open", tint: Color(hex: "2DD4BF"), title: Tr.t("Body"),
                          value: hasAnyWellnessInput ? "\(Int(wellnessScore))" : nil, grouped: true) { eSheet = .body }
-            TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Condition log"),
+            TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Journal"),   // Jan 2 2027 (expert review): a plain name for everyone
                          value: trendCount > 0 ? "\(trendCount)" : nil, grouped: true) { eSheet = .condition }
             TrainLinkRow(icon: "applewatch", tint: Color(hex: "60A5FA"), title: Tr.t("Devices and reminders"),
                          value: HSDevices.count > 0 ? "\(HSDevices.count)" : nil, grouped: true) { eSheet = .devices }
@@ -954,7 +954,7 @@ struct PulseHealthView: View {
         case .body:
             HSSheet(title: Tr.t("Body")) { bodyContent }
         case .condition:
-            HSSheet(title: Tr.t("Condition log")) { conditionContent }
+            HSSheet(title: Tr.t("Journal")) { conditionContent }
         case .devices:
             HSSheet(title: Tr.t("Devices and reminders")) { devicesContent }
         case .experts:
@@ -1001,7 +1001,7 @@ struct PulseHealthView: View {
             PulseCollapsible(title: "Sleep", icon: "bed.double.fill", color: Pulse.ai) { sleepContent }
             PulseCollapsible(title: "Movement", icon: "figure.walk", color: Pulse.energy) { movementContent }
             PulseCollapsible(title: "Body", icon: "figure.arms.open", color: Pulse.warning) { bodyContent }
-            PulseCollapsible(title: "Condition log", icon: "cross.case.fill", color: Pulse.critical) { conditionContent }
+            PulseCollapsible(title: "Journal", icon: "cross.case.fill", color: Pulse.critical) { conditionContent }
             PulseCollapsible(title: "Devices and reminders", icon: "applewatch", color: Pulse.recovery) { devicesContent }
         }
     }

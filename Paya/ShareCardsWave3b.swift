@@ -73,7 +73,7 @@ enum ShareCardsWave3b {
                 fact(Tr.t("Carbs"), d.n("\(Int(d.carbsG ?? 0)) g"))
                 if !st.isEmpty { fact(Tr.t("Steps (avg)"), d.n((st.reduce(0, +) / st.count).formatted())) }
                 if !sl.isEmpty { fact(Tr.t("Sleep (avg)"), d.hideNumbers ? "–" : ShareCardsWave2.hm(sl.reduce(0, +) / Double(sl.count))) }
-                if d.teaGlassesToday > 0 { fact(Tr.t("Çay"), d.n("\(d.teaGlassesToday)")) }
+                if d.teaGlassesToday > 0 { fact(Tr.t("Tea"), d.n("\(d.teaGlassesToday)")) }
                 fact(Tr.t("Patience"), "0%")
                 Spacer()
             }.foregroundColor(.black)

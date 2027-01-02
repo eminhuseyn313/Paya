@@ -275,7 +275,8 @@ struct PersonalHealthNarrativeCard: View {
             summary += "\n\nBODY WEIGHT: \(String(format: "%+.1f", wc)) kg over the period"
         }
 
-        summary += "\n\nProfile: \(appState.profile.name), \(appState.profile.age) years old, goal: \(appState.profile.goal.displayName)"
+        // Jan 2 2027 (expert review): the AI notice says "No names", so the name is not sent.
+        summary += "\n\nProfile: \(appState.profile.age) years old, goal: \(appState.profile.goal.displayName)"
 
         return summary
     }

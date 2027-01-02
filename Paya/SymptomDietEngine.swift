@@ -71,8 +71,9 @@ enum SymptomDietEngine {
         lines.append("Goal: \(profile.goal.displayName). Trains \(profile.preferredTrainingDaysPerWeek)x/week.")
         lines.append("Current targets: \(Int(profile.proteinTargetG))g protein/day, \(Int(profile.trainingDayCalories)) kcal training days, \(Int(profile.restDayCalories)) kcal rest days.")
 
-        if profile.hasInflammatoryCondition {
-            lines.append("Has an inflammatory joint condition (e.g. RA) — this is the primary driver of their symptom pattern. Focus on anti-inflammatory nutrition that supports joint health specifically.")
+        if profile.hasInflammatoryCondition && ConditionGate.isOnNow {
+            // Jan 2 2027 (expert review): any condition was sent as "e.g. RA". Send the one they picked.
+            lines.append("Has \(profile.chronicCondition.promptClause) — this is the primary driver of their symptom pattern. Focus on nutrition that supports that condition.")
         }
 
         // Recent symptom logs (last 14 days)

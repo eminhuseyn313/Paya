@@ -106,10 +106,12 @@ enum LifestyleReminderScheduler {
         let todayLog = ((try? context.fetch(nutritionDescriptor)) ?? [])
             .first { calendar.isDate($0.date, inSameDayAs: today) }
         let proteinBehind: Bool
-        if let todayLog, todayLog.proteinTarget > 0 {
+        // Jan 2 2027 (expert review): "under 60%" came every evening for people who never log food.
+        // It now comes only on a day with food logged (the text claims a number, so it needs one).
+        if let todayLog, todayLog.proteinTarget > 0, todayLog.totalProtein > 0 {
             proteinBehind = todayLog.totalProtein < todayLog.proteinTarget * 0.6
         } else {
-            proteinBehind = true   // nothing logged at all counts as behind
+            proteinBehind = false
         }
         // Backlog NC 17 A: 30 min before your usual dinner (from your food log), 18:30 until it is known.
         let dinner = NotifyFacts.usualDinnerMinutes(context: context).map { $0 - 30 } ?? (18 * 60 + 30)

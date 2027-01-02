@@ -306,7 +306,7 @@ struct GymBrainDetailSheet: View {
             header("cross.case.fill", Pulse.vitals, "Pain patterns", n: p.painEventCount > 0 ? p.painEventCount : nil)
             switch p.state {
             case .noPainLogged:
-                Text("No joint pain logged. If you log pain after training, Gym brain checks which exercise it tends to follow.")
+                Text("No pain logged. If you log pain after training, Gym brain checks which exercise it tends to follow.")   // Jan 2 2027: not only joints
                     .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             case .collecting(let best):
                 Text(verbatim: Tr.f("Collecting data (%lld of %lld sessions of the same exercise)", best, PainAttributionEngine.minExposures))

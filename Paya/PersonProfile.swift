@@ -210,7 +210,9 @@ enum ProfileStore {
         profile.proteinTargetG = legacy.proteinTargetG
         profile.trainingDayCalories = legacy.trainingDayCalories
         profile.restDayCalories = legacy.restDayCalories
-        profile.hasInflammatoryCondition = true   // existing user has RA context
+        // Jan 2 2027 (expert review): this said every migrated person has RA. The owner's phone migrated long
+        // ago and keeps its own setting; anyone else starts with no condition until they pick one.
+        profile.hasInflammatoryCondition = false
         context.insert(profile)
         try? context.save()
         setCurrent(profile)

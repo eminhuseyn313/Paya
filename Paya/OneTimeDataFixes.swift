@@ -7,6 +7,12 @@ enum OneTimeDataFixes {
     private static let ropeKey = "fix_rope_straight_arm_353_to_40_v1"
 
     static func run(context: ModelContext) {
+        // Jan 2 2027: both fixes are the owner's own data; they already ran on his phone.
+        guard OwnerOnlyFixes.mayRun else {
+            UserDefaults.standard.set(true, forKey: ropeKey)
+            UserDefaults.standard.set(true, forKey: gymKey)
+            return
+        }
         fixRopePulldown(context: context)
         addGymSession25Dec(context: context)
     }

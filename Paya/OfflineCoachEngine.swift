@@ -210,12 +210,14 @@ struct OfflineCoachCard: View {
         }
 
         // Rule: Dehydration
-        if totalWaterMl < 1000 {
+        // Jan 2 2027 (expert review): "about 2L" for everyone; it now names their own daily water target.
+        let waterGoal = max(250, WaterStore.dailyTargetMl)
+        if totalWaterMl < min(1000, waterGoal / 2) {
             let hour = calendar.component(.hour, from: .now)
             if hour >= 12 {
                 suggestion = CoachSuggestion(
                     title: Tr.t("Hydration check"),
-                    message: Tr.f("Only %lldml logged so far. Aim for about 2L today. Being low on fluids can make training feel harder.", totalWaterMl),
+                    message: Tr.f("Only %lldml logged so far. Your goal today is %@ L. Being low on fluids can make training feel harder.", totalWaterMl, num1(Double(waterGoal) / 1000)),
                     icon: "drop.fill",
                     colorHex: "4A9BFF",
                     category: Tr.t("Hydration"),

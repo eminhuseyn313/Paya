@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/paya_crash_XXXXXX")"
-"${SWIFT_BIN:-}/swiftc" -O -o "$OUT/t_crash" Paya/AudioTapFormat.swift tools/crash_logic_test/main.swift
+sed -n '/^nonisolated enum BioAgeNorms/,$p' Paya/BiologicalAgeCard.swift > "$OUT/bioage_norms.swift"
+"${SWIFT_BIN:-}/swiftc" -O -o "$OUT/t_crash" Paya/AudioTapFormat.swift Paya/IntentWeight.swift Paya/ClockText.swift "$OUT/bioage_norms.swift" tools/crash_logic_test/main.swift
 "$OUT/t_crash"
 rm -rf "$OUT"

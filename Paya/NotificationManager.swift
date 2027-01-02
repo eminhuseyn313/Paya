@@ -166,7 +166,7 @@ class NotificationManager {
         let at = start - 90
         guard at >= 6 * 60 else { return }   // no food nudges before 06:00
         guard !isQuietHours(hour: at / 60, minute: at % 60, profile: profile) else { return }
-        let startText = String(format: "%02d:%02d", start / 60, start % 60)
+        let startText = ClockText.hm(minutes: start)   // Jan 2 2027: the phone's 12/24-hour format
         // Backlog NC 6 A: planned per day (4 ahead) so a day you already ate or trained can be taken back.
         let calendar = Calendar.current
         let days = TrainingDayStore.allSnapshots(context: context).filter { (1...7).contains($0.weekday) }

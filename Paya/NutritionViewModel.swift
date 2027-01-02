@@ -367,8 +367,10 @@ class NutritionViewModel {
         isFetchingAI = true
         defer { isFetchingAI = false }
 
-        let proteinNeeded = (todaysLog?.proteinTarget ?? 170) - (todaysLog?.totalProtein ?? 0)
-        let caloriesLeft = (todaysLog?.calorieTarget ?? 2200) - (todaysLog?.totalCalories ?? 0)
+        // Jan 2 2027 (expert review): with no food logged the AI was told 170 g and 2,200 kcal (the defaults).
+        // Use the person's own targets.
+        let proteinNeeded = (todaysLog?.proteinTarget ?? profile.proteinTargetG) - (todaysLog?.totalProtein ?? 0)
+        let caloriesLeft = (todaysLog?.calorieTarget ?? profile.trainingDayCalories) - (todaysLog?.totalCalories ?? 0)
         let sexWord = profile.sexRaw.lowercased() == "female" ? "woman" : "man"
 
         let system = """

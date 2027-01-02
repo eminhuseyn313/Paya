@@ -1480,3 +1480,19 @@ Cause: the Dec 30 library duplicates round 2 hid "Hyperextensions (Back Extensio
 search for "hyperextension" found nothing. Fix: visible again; "hyperextension" and "back extension" now find all three
 (Hyperextensions, Back Extension Machine, 45-Degree Hip Extension); preflight 2c fails if a name on ExerciseDuplicates.mustStayVisible
 is hidden or a hidden copy points to a name missing from the catalog.
+
+## Jan 2 2027: expert review "Paya for everyone", plain bugs fixed on the branch (not compiled yet)
+Fixed: Siri Log my weight takes pounds/kilos (150 lb was saved as 150 kg); Log a Flare only with flare tracking on;
+owner-only data fixes (25 Dec workout, rope 353 kg, Machine Lateral Raise day C, flat 12 reps) never run on other phones
+(OwnerOnlyFixes); old migration no longer marks people as having RA; AI: name no longer sent, weekly insight uses their
+planned days and drops flare/joint pain without a condition, Ask Paya condition parts only with a condition, symptom diet
+uses their condition not "e.g. RA", no-food AI uses their targets, offline coach uses their water goal; protein reminder
+only on days with food logged; reminder times in the phone's 12/24-hour format; condition picker starts on "Choose…";
+medicine default Daily with neutral examples; biological age uses sex-aware norms; glossary Flare day only with a condition;
+"Condition log" -> "Journal"; "No joint pain" -> "No pain"; Watch "Pain log" -> "Quick log", Supplements header matches;
+What's new Watch page only with a Watch; "Çay counter" -> "Tea counter" in English.
+Left for Emin's picks (1-12) and for item 14 (App Shortcuts list: Apple's list is the same for everyone, so hiding needs his pick).
+Not done yet (plain fixes still open): chosen days per week saved as training days + calorie training days, second setup
+with Fitbit on, "Friend" greeting, permission texts, warm-up band moves, My gym machines, day-one chips, jargon on cards,
+strength standards exact lifts, week start by region, steps goal, duel by volume, food per-$ and currency, Digestive
+Patterns flash, hips "good", jet-lag line in Azerbaijani, Watch HRV/RHR tile names, "band" wording, Fitbit tile, share routes.

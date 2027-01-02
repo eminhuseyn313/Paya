@@ -22,6 +22,9 @@ enum PendingExerciseAddition {
     static func applyIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: flagKey) else { return }
         UserDefaults.standard.set(true, forKey: flagKey)
+        // Jan 2 2027 (expert review, "Paya for everybody"): this was the owner's one-time change and it has
+        // already run on his phone (its flag is set there). On any other phone it only marks itself done.
+        guard OwnerOnlyFixes.mayRun else { return }
         // QA Dec 31: the owner's one-time change (Machine Lateral Raise in day C plus an old session)
         // also ran on every new install. A phone with no workout history is a new install: skip it.
         guard ((try? context.fetchCount(FetchDescriptor<TrainingSession>())) ?? 0) > 0 else { return }

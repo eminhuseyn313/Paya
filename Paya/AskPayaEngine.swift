@@ -41,10 +41,11 @@ enum AskPayaEngine {
         }
         let brief = await buildContext(context: context, appState: appState)
 
+        // Jan 2 2027 (expert review): the chronic-condition part went to everyone. Only with condition tracking on.
+        let conditionPart = ConditionGate.isOnNow ? ", and (if relevant) their chronic condition" : ""
         let system = """
         Always reply in \(lang.name). You are Paya's in-app health assistant. You answer questions about \
-        the user's OWN tracked data — training, recovery, nutrition, and (if \
-        relevant) their chronic condition — using only the brief below. Be \
+        the user's OWN tracked data — training, recovery, nutrition\(conditionPart) — using only the brief below. Be \
         concise (2-4 sentences unless the question needs more), reference the \
         actual numbers you were given rather than speaking in generalities, \
         and say plainly when the data doesn't cover what they're asking \
@@ -130,7 +131,7 @@ enum AskPayaEngine {
             if !avgSleep.isEmpty {
                 lines.append(String(format: "Avg sleep (last %d days): %.1fh.", avgSleep.count, avgSleep.reduce(0, +) / Double(avgSleep.count)))
             }
-            if !avgPain.isEmpty {
+            if !avgPain.isEmpty, ConditionGate.isOnNow {   // Jan 2 2027: joint pain only with condition tracking
                 lines.append(String(format: "Avg joint pain (last %d days): %.1f/10.", avgPain.count, avgPain.reduce(0, +) / Double(avgPain.count)))
             }
         }
