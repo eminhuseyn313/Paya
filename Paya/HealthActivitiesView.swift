@@ -81,9 +81,10 @@ struct HealthActivitiesView: View {
                       subColor: ble.connectedDeviceName != nil ? HS.good : HS.tx2,
                       action: { showHeartRateMonitor = true })
                 HSDivider()
-                HSRow(title: Tr.t("Block Distractions"),
-                      sub: focus.isEnabled ? Tr.t("On") : Tr.t("Off"),
-                      subColor: focus.isEnabled ? HS.good : HS.tx2,
+                // Jan 2 2027 (Emin's pick 12A): named for what works now until Apple approves app blocking.
+                HSRow(title: PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: FocusModeSettingsView.familyControlsApproved) ? Tr.t("Block Distractions") : NCopy.t("Workout Focus", "Məşq rejimi"),
+                      sub: (PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: FocusModeSettingsView.familyControlsApproved) ? FocusModeManager.shared.isEnabled : UserDefaults.standard.bool(forKey: "paya_fitness_focus_set")) ? Tr.t("On") : Tr.t("Off"),
+                      subColor: (PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: FocusModeSettingsView.familyControlsApproved) ? FocusModeManager.shared.isEnabled : UserDefaults.standard.bool(forKey: "paya_fitness_focus_set")) ? HS.good : HS.tx2,
                       action: { showFocusModeSettings = true })
             }
         }

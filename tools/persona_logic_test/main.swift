@@ -61,5 +61,10 @@ ConditionGate.rememberProfile(true)
 check("live profile false, nothing else: off", !ConditionGate.isOn(profileHasCondition: false))
 check("live profile true: on", ConditionGate.isOn(profileHasCondition: true))
 
+// Emin's pick 12A (Jan 2): hide what doesn't work yet.
+check("invite reward hidden while paid Pro is off", !PublicFeatureGate.showsInviteReward(paidProEnabled: false))
+check("invite reward shows once paid Pro is on", PublicFeatureGate.showsInviteReward(paidProEnabled: true))
+check("focus row named Workout Focus until app blocking is approved", !PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: false))
+
 print(fails == 0 ? "ALL PASSED" : "FAILURES: \(fails)")
 exit(fails == 0 ? 0 : 1)

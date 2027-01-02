@@ -795,10 +795,12 @@ struct RemindersSettingsPage: View {
         @Bindable var state = appState
         SPage {
             SGroup(label: Tr.t("During a workout")) {
-                STile(icon: "hand.raised.slash.fill", tint: Pulse.critical, title: Tr.t("Block Distractions"),
-                      sub: Tr.t("Block apps during training sessions"),
-                      value: FocusModeManager.shared.isEnabled ? Tr.t("On") : Tr.t("Off"),
-                      valueTint: FocusModeManager.shared.isEnabled ? Pulse.positive : Pulse.textSecondary) { showFocus = true }
+                // Jan 2 2027 (Emin's pick 12A): named for what works now until Apple approves app blocking.
+                STile(icon: "moon.circle.fill", tint: Pulse.critical, title: PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: FocusModeSettingsView.familyControlsApproved) ? Tr.t("Block Distractions") : NCopy.t("Workout Focus", "Məşq rejimi"),
+                      sub: PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: FocusModeSettingsView.familyControlsApproved)
+                          ? Tr.t("Block apps during training sessions") : NCopy.t("Quiet notifications while you train", "Məşq vaxtı bildirişlər susur"),
+                      value: (PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: FocusModeSettingsView.familyControlsApproved) ? FocusModeManager.shared.isEnabled : UserDefaults.standard.bool(forKey: "paya_fitness_focus_set")) ? Tr.t("On") : Tr.t("Off"),
+                      valueTint: (PublicFeatureGate.focusRowIsBlocking(familyControlsApproved: FocusModeSettingsView.familyControlsApproved) ? FocusModeManager.shared.isEnabled : UserDefaults.standard.bool(forKey: "paya_fitness_focus_set")) ? Pulse.positive : Pulse.textSecondary) { showFocus = true }
             }
 
             SGroup(label: Tr.t("Morning")) {

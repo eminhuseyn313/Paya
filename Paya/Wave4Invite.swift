@@ -54,6 +54,8 @@ struct InviteRewardSheet: View {
                             Spacer()
                             Text(verbatim: "\(joined)").font(.pulse(size: 22, weight: .bold)).monospacedDigit().foregroundColor(Pulse.textPrimary)
                         }
+                        // Jan 2 2027 (Emin's pick 12A): reward steps and dots only while paid Pro is on.
+                        if PublicFeatureGate.showsInviteReward(paidProEnabled: PurchaseManager.paidProEnabled) {
                         steps
                         HStack(spacing: 6) {
                             ForEach(0..<maxFriends, id: \.self) { i in
@@ -67,14 +69,9 @@ struct InviteRewardSheet: View {
                             }
                         }
                         .accessibilityHidden(true)
+                        }
                     }
                     .pulseSurface(radius: 20, padding: 16)
-
-                    if PurchaseManager.everyoneIsPro {
-                        Text(W3.t("Pro is open for everyone right now"))
-                            .font(.pulse(size: 13))
-                            .foregroundColor(Pulse.textSecondary)
-                    }
 
                     if let link {
                         W3QRCard(url: link, caption: W3.t("Your friend opens this to join your crew"))

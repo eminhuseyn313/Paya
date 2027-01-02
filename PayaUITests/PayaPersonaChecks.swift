@@ -12,7 +12,8 @@ final class PayaPersonaChecks: PayaUITestCase {
                                   "Kəskinləşmə", "Condition analysis"]
 
     @MainActor
-    private func conditionLeaks(_ app: XCUIApplication) -> [String] {
+    private func conditionLeaks(_ app: XCUIApplication, words: [String]? = nil) -> [String] {
+        let conditionWords = words ?? self.conditionWords
         // Run 1019: the hidden test line is not app content, so it never counts.
         conditionWords.filter { word in
             app.descendants(matching: .any)
@@ -22,13 +23,13 @@ final class PayaPersonaChecks: PayaUITestCase {
     }
 
     @MainActor
-    private func walkTabsCollectingLeaks(_ app: XCUIApplication, prefix: String) -> [String] {
+    private func walkTabsCollectingLeaks(_ app: XCUIApplication, prefix: String, words: [String]? = nil) -> [String] {
         var leaks: [String] = []
         for tab in ["Home", "Train", "Nutrition", "Health", "Progress"] {
             openTab(app, tab)
             sleep(1)
             for i in 0...3 {
-                let found = conditionLeaks(app)
+                let found = conditionLeaks(app, words: words)
                 if !found.isEmpty {
                     shot(app, "\(prefix) LEAK \(tab) \(i) \(found.joined(separator: " "))")
                     leaks += found.map { "\(tab): \($0)" }
@@ -120,5 +121,40 @@ final class PayaPersonaChecks: PayaUITestCase {
             assertNotBlank(app, "No Health \(tab)")
             assertStillRunning(app, after: "No Health \(tab)")
         }
+    }
+
+    // 22. Emin's pick 12A (Jan 2): promises that don't work yet stay hidden for every new person:
+    // the "friends unlock Pro" reward (paid Pro is off) and app blocking (needs Apple's approval).
+    @MainActor
+    func test22_NoPromisesThatDontWorkYet() {
+        let promiseWords = ["unlock Pro", "Block Distractions", "Not available in this build", "Pro is open for everyone"]
+        let app = launch()
+        passSignInAndSetup(app)
+        var leaks = walkTabsCollectingLeaks(app, prefix: "Promises", words: promiseWords)
+        openTab(app, "Home")
+        if tap(app, app.buttons["Settings"]) {
+            for i in 0...4 {
+                let found = conditionLeaks(app, words: promiseWords)
+                if !found.isEmpty { shot(app, "Promises LEAK Settings \(i)"); leaks += found.map { "Settings: \($0)" } }
+                app.swipeUp()
+            }
+            if tap(app, anyElement(app, containing: ["Reminders"])) {
+                sleep(1)
+                let found = conditionLeaks(app, words: promiseWords)
+                shot(app, "Settings Reminders")
+                leaks += found.map { "Reminders: \($0)" }
+                XCTAssertTrue(anyElement(app, containing: ["Workout Focus"]).exists, "Workout Focus row missing in Reminders")
+                goBack(app)
+            }
+            goBack(app)
+        }
+        openTab(app, "Train")
+        if tap(app, anyElement(app, containing: ["Tools"]), timeout: 3) {
+            sleep(1)
+            let found = conditionLeaks(app, words: promiseWords)
+            shot(app, "Train tools")
+            leaks += found.map { "Train tools: \($0)" }
+        }
+        XCTAssertTrue(leaks.isEmpty, "Shown before it works: \(leaks)")
     }
 }

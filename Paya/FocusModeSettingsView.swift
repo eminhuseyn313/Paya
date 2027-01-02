@@ -7,7 +7,7 @@ struct FocusModeSettingsView: View {
     /// QA Dec 31 (App Review 2.1): Apple has not approved the Family Controls (Screen Time) entitlement yet,
     /// so "Block apps" always failed. Set this to true once Apple approves Paya's Family Controls request;
     /// until then the "Block apps" section is hidden in Release builds. Workout Focus is not affected.
-    static let familyControlsApproved = false
+    nonisolated static let familyControlsApproved = false
 
     /// Debug builds keep the section, so the request can still be tried while waiting for Apple.
     private static var showBlockApps: Bool {
@@ -57,7 +57,8 @@ struct FocusModeSettingsView: View {
                 #endif
                 }
             }
-            .navigationTitle(NCopy.t("Lock apps during workouts", "Məşqdə tətbiqləri kilidlə"))
+            // Jan 2 2027 (Emin's pick 12A): the title names what works now.
+            .navigationTitle(Self.showBlockApps ? NCopy.t("Lock apps during workouts", "Məşqdə tətbiqləri kilidlə") : NCopy.t("Workout Focus", "Məşq rejimi"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

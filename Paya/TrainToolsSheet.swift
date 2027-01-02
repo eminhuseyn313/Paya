@@ -37,7 +37,10 @@ struct TrainToolsSheet: View {
                         .opacity(sessionActive ? 0.4 : 1)
                     togetherRow(.sharedTimer, "dot.radiowaves.left.and.right", W3.t("Shared timer"), sub: W3.t("Two phones, one workout"))
                     togetherRow(.sharePlan, "qrcode", W3.t("Share my plan"), sub: W3.t("Link and QR for a friend"))
-                    togetherRow(.invite, "gift.fill", W3.t("Invite friends"), sub: W3.t("1, 3 and 5 friends unlock Pro"))   // wave 4 · 3A
+                    togetherRow(.invite, "gift.fill", W3.t("Invite friends"),
+                               // Jan 2 2027 (Emin's pick 12A): the Pro reward only while paid Pro is on.
+                               sub: PublicFeatureGate.showsInviteReward(paidProEnabled: PurchaseManager.paidProEnabled)
+                                   ? W3.t("1, 3 and 5 friends unlock Pro") : NCopy.t("Bring a friend into your crew", "Dostunu komandana gətir"))   // wave 4 · 3A
                 }
                 Section(Tr.t("Progress")) {
                     row(.journey, "chart.line.uptrend.xyaxis", Tr.t("My journey"), sub: Tr.t("Your progress over time"), locked: false)

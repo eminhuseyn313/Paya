@@ -1496,3 +1496,11 @@ Not done yet (plain fixes still open): chosen days per week saved as training da
 with Fitbit on, "Friend" greeting, permission texts, warm-up band moves, My gym machines, day-one chips, jargon on cards,
 strength standards exact lifts, week start by region, steps goal, duel by volume, food per-$ and currency, Digestive
 Patterns flash, hips "good", jet-lag line in Azerbaijani, Watch HRV/RHR tile names, "band" wording, Fitbit tile, share routes.
+
+## Jan 2 2027: Emin's "Paya for everyone" picks 1A-12A
+Picks: 1A ask 3 quick questions, 2A starter from their answers, 3A 3 reminders on / setup asks the rest, 4A 5 Home cards
+then more with data, 5A food region setting, 6A supplement suggestions, 7A opt-in "More tracking", 8A one Units page,
+9A plain words with source in "Why?", 10A neutral card colour, 11A one-time fixes only on his profile, 12A hide until they work.
+Done on the branch (not compiled): 11A (OwnerOnlyFixes), 12A (invite reward hidden while paid Pro is off, invites still work;
+"Block Distractions" rows renamed "Workout Focus" with its real on/off; UI test 22, persona logic checks).
+1A-10A: not started in this thread.
