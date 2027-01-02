@@ -29,9 +29,9 @@
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Paya shows the song that is playing and lets you pause or skip it from the workout screen. Paya does not read or change your music library.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Paya uses your microphone only while you dictate a food description, or for a few seconds after a set when you turn on "Log sets by voice", so you can log by voice instead of typing. Set answers and food descriptions are turned into text by Apple speech recognition. The recording is not sent to Paya or Google.</string>
+	<string>Paya uses your microphone only while you dictate a food description or a question to Paya, so you can speak instead of typing. Your words are turned into text by Apple speech recognition. The recording is not sent to Paya or Google.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Paya uses Apple's speech recognition to turn your spoken words into text, so you can log food and sets by voice.</string>
+	<string>Paya uses Apple's speech recognition to turn your spoken words into text, so you can describe food or ask Paya by voice.</string>
 	<!-- Backlog wave 3 (2B shared timer): finds a training partner's phone nearby over
 	     Wi-Fi or Bluetooth (MultipeerConnectivity). Nothing goes over the internet. -->
 	<key>NSLocalNetworkUsageDescription</key>

@@ -188,13 +188,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Paya uses your microphone only while you dictate a food description, or for a few seconds after a set when you turn on \"Log sets by voice\", so you can log by voice instead of typing. Set answers and food descriptions are turned into text by Apple speech recognition. The recording is not sent to Paya or Google."
+            "value" : "Paya uses your microphone only while you dictate a food description or a question to Paya, so you can speak instead of typing. Your words are turned into text by Apple speech recognition. The recording is not sent to Paya or Google."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya mikrofonu yalnız yeməyi səslə təsvir edəndə və ya \"Seti səslə yaz\" açıq olanda setdən sonra bir neçə saniyəlik işlədir ki, yazmaq əvəzinə səslə qeyd edəsən. Set cavabları və yemək təsvirləri Apple nitq tanıma ilə mətnə çevrilir. Səs yazısı Paya-ya və ya Google-a göndərilmir."
+            "value" : "Paya mikrofonu yalnız yeməyi və ya Paya-ya sualını səslə deyəndə işlədir ki, yazmaq əvəzinə danışasan. Sözlərin Apple nitq tanıması ilə mətnə çevrilir. Səs yazısı Paya-ya və ya Google-a göndərilmir."
           }
         }
       }
@@ -260,13 +260,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Paya uses Apple's speech recognition to turn your spoken words into text, so you can log food and sets by voice."
+            "value" : "Paya uses Apple's speech recognition to turn your spoken words into text, so you can describe food or ask Paya by voice."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya danışdığın sözləri mətnə çevirmək üçün Apple nitq tanımasını işlədir ki, yeməyi və setləri səslə qeyd edəsən."
+            "value" : "Paya danışdığın sözləri mətnə çevirmək üçün Apple nitq tanımasını işlədir ki, yeməyi səslə təsvir edəsən və ya Paya-dan səslə soruşasan."
           }
         }
       }

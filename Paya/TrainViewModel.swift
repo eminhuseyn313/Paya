@@ -1787,14 +1787,6 @@ class TrainViewModel {
         coach.progress(done: done, total: total)
     }
 
-    /// Backlog W4 B: the spoken answer after a set ("8" or "80, 8") replaces that set's reps (and weight).
-    func applyVoiceAnswer(exerciseId: String, setIndex: Int, weight: Double?, reps: Int) {
-        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
-        state.sets[setIndex].reps = reps
-        if state.definition.isUnilateral { state.sets[setIndex].repsRight = reps }
-        if let weight { state.sets[setIndex].weightKg = weight }
-        exerciseStates[exerciseId] = state
-    }
 
     func toggleSet(exerciseId: String, setIndex: Int) {
         guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
@@ -1816,10 +1808,7 @@ class TrainViewModel {
             }
             lastCompletedSet = (exerciseId, now)
             voiceCoachAfterSet(state: state, setIndex: setIndex)   // backlog W3 B
-            // Backlog W4 B: earbuds ask "Neçə dəfə vurdun?" and correct this set from the answer.
-            VoiceSetLogger.shared.ask { [weak self] weight, reps in
-                self?.applyVoiceAnswer(exerciseId: exerciseId, setIndex: setIndex, weight: weight, reps: reps)
-            }
+            // Jan 2 2027 (Emin): "Log sets by voice" removed ("It's useless... I don't want any crash"); it crashed build 1016.
             let name = state.definition.name
             undoTarget = (exerciseId, setIndex, "\(name) · set \(state.sets[setIndex].setNumber)")
             undoClearTask?.cancel()
