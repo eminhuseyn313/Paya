@@ -827,6 +827,15 @@ struct StartWorkoutView: View {
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)
 
+                // Jan 2 (Emin: "same buttons again and again"): a failed start says so first, not below the grid.
+                if let err = workout.errorMessage {
+                    Text(verbatim: err)
+                        .font(.pulse(size: 13, weight: .medium))
+                        .foregroundColor(WatchPulse.warning)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 if let rec = offline.recoverable, !workout.isActive {
                     unfinishedCard(sets: rec.logged.count)
                 }
@@ -869,13 +878,6 @@ struct StartWorkoutView: View {
                     }
                 }
                 .padding(.top, 2)
-
-                if let err = workout.errorMessage {
-                    Text(err)
-                        .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(WatchPulse.warning)
-                        .multilineTextAlignment(.center)
-                }
             }
             .padding(.horizontal, 4)
         }
@@ -930,9 +932,9 @@ struct StartWorkoutView: View {
     private var sessionSubtitle: String {
         switch wc.startResult {
         case .idle: return String(localized: "With your iPhone")
-        case .starting: return String(localized: "Starting…")
-        case .started: return String(localized: "Started")
-        case .needsPhone: return String(localized: "Open Paya on iPhone → Train")
+        case .starting: return SW.t("Starting…", "Başlayır…")
+        case .started: return SW.t("Started", "Başladı")
+        case .needsPhone: return SW.t("On Watch · syncs later", "Saatda · sonra köçür")
         }
     }
 }

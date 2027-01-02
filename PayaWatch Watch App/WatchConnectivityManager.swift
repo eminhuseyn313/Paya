@@ -346,12 +346,16 @@ final class WatchConnectivityManager: NSObject {
     /// from silently restarting the workout.
     private var suppressAutoStart = false
 
+    /// When the Watch last tried to start the phone-linked workout (retry after 30 s if it failed).
+    private var lastAutoStartTry: Date?
+
     private func startWorkoutForHR() {
         guard !suppressAutoStart else { return }
+        lastAutoStartTry = Date()
         if WorkoutManager.shared.isActive {
             WorkoutManager.shared.linkedToPhone = true   // adopt a workout already running
         } else {
-            WorkoutManager.shared.start(.strength, linked: true)
+            WorkoutManager.shared.start(.strength, linked: true)   // ignored while one is starting (Jan 2)
         }
     }
 
@@ -371,22 +375,44 @@ final class WatchConnectivityManager: NSObject {
     enum StartResult { case idle, starting, started, needsPhone }
     var startResult: StartResult = .idle
 
+    /// Jan 2 (Emin: "when I click on Start Workout in Apple Watch, it doesn't start. Just same buttons again
+    /// and again"). The Watch used to wait for the phone and, when the phone said no (Paya closed, not on the
+    /// Train tab, out of reach), only changed a small subtitle. Now the Watch workout always starts:
+    /// linked to the phone when it started, otherwise today's plan on the Watch (sets sync later).
     func requestStartSession() {
         guard WCSession.default.activationState == .activated, WCSession.default.isReachable else {
-            startResult = .needsPhone
+            finishStart(reachable: false, reply: nil)
             return
         }
         startResult = .starting
         WCSession.default.sendMessage(
             ["action": "startSession"],
-            replyHandler: { [weak self] reply in
-                let ok = (reply["status"] as? String) == "started"
-                Task { @MainActor in self?.startResult = ok ? .started : .needsPhone }
+            replyHandler: { reply in
+                let status = reply["status"] as? String
+                Task { @MainActor in WatchConnectivityManager.shared.finishStart(reachable: true, reply: status) }
             },
-            errorHandler: { [weak self] _ in
-                Task { @MainActor in self?.startResult = .needsPhone }
+            errorHandler: { _ in
+                Task { @MainActor in WatchConnectivityManager.shared.finishStart(reachable: true, reply: nil) }
             }
         )
+    }
+
+    private func finishStart(reachable: Bool, reply: String?) {
+        let offline = OfflineSessionManager.shared
+        let action = WatchStartRules.afterPhoneAsk(reachable: reachable, phoneReply: reply, hasPlan: offline.hasPlan)
+        DebugLog.log("start", "watch start reachable=\(reachable) reply=\(reply ?? "-") -> \(action)")
+        switch action {
+        case .linkedToPhone:
+            startResult = .started
+            startPhoneLaunchedWorkout()   // don't wait for the phone's context to arrive
+        case .watchPlan:
+            startResult = .needsPhone
+            offline.releaseIfStuck()
+            offline.start()
+        case .watchOnly:
+            startResult = .needsPhone
+            WorkoutManager.shared.start(.strength, linked: false)
+        }
     }
 
     // MARK: - Apply incoming context
@@ -476,6 +502,7 @@ final class WatchConnectivityManager: NSObject {
         if let live = context["liveSetCues"] as? Bool { MotionSetDetector.shared.liveCuesEnabled = live }
         applyHealth(context)
         OfflineSessionManager.shared.loadPlan(from: context)
+        OfflineSessionManager.shared.releaseIfStuck()   // Jan 2: a plan session with no workout must not block the phone
         if OfflineSessionManager.shared.isActive {
             // A local offline session owns the display; only keep preferences fresh.
             prefersLbs = context["prefersLbs"] as? Bool ?? prefersLbs
@@ -494,9 +521,17 @@ final class WatchConnectivityManager: NSObject {
         }
         allSetsDone = sessionActive && (context["allSetsDone"] as? Bool ?? false)   // QA Dec 31
 
-        // Start/stop HR workout session based on phone's training state
-        if sessionActive && !wasActive {
+        // Start/stop HR workout session based on phone's training state.
+        // Jan 2: also retry (every 30 s at most) when the phone runs a session but the Watch has none,
+        // e.g. the first start failed. Before, only the first "running" message could start it.
+        let wm = WorkoutManager.shared
+        if sessionActive && WatchStartRules.shouldAutoStart(
+            phoneSessionActive: true, workoutActive: wm.isActive, starting: wm.isStarting,
+            endedOnWatch: suppressAutoStart,
+            secondsSinceLastTry: wasActive ? lastAutoStartTry.map { Date().timeIntervalSince($0) } : nil) {
             startWorkoutForHR()
+        } else if sessionActive && wm.isActive {
+            wm.linkedToPhone = true
         } else if !sessionActive {
             suppressAutoStart = false
             // QA Dec 31: the phone sends "sessionDiscarded" = true with the "no session" context when the

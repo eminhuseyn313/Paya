@@ -75,6 +75,9 @@ final class WorkoutManager: NSObject {
     var avgHeartRate: Int?
     var lastSummary: Summary?
     var errorMessage: String?
+    /// Jan 2 (Emin: Watch Start showed the same buttons again): true while HealthKit is starting the
+    /// workout, so a second start (phone launch + phone context arrive together) can't make a second session.
+    private(set) var isStarting = false
 
     /// Highest HR since the last logged set, and the peak the current rest
     /// started from — drives the "↓ N bpm" recovery readout between sets.
@@ -143,7 +146,16 @@ final class WorkoutManager: NSObject {
     // MARK: Control
 
     func start(_ kind: Kind, linked: Bool) {
-        guard !isActive, HKHealthStore.isHealthDataAvailable() else { return }
+        guard HKHealthStore.isHealthDataAvailable() else {
+            errorMessage = SW.t("Apple Health isn't available on this watch.", "Bu saatda Apple Health yoxdur.")
+            return
+        }
+        guard WatchStartRules.mayStart(workoutActive: isActive, starting: isStarting) else {
+            if linked { linkedToPhone = true }   // the phone's start adopts the workout already starting/running
+            DebugLog.log("workout", "start ignored (active=\(isActive) starting=\(isStarting)) linked=\(linked)")
+            return
+        }
+        isStarting = true
         self.kind = kind
         self.linkedToPhone = linked
         errorMessage = nil
@@ -158,10 +170,35 @@ final class WorkoutManager: NSObject {
         Task { @MainActor in
             do {
                 try await healthStore.requestAuthorization(toShare: toShare, read: toRead)
+                // A workout left running (app closed mid-workout, or a start that lost its screen) blocks a
+                // new HealthKit session. Take it over instead of making a second one that fails.
+                if let running = await runningSession() {
+                    DebugLog.log("workout", "adopted running session")
+                    attach(running)
+                    isStarting = false
+                    return
+                }
                 try await beginSession(kind: kind, basal: basal)
+                isStarting = false
+                DebugLog.log("workout", "started kind=\(kind.rawValue) linked=\(linked)")
             } catch {
-                errorMessage = "Couldn't start the workout. Check Health permissions."
+                DebugLog.log("workout", "start failed: \(error.localizedDescription)")
+                errorMessage = SW.t("Couldn't start the workout. On your iPhone open Settings > Health > Data Access > Paya and turn everything on.",
+                                    "Məşq başlamadı. iPhone-da Ayarlar > Sağlamlıq > Məlumat girişi > Paya bölməsində hamısını yandırın.")
+                session = nil
+                builder = nil
                 linkedToPhone = false
+                isStarting = false
+                OfflineSessionManager.shared.releaseIfStuck()
+            }
+        }
+    }
+
+    private func runningSession() async -> HKWorkoutSession? {
+        await withCheckedContinuation { (cont: CheckedContinuation<HKWorkoutSession?, Never>) in
+            healthStore.recoverActiveWorkoutSession { session, _ in
+                nonisolated(unsafe) let s = session
+                cont.resume(returning: s)
             }
         }
     }
@@ -292,7 +329,7 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
                         try await builder.endCollection(at: date)
                         _ = try await builder.finishWorkout()
                     } catch {
-                        self.errorMessage = "Workout couldn't be saved to Health."
+                        self.errorMessage = SW.t("The workout couldn't be saved to Health.", "Məşq Sağlamlığa yazıla bilmədi.")
                     }
                 }
                 self.session = nil
@@ -303,9 +340,21 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
     }
 
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
+        nonisolated(unsafe) let failed = workoutSession
+        let text = error.localizedDescription
         Task { @MainActor in
-            self.errorMessage = "Workout stopped unexpectedly."
+            // Jan 2: a refused second session used to set isActive = false for the running one too.
+            guard WatchStartRules.failureCounts(failedIsCurrent: failed === self.session) else {
+                DebugLog.log("workout", "ignored failure of another session: \(text)")
+                return
+            }
+            DebugLog.log("workout", "session failed: \(text)")
+            self.errorMessage = SW.t("The workout stopped. Tap Start to begin again.", "Məşq dayandı. Yenidən başlamaq üçün Başla-ya toxunun.")
             self.isActive = false
+            self.isPaused = false
+            self.session = nil
+            self.builder = nil
+            OfflineSessionManager.shared.releaseIfStuck()
         }
     }
 }

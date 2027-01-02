@@ -193,6 +193,18 @@ final class OfflineSessionManager {
         WatchConnectivityManager.shared.sessionActive = true
     }
 
+    /// Jan 2 (Emin: Watch Start showed the same buttons again; phone start didn't reach the Watch).
+    /// A plan session whose HealthKit workout failed to start, or stopped, stayed "active": every new start
+    /// was refused and the phone's updates were ignored. Sets already logged are kept for a later resume/send.
+    func releaseIfStuck() {
+        let wm = WorkoutManager.shared
+        guard WatchStartRules.offlineSessionIsStuck(offlineActive: isActive, workoutActive: wm.isActive, starting: wm.isStarting) else { return }
+        DebugLog.log("offline", "released stuck plan session logged=\(logged.count)")
+        isActive = false
+        WatchConnectivityManager.shared.sessionActive = false
+        if logged.isEmpty { clearPersisted() } else { loadPersisted() }
+    }
+
     func logSet(weightKg: Double, reps: Int) {
         guard isActive, exIdx < plan.count else { return }
         let ex = plan[exIdx]

@@ -1452,3 +1452,13 @@ Findings + verdict in the QA report (Go-live sections). Verdict: not ready yet.
 - One switch for condition features: Paya/ConditionGate.swift (profile condition or "Track pain or a condition"). Default off. Emin's profile keeps everything. 13 leaks gated, list in docs/REGRESSION_2027-01-02.md. CODED, not compiled.
 - Persona tests: PayaUITests/PayaPersonaChecks (no condition, condition, pounds, woman, no Health/Watch; all as guest), tools/persona_logic_test (15 checks, PASS).
 - OPEN (needs Emin's OK): take "Log a Flare" and "Flare Risk" off Apple's automatic Shortcuts list (shown to every user).
+
+## Jan 2 2027: Apple Watch workout doesn't start (Emin, high priority) — FIXED ON BRANCH, not compiled
+Emin: "I started the session in phone, but it doesn't start in Apple Watch... when I click on Start Workout in Apple Watch, it doesn't start. Just same buttons again and again."
+Causes found in code (builds 1014 and 1016 have them too):
+1. Watch "Start workout · With iPhone" only asked the phone. If Paya on the phone was closed, not on the Train tab, or out of reach, it changed a small subtitle and nothing started. Now the Watch always starts: linked to the phone, or today's plan on the Watch (sets sync later), or a plain strength workout.
+2. Phone start calls the Watch start twice (startWatchApp launch + phone context). The second HealthKit session failed and its error set the running workout to "not active": screen back to the start buttons. Now one start at a time, a running session is taken over, and only the current session's failure counts.
+3. A Watch plan session whose workout failed stayed "active": every new start was refused and the phone's updates were ignored. Now it is released.
+4. One failed start never came back (only the first "running" message started it). Now the Watch retries every 30 s while the phone session runs.
+5. Start errors were below the grid, off screen, in English. Now at the top, in the Watch language, with the Health settings path.
+Tests: tools/watch_logic_test (19 checks, pass on Linux). Watch screens can't be UI-tested in the cloud run (no paired Watch simulator); needs Emin's Watch after a build.
