@@ -148,17 +148,6 @@ extension Pulse {
 }
 
 /// "7 h 48 min" (az: "7 s 48 dəq"), never "7.8h".
-enum DurationText {
-    static func hm(_ hours: Double) -> String {
-        let total = Int((abs(hours) * 60).rounded())
-        let h = total / 60, m = total % 60
-        if h == 0 { return Tr.f("%lld min", m) }
-        if m == 0 { return Tr.f("%lld h", h) }
-        return Tr.f("%1$lld h %2$lld min", h, m)
-    }
-    static func minutes(_ mins: Double) -> String { hm(mins / 60) }
-}
-
 extension Date {
     /// 24-hour clock text ("08:30"), regardless of the phone's AM/PM setting.
     var clock24: String {

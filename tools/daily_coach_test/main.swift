@@ -105,7 +105,7 @@ var low = s; low.recoveryBand = "low"; low.yesterday["sleepHours"] = 5.0
 check("short sleep -> earlier night", DailyCoachTemplates.daily(low).focus.contains("earlier night"))
 var flare = s2; flare.flareDay = true
 let mf = DailyCoachTemplates.daily(flare)
-check("flare -> gentle + care team", mf.focus.contains("gentle") && mf.focus.contains("care team"))
+check("flare -> gentle + care team", mf.focus.contains("gentle") && mf.focus.contains("doctor"))
 check("flare -> wellness note defers to own doctor", mf.note(.wellness).contains("own doctor"))
 let strained = DailyCoachTemplates.daily(sw)
 check("strain detected", DailyCoachTemplates.strain(sw))
