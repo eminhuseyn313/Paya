@@ -1462,3 +1462,14 @@ Causes found in code (builds 1014 and 1016 have them too):
 4. One failed start never came back (only the first "running" message started it). Now the Watch retries every 30 s while the phone session runs.
 5. Start errors were below the grid, off screen, in English. Now at the top, in the Watch language, with the Health settings path.
 Tests: tools/watch_logic_test (19 checks, pass on Linux). Watch screens can't be UI-tested in the cloud run (no paired Watch simulator); needs Emin's Watch after a build.
+
+## Jan 2 2027: crash after logging a set (Emin, "10 times", top priority) — FIXED ON BRANCH, not compiled
+TestFlight crash reports 4:04, 4:12, 4:15 PM (build 1016, iPhone 16 Pro, iOS 27.2.1) all have the same stack:
+VoiceSetLogger.ask -> SpeechDictationService.start -> AVAudioNode.installTap -> NSException (SIGABRT).
+After a set is ticked, "Log sets by voice" (AirPods ask reps) starts the microphone. The audio engine was made once
+and kept; after the route changed (voice coach speaking, AirPods, lock screen) its microphone format was stale, and
+installTap threw an exception Swift can't catch. Every build since Dec 24 (W4 B) has it, 1014 and 1016 included; only
+people who turned on "Log sets by voice" (off by default) hit it.
+Fix: new engine each start, format checked against the mic before tapping (AudioTapFormat), one start at a time,
+safe cleanup on failure, a kind message instead of a crash. preflight now blocks any unchecked installTap.
+Test: tools/crash_logic_test (11 checks pass). Workaround until a new build: Settings > Training > Log sets by voice off.

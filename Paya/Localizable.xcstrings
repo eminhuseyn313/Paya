@@ -98361,6 +98361,17 @@
           }
         }
       }
+    },
+    "The microphone isn't ready. Try again in a moment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon hazır deyil. Bir azdan yenidən cəhd edin."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

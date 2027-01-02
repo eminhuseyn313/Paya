@@ -47,6 +47,8 @@ BANNED = [
     (r'NutritionE2\.icon\(for:', "meal rows use the food's own emoji: MealIcon.emoji(for:)"),
     # Jan 1 2027: recentPRs(...).first can be a volume record, shown as a weight ("2760.0 kg").
     (r'recentPRs\([^)]*\)\.first', 'can pick a volume record: use ProgressAnalytics.headlinePR'),
+    # Jan 2 2027: 3 TestFlight crashes (build 1016) in installTap with a stale/empty mic format (SIGABRT).
+    (r'\.installTap\(', 'throws an uncatchable exception on a bad format: check it with AudioTapFormat first, then mark the line preflight-ok'),
 ]
 files = [f for f in glob.glob(os.path.join(ROOT, '**/*.swift'), recursive=True)
          if '/PayaWatch' not in f and '/build/' not in f and '/tools/' not in f]

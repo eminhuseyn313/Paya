@@ -33,8 +33,12 @@ final class SpeechDictationService: NSObject {
 
     private(set) var isRecording = false
     private(set) var errorText: String? = nil
+    /// Jan 2: true while permissions and the audio session are being set up, so two starts can't overlap.
+    private var isStarting = false
 
-    private let audioEngine = AVAudioEngine()
+    /// Jan 2 (crash fix): a new engine for every start. A kept engine remembers the microphone format from
+    /// when it was made; after the audio route changes, installTap with that format throws and kills the app.
+    private var audioEngine = AVAudioEngine()
     private var recognizer: SFSpeechRecognizer?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -52,6 +56,9 @@ final class SpeechDictationService: NSObject {
 
     @MainActor
     func start() async {
+        guard AudioTapFormat.mayStart(isRecording: isRecording, isStarting: isStarting) else { return }
+        isStarting = true
+        defer { isStarting = false }
         errorText = nil
 
         let speechStatus = await withCheckedContinuation { (cont: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
@@ -102,10 +109,22 @@ final class SpeechDictationService: NSObject {
         request.shouldReportPartialResults = true
         self.request = request
 
+        // Jan 2 crash fix: fresh engine, and check the format against the microphone as it is right now.
+        audioEngine.inputNode.removeTap(onBus: 0)
+        audioEngine = AVAudioEngine()
         let inputNode = audioEngine.inputNode
+        let hardware = inputNode.inputFormat(forBus: 0)
         let recordingFormat = inputNode.outputFormat(forBus: 0)
-        inputNode.removeTap(onBus: 0)
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak request] buffer, _ in
+        guard AudioTapFormat.isValid(sampleRate: hardware.sampleRate, channels: hardware.channelCount),
+              AudioTapFormat.isValid(sampleRate: recordingFormat.sampleRate, channels: recordingFormat.channelCount),
+              AudioTapFormat.matchesHardware(tapSampleRate: recordingFormat.sampleRate, hardwareSampleRate: hardware.sampleRate) else {
+            DebugLog.log("voice", "mic format not ready hw=\(hardware.sampleRate)/\(hardware.channelCount) tap=\(recordingFormat.sampleRate)/\(recordingFormat.channelCount)")
+            errorText = Tr.t("The microphone isn't ready. Try again in a moment.")
+            self.request = nil
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+            return
+        }
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak request] buffer, _ in   // preflight-ok: format checked by AudioTapFormat just above
             request?.append(buffer)
         }
 
@@ -113,6 +132,8 @@ final class SpeechDictationService: NSObject {
         do {
             try audioEngine.start()
         } catch {
+            inputNode.removeTap(onBus: 0)
+            self.request = nil
             errorText = Tr.f("Couldn't start the microphone: %@", error.localizedDescription)
             return
         }
@@ -138,6 +159,7 @@ final class SpeechDictationService: NSObject {
     }
 
     func stop() {
+        guard isRecording || request != nil || task != nil else { return }   // Jan 2: stop before any start did nothing to stop
         audioEngine.stop()
         audioEngine.inputNode.removeTap(onBus: 0)
         request?.endAudio()
