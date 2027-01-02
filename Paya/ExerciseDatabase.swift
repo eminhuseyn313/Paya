@@ -128,6 +128,9 @@ class ExerciseDatabase {
     /// Common gym names -> wording used by the bundled dataset.
     private static let searchSynonyms: [String: [String]] = [
         "pull up": ["pullup"], "push up": ["pushup"], "chin up": ["chin"],
+        // Jan 2 2027 (Emin): "hyperextension" and "back extension" find all three back extension moves.
+        "hyperextension": ["hyperextension", "back extension", "hip extension"],
+        "back extension": ["back extension", "hyperextension", "hip extension"],
         "trx": ["suspended"], "suspension": ["suspended"],
         "hammer strength": ["leverage"], "plate loaded": ["leverage"],
         "pec deck": ["butterfly", "pec deck"], "chest fly machine": ["butterfly"],

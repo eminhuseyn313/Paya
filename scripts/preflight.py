@@ -71,6 +71,21 @@ for f in files:
         if re.search(r'sets\[setIndex\]', body) and 'indices.contains(setIndex)' not in body and 'preflight-ok' not in body:
             fail(f"{os.path.relpath(f, ROOT)}:{src[:m.start()].count(chr(10)) + 2}  {m.group(1)} reads sets[setIndex] without checking the index")
 
+# 2c. Jan 2 2027 (Emin: Hyperextension disappeared): names he asked to keep must not be hidden as duplicates,
+# and every kept copy must exist in the catalog (exercises.json or SupplementalExercises.swift).
+print("2c. Library names stay visible")
+dup = open(os.path.join(ROOT, 'Paya/ExerciseDuplicates.swift'), encoding='utf-8').read()
+removed = dict(re.findall(r'^\s*"([^"]+)":\s*"([^"]+)",', dup.split('static let mustStayVisible')[0], re.M))
+keep = re.findall(r'^\s*"([^"]+)",\s*//', dup.split('static let mustStayVisible')[1].split('= [', 1)[1].split(']')[0], re.M)
+if not keep: fail("could not read ExerciseDuplicates.mustStayVisible")
+catalog = {e['name'].lower() for e in json.load(open(os.path.join(ROOT, 'exercises.json'), encoding='utf-8'))}
+catalog |= {n.lower() for n in re.findall(r'name:\s*"([^"]+)"', open(os.path.join(ROOT, 'Paya/SupplementalExercises.swift'), encoding='utf-8').read())}
+for k in keep:
+    if k.lower() in removed: fail(f"ExerciseDuplicates hides {k!r}, which Emin asked to keep")
+    if k.lower() not in catalog: fail(f"{k!r} (must stay visible) is not in the exercise catalog")
+for r, k in removed.items():
+    if k.lower() not in catalog: fail(f"hidden {r!r} points to {k!r}, which is not in the catalog (its history would open nothing)")
+
 # 2b. App Store automatic rejections (Jan 2 2027: 1.0 rejected, 2.5.1, Screen Time APIs without entitlement)
 print("2b. App Store rejection patterns")
 every = [f for f in glob.glob(os.path.join(ROOT, '**/*.swift'), recursive=True) if '/build/' not in f and '/tools/' not in f]

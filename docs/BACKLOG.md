@@ -1473,3 +1473,10 @@ people who turned on "Log sets by voice" (off by default) hit it.
 Fix: new engine each start, format checked against the mic before tapping (AudioTapFormat), one start at a time,
 safe cleanup on failure, a kind message instead of a crash. preflight now blocks any unchecked installTap.
 Test: tools/crash_logic_test (11 checks pass). Workaround until a new build: Settings > Reminders > "Log sets by voice" off.
+
+## Jan 2 2027: Hyperextension / Back Extension disappeared (Emin: "Fix it") — FIXED ON BRANCH
+Cause: the Dec 30 library duplicates round 2 hid "Hyperextensions (Back Extensions)" as a copy of "45-Degree Hip Extension"
+(ExerciseDuplicates). Its name still opened the 45-degree entry, so history stayed, but the name he looks for was gone and a
+search for "hyperextension" found nothing. Fix: visible again; "hyperextension" and "back extension" now find all three
+(Hyperextensions, Back Extension Machine, 45-Degree Hip Extension); preflight 2c fails if a name on ExerciseDuplicates.mustStayVisible
+is hidden or a hidden copy points to a name missing from the catalog.

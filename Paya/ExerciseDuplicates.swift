@@ -29,10 +29,18 @@ nonisolated enum ExerciseDuplicates {
         "knee/hip raise on parallel bars": "Captain's Chair Leg Raise",
         "shoulder press - with bands": "Resistance Band Overhead Press",
         "cat stretch": "Cat Cow",
-        "hyperextensions (back extensions)": "45-Degree Hip Extension",
+        // Jan 2 2027 (Emin: "hyperextension, back extension ... disappeared from my list. Fix it."):
+        // "Hyperextensions (Back Extensions)" is visible again (listed in the keep list below).
         // Dec 31 (Emin, "Hamısını gizlət (5)"): missed in the Dec 30 review, found in the full sweep.
         "leverage shoulder press": "Machine Shoulder Press",
         "pushups (close and wide hand positions)": "Pushups",
+    ]
+
+    /// Names Emin asked to keep in the library. scripts/preflight.py fails if one of them is hidden above.
+    static let mustStayVisible: [String] = [
+        "Hyperextensions (Back Extensions)",   // Jan 2 2027
+        "Back Extension Machine",              // Jan 2 2027
+        "45-Degree Hip Extension",             // Jan 2 2027
     ]
 
     /// The kept name when `name` is a removed copy, else nil.
