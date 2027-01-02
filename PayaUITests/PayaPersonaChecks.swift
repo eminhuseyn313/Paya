@@ -13,7 +13,12 @@ final class PayaPersonaChecks: PayaUITestCase {
 
     @MainActor
     private func conditionLeaks(_ app: XCUIApplication) -> [String] {
-        conditionWords.filter { anyElement(app, containing: [$0]).exists }
+        // Run 1019: the hidden test line is not app content, so it never counts.
+        conditionWords.filter { word in
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS %@ AND identifier != %@", word, "uitest.debug"))
+                .firstMatch.exists
+        }
     }
 
     @MainActor
@@ -65,7 +70,7 @@ final class PayaPersonaChecks: PayaUITestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
         sleep(3)
         shot(app, "Condition Home")
-        let ring = scrollFind(app, anyOf: ["Flare risk"])
+        let ring = scrollFind(app, anyOf: ["Flare risk"], swipes: 16)
         shot(app, "Condition Home flare ring")
         XCTAssertTrue(ring, "A person with a condition lost the Home flare ring · \(debug(app))")
         openTab(app, "Health")
@@ -82,7 +87,7 @@ final class PayaPersonaChecks: PayaUITestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
         sleep(3)
         shot(app, "Pounds Home")
-        let lbs = scrollFind(app, anyOf: ["183"])
+        let lbs = scrollFind(app, anyOf: ["183"], swipes: 16)
         shot(app, "Pounds Home weight")
         XCTAssertTrue(lbs, "Home weight is not shown in pounds (expected 183 lbs) · \(debug(app))")
         XCTAssertFalse(anyElement(app, containing: ["83 kg", "83.0 kg"]).exists, "Home still shows kg for a pounds user · \(debug(app))")

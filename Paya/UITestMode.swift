@@ -73,7 +73,7 @@ enum UITestMode {
         let mine = all.filter { $0.profileId == pid && $0.isCompleted }
         let streak = GymWeek.streak(mine, planned: max(1, TrainingDayStore.all(context: context).count))
         return "debug sessions=\(all.count) mine=\(mine.count) planned=\(TrainingDayStore.all(context: context).count) "
-            + "streak=\(streak) flare=\(appState.flareEngineEnabled) lbs=\(appState.profile.prefersLbs) "
+            + "streak=\(streak) cond=\(appState.flareEngineEnabled) lbs=\(appState.profile.prefersLbs) "
             + "profile=\(pid == nil ? "none" : "set") seeded=\(UserDefaults.standard.bool(forKey: "uitest_seeded"))"
     }
 
@@ -86,8 +86,10 @@ enum UITestMode {
         let monday = GymWeek.start()
         let pid = ActiveProfile.id
         var days: [Date] = []
-        // Mon to Fri: 5 gym days a week meets any plan of up to 5 days, so a 0 flame is never the seed's fault.
-        for w in 1...4 { for d in [0, 1, 2, 3, 4] { days.append(cal.date(byAdding: .day, value: -7 * w + d, to: monday) ?? monday) } }
+        // Run 1019: the new-user plan has 6 days, and a week counts for the flame only when every planned day is
+        // done, so 5 days a week gave 0. Log as many days a week as the plan has (at least 3, at most 7).
+        let perWeek = min(7, max(3, TrainingDayStore.all(context: context).count))
+        for w in 1...4 { for d in 0..<perWeek { days.append(cal.date(byAdding: .day, value: -7 * w + d, to: monday) ?? monday) } }
         days.append(monday)
         for day in days {
             let s = TrainingSession(sessionType: "Strength", date: day.addingTimeInterval(18 * 3600),
