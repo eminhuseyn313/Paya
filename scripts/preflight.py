@@ -58,6 +58,19 @@ for f in files:
         for pat, why in BANNED:
             if re.search(pat, line): fail(f"{os.path.relpath(f, ROOT)}:{n}  {why}\n      {line.strip()[:100]}")
 
+# 2a. Jan 2 2027 crash sweep: a function that takes setIndex and reads sets[setIndex] must check the index first
+# (a set row can keep an old index after the lock screen, the Watch or an undo changed the list).
+print("2a. Set index checks")
+for f in files:
+    src = open(f, encoding='utf-8', errors='ignore').read()
+    for m in re.finditer(r'\n\s*(?:@\w+\s+)*(?:private |fileprivate |static |nonisolated |mutating )*func (\w+)\([^)]*setIndex: Int[^)]*\)[^{]*\{', src):
+        i, depth = m.end(), 1
+        while i < len(src) and depth > 0:
+            depth += (src[i] == '{') - (src[i] == '}'); i += 1
+        body = src[m.end():i]
+        if re.search(r'sets\[setIndex\]', body) and 'indices.contains(setIndex)' not in body and 'preflight-ok' not in body:
+            fail(f"{os.path.relpath(f, ROOT)}:{src[:m.start()].count(chr(10)) + 2}  {m.group(1)} reads sets[setIndex] without checking the index")
+
 # 2b. App Store automatic rejections (Jan 2 2027: 1.0 rejected, 2.5.1, Screen Time APIs without entitlement)
 print("2b. App Store rejection patterns")
 every = [f for f in glob.glob(os.path.join(ROOT, '**/*.swift'), recursive=True) if '/build/' not in f and '/tools/' not in f]

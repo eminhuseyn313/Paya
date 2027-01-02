@@ -2379,7 +2379,8 @@ struct ExerciseMoreSheet: View {
     private func setNextSetType(_ target: TrainViewModel.SetType) {
         guard let idx = nextIndex else { return }
         for _ in 0..<4 {
-            if vm.exerciseStates[exercise.id]?.sets[idx].setType == target { break }
+            guard let sets = vm.exerciseStates[exercise.id]?.sets, sets.indices.contains(idx) else { break }   // Jan 2 crash sweep
+            if sets[idx].setType == target { break }
             vm.cycleSetType(exerciseId: exercise.id, setIndex: idx)
         }
         Haptics.light()

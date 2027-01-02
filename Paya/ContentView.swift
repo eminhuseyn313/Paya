@@ -128,6 +128,8 @@ struct ContentView: View {
                     })
                 } else {
                     mainTabs(state: state)
+                        // UI tests only: open the exercise library straight away (Jan 2 crash tests).
+                        .sheet(isPresented: .constant(UITestMode.openScreen == "library")) { ExerciseLibraryView() }
                         // UI tests only: a hidden line the tests read to explain a failed check.
                         .overlay(alignment: .topLeading) {
                             if UITestMode.isOn {

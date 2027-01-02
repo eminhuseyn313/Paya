@@ -112,4 +112,22 @@ enum UITestMode {
             BiometricStore.shared.scheduleLiveRefresh()   // same path a real HKObserverQuery takes
         }
     }
+
+    // MARK: Jan 2 2027 crash tests (Emin: "I don't want this experience any crash in my app anymore")
+
+    /// A screen the test opens straight away (PAYA_UITEST_OPEN=library): the exercise library.
+    static var openScreen: String? { isOn ? ProcessInfo.processInfo.environment["PAYA_UITEST_OPEN"] : nil }
+
+    /// Same path as the Lock Screen "Log set" button: after PAYA_UITEST_LOCKTAPS_AFTER seconds, N taps are
+    /// written down and the Train screen is told (LogNextSetIntent does exactly this in the app's process).
+    static func scheduleLockTapsIfAsked() {
+        let env = ProcessInfo.processInfo.environment
+        guard isOn, let n = env["PAYA_UITEST_LOCKTAPS"].flatMap(Int.init), n > 0 else { return }
+        let secs = env["PAYA_UITEST_LOCKTAPS_AFTER"].flatMap(Double.init) ?? 20
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(secs * 1_000_000_000))
+            for _ in 0..<min(n, 10) { PendingLockScreenSets.add() }
+            NotificationCenter.default.post(name: .payaLogNextSetFromActivity, object: nil)
+        }
+    }
 }

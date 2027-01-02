@@ -1766,7 +1766,7 @@ class TrainViewModel {
     /// Called right after a set is ticked, with the exercise's updated (not yet stored) state.
     private func voiceCoachAfterSet(state: ExerciseState, setIndex: Int) {
         let coach = VoiceCoach.shared
-        guard coach.anyOn else { return }
+        guard coach.anyOn, state.sets.indices.contains(setIndex) else { return }   // Jan 2 crash sweep
         coach.nextSetLine = { [weak self] in self?.spokenNextSet() }
         let set = state.sets[setIndex]
         if coach.isOn(.record), !set.isWarmup, set.weightKg > 0,
@@ -1976,7 +1976,8 @@ class TrainViewModel {
     }
 
     func updateReps(exerciseId: String, setIndex: Int, reps: Int) {
-        guard var state = exerciseStates[exerciseId] else { return }
+        // Jan 2 crash sweep: a set row can hold an old index after a set was added/removed (lock screen, Watch).
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
         state.sets[setIndex].reps = reps
         exerciseStates[exerciseId] = state
         focusedExerciseId = exerciseId
@@ -2273,7 +2274,7 @@ class TrainViewModel {
     }
 
     func cycleSetType(exerciseId: String, setIndex: Int) {
-        guard var state = exerciseStates[exerciseId] else { return }
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }   // Jan 2 crash sweep
         let current = state.sets[setIndex].setType
         let next: SetType
         switch current {

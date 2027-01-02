@@ -152,6 +152,7 @@ extension TrainViewModel {
     }
 
     private func coachPublishComment(for st: ExerciseState, setIndex: Int) {
+        guard st.sets.indices.contains(setIndex) else { return }   // Jan 2 crash sweep
         let set = st.sets[setIndex]
         guard let input = coachInput(for: st, setIndex: setIndex),
               let comment = CoachFeedbackEngine.comment(input) else {

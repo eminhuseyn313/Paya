@@ -16,6 +16,7 @@ struct PayaApp: App {
         UITestMode.resetIfAsked()
         UITestMode.prepareHealth()
         UITestMode.scheduleFakeSyncIfAsked()
+        UITestMode.scheduleLockTapsIfAsked()
         HealthMonitor.start()   // crash and freeze black box (see HealthMonitor.swift)
         // Set before launch finishes, so a notification button pressed while Paya is closed
         // (dose "I took it", water) reaches the delegate when iOS wakes the app in the background.

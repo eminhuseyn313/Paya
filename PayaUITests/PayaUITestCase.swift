@@ -14,7 +14,7 @@ class PayaUITestCase: XCTestCase {
 
     @MainActor
     func launch(reset: Bool = true, health: Bool = true, seed: Bool = false, fitbitSyncAfter: Int? = nil,
-                persona: String? = nil) -> XCUIApplication {
+                persona: String? = nil, env: [String: String] = [:]) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-PayaUITest", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-paya_language", "en"]
         if reset { args.append("-PayaUITestReset") }
@@ -23,6 +23,7 @@ class PayaUITestCase: XCTestCase {
         if let persona { args += ["-PayaUITestPersona", persona] }
         app.launchArguments = args
         if let s = fitbitSyncAfter { app.launchEnvironment["PAYA_UITEST_FITBIT_SYNC_AFTER"] = String(s) }
+        for (k, v) in env { app.launchEnvironment[k] = v }
         addUIInterruptionMonitor(withDescription: "System alerts") { alert in
             for label in ["Allow", "Allow While Using App", "Allow Once", "OK", "Don’t Allow", "Don't Allow", "Not Now"] {
                 let b = alert.buttons[label]

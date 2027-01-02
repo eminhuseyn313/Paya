@@ -61,3 +61,13 @@ loses the flare ring, or if a pounds user sees kg on Home.
   loaded number and the seed has 5 gym days a week; a 0 that stays would be a real bug.
 - Workflow "Paya UI Tests": manual start only, so pushes never trigger it. PAYA_SHOTS_TOKEN is set (secret).
 - The TestFlight archive does not build the test target, so the tests cannot break a build.
+
+## Jan 2 2027: crash checks (PayaCrashChecks, tests 15-20)
+Emin: "I don't want this experience any crash in my app anymore." Each test fails when Paya stops running.
+- 15 Library with Shoulders + Machine filters, scroll, open 4 exercises (Dec 31 crash, build 1001, no log).
+- 16 Lock Screen "Log set" x2 while the app is in the background (PAYA_UITEST_LOCKTAPS), then Add set and effort (today's crash path).
+- 17 Fast taps: log, Add set, Undo, Skip, fast tab switching during a workout.
+- 18 Background/foreground 5 times during a workout and rest.
+- 19 Rotate every tab.
+- 20 No Health permission: every tab and a logged set.
+Test switches: PAYA_UITEST_OPEN=library, PAYA_UITEST_LOCKTAPS=N, PAYA_UITEST_LOCKTAPS_AFTER=seconds.
