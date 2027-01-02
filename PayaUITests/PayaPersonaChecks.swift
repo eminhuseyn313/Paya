@@ -72,7 +72,7 @@ final class PayaPersonaChecks: PayaUITestCase {
         shot(app, "Condition Home")
         let ring = scrollFind(app, anyOf: ["Flare risk"], swipes: 16)
         shot(app, "Condition Home flare ring")
-        XCTAssertTrue(ring, "A person with a condition lost the Home flare ring · \(debug(app))")
+        XCTAssertTrue(ring, "A person with a condition lost the Home flare ring · seen: \(seen(app, ["Weight", "Record", "Stress", "Flare"])) · \(debug(app))")
         openTab(app, "Health")
         shot(app, "Condition Health")
     }
@@ -89,7 +89,7 @@ final class PayaPersonaChecks: PayaUITestCase {
         shot(app, "Pounds Home")
         let lbs = scrollFind(app, anyOf: ["183"], swipes: 16)
         shot(app, "Pounds Home weight")
-        XCTAssertTrue(lbs, "Home weight is not shown in pounds (expected 183 lbs) · \(debug(app))")
+        XCTAssertTrue(lbs, "Home weight is not shown in pounds (expected 183 lbs) · seen: \(seen(app, ["Weight", "lb", "kg"])) · \(debug(app))")
         XCTAssertFalse(anyElement(app, containing: ["83 kg", "83.0 kg"]).exists, "Home still shows kg for a pounds user · \(debug(app))")
         openTab(app, "Train"); shot(app, "Pounds Train")
         openTab(app, "Progress"); shot(app, "Pounds Progress")

@@ -59,6 +59,14 @@ class PayaUITestCase: XCTestCase {
         return e.exists ? e.label : "no debug line"
     }
 
+    /// Labels on screen that contain any of the words, for a failure message (what the test did see).
+    @MainActor
+    func seen(_ app: XCUIApplication, _ words: [String]) -> String {
+        let pred = NSPredicate(format: words.map { _ in "label CONTAINS[c] %@" }.joined(separator: " OR "), argumentArray: words)
+        let labels = app.descendants(matching: .any).matching(pred).allElementsBoundByIndex.prefix(6).map { $0.label }
+        return labels.isEmpty ? "none of \(words)" : labels.joined(separator: " | ")
+    }
+
     /// Scrolls down the current screen looking for any of the texts; scrolls back up afterwards.
     @MainActor
     func scrollFind(_ app: XCUIApplication, anyOf texts: [String], swipes: Int = 6) -> Bool {

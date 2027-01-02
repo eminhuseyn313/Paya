@@ -88,7 +88,8 @@ enum UITestMode {
         var days: [Date] = []
         // Run 1019: the new-user plan has 6 days, and a week counts for the flame only when every planned day is
         // done, so 5 days a week gave 0. Log as many days a week as the plan has (at least 3, at most 7).
-        let perWeek = min(7, max(3, TrainingDayStore.all(context: context).count))
+        // Run 1020: the seed runs before the plan is saved (count 0 -> 3 a day), so log every day: any plan is met.
+        let perWeek = 7
         for w in 1...4 { for d in 0..<perWeek { days.append(cal.date(byAdding: .day, value: -7 * w + d, to: monday) ?? monday) } }
         days.append(monday)
         for day in days {
