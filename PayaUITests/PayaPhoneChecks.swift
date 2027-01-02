@@ -30,6 +30,7 @@ final class PayaPhoneChecks: PayaUITestCase {
         assertNotBlank(app, "Health")
         openTab(app, "Home")
         if tap(app, app.buttons["Profile and switch profile"]) { shot(app, "Me") }
+        _ = scrollFind(app, anyOf: ["How Paya knows you"])   // run 1018: the tile sits lower on the Me sheet
         if tap(app, anyElement(app, containing: ["How Paya knows you"])) {
             shot(app, "How Paya knows you")
             XCTAssertTrue(waitFor(app, anyOf: ["Fitbit"], timeout: 5), "How Paya knows you does not list Fitbit")
@@ -81,7 +82,7 @@ final class PayaPhoneChecks: PayaUITestCase {
         var waited = 0
         while homeLabel.hasPrefix("0 ") && waited < 20 { sleep(1); waited += 1; homeLabel = homeFlame.label }
         shot(app, "Home flame \(homeLabel) after \(waited)s")
-        XCTAssertFalse(homeLabel.hasPrefix("0 "), "Home flame still shows 0 after 20 s with 4 full weeks logged")
+        XCTAssertFalse(homeLabel.hasPrefix("0 "), "Home flame still shows 0 after 20 s with 4 full weeks logged · \(debug(app))")
         openTab(app, "Progress")
         shot(app, "Progress")
         let progFlame = app.descendants(matching: .any).matching(pred).firstMatch
@@ -124,13 +125,13 @@ final class PayaPhoneChecks: PayaUITestCase {
     func test07_BodyPictureWizard() {
         let app = launch()
         passSignInAndSetup(app)
+        // Run 1018: the entry is Settings > Profile > My body picture.
         tap(app, app.buttons["Settings"])
         shot(app, "Settings")
-        var opened = tap(app, anyElement(app, containing: ["Add your picture", "Body picture"]))
-        if !opened {
-            goBack(app)
-            opened = tap(app, anyElement(app, containing: ["Add your picture"]))
-        }
+        tap(app, anyElement(app, containing: ["Goal, body, how Paya knows you"]))
+        _ = scrollFind(app, anyOf: ["My body picture"])
+        shot(app, "Settings Profile")
+        let opened = tap(app, anyElement(app, containing: ["My body picture"]))
         guard opened else { shot(app, "Body picture entry not found"); return }
         shot(app, "Body picture step 1")
         XCTAssertTrue(app.buttons["Copy and open Gemini"].waitForExistence(timeout: 5), "Step 1 has no Copy and open Gemini")
@@ -144,6 +145,7 @@ final class PayaPhoneChecks: PayaUITestCase {
     func test08_LogFood() {
         let app = launch()
         passSignInAndSetup(app)
+        _ = scrollFind(app, anyOf: ["Log food"])   // run 1018: the button sits below the first screen
         guard tap(app, anyElement(app, containing: ["Log food"])) else { shot(app, "Log food not found"); return }
         shot(app, "Log food")
         let field = app.textFields.firstMatch.exists ? app.textFields.firstMatch : app.searchFields.firstMatch

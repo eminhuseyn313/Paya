@@ -51,6 +51,22 @@ class PayaUITestCase: XCTestCase {
 
     // MARK: Finding things
 
+    /// The app's hidden test line (UITestMode.debugLine): workouts, plan days, flare switch, pounds.
+    @MainActor
+    func debug(_ app: XCUIApplication) -> String {
+        let e = app.descendants(matching: .any).matching(identifier: "uitest.debug").firstMatch
+        return e.exists ? e.label : "no debug line"
+    }
+
+    /// Scrolls down the current screen looking for any of the texts; scrolls back up afterwards.
+    @MainActor
+    func scrollFind(_ app: XCUIApplication, anyOf texts: [String], swipes: Int = 6) -> Bool {
+        var found = anyElement(app, containing: texts).waitForExistence(timeout: 3)
+        var n = 0
+        while !found && n < swipes { app.swipeUp(); n += 1; found = anyElement(app, containing: texts).waitForExistence(timeout: 1) }
+        return found
+    }
+
     @MainActor
     func anyElement(_ app: XCUIApplication, containing texts: [String]) -> XCUIElement {
         let preds = texts.map { NSPredicate(format: "label CONTAINS[c] %@", $0) }

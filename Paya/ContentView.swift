@@ -128,6 +128,15 @@ struct ContentView: View {
                     })
                 } else {
                     mainTabs(state: state)
+                        // UI tests only: a hidden line the tests read to explain a failed check.
+                        .overlay(alignment: .topLeading) {
+                            if UITestMode.isOn {
+                                Text(verbatim: UITestMode.debugLine(context: modelContext, appState: appState))
+                                    .font(.system(size: 1)).opacity(0.02)
+                                    .accessibilityIdentifier("uitest.debug")
+                                    .allowsHitTesting(false)
+                            }
+                        }
                         .onAppear {
                             UITestMode.seedIfAsked(context: modelContext)   // UI tests only (-PayaUITestSeed)
                             UITestMode.applyPersonaIfAsked(context: modelContext, appState: appState)   // UI tests only

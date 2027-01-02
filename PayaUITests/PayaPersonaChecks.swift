@@ -65,7 +65,9 @@ final class PayaPersonaChecks: PayaUITestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
         sleep(3)
         shot(app, "Condition Home")
-        XCTAssertTrue(waitFor(app, anyOf: ["Flare risk"], timeout: 15), "A person with a condition lost the Home flare ring")
+        let ring = scrollFind(app, anyOf: ["Flare risk"])
+        shot(app, "Condition Home flare ring")
+        XCTAssertTrue(ring, "A person with a condition lost the Home flare ring · \(debug(app))")
         openTab(app, "Health")
         shot(app, "Condition Health")
     }
@@ -80,7 +82,10 @@ final class PayaPersonaChecks: PayaUITestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
         sleep(3)
         shot(app, "Pounds Home")
-        XCTAssertTrue(waitFor(app, anyOf: ["183"], timeout: 15), "Home weight is not shown in pounds (expected 183 lbs)")
+        let lbs = scrollFind(app, anyOf: ["183"])
+        shot(app, "Pounds Home weight")
+        XCTAssertTrue(lbs, "Home weight is not shown in pounds (expected 183 lbs) · \(debug(app))")
+        XCTAssertFalse(anyElement(app, containing: ["83 kg", "83.0 kg"]).exists, "Home still shows kg for a pounds user · \(debug(app))")
         openTab(app, "Train"); shot(app, "Pounds Train")
         openTab(app, "Progress"); shot(app, "Pounds Progress")
     }

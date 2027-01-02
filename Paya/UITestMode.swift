@@ -64,6 +64,19 @@ enum UITestMode {
         appState.syncFromPersonProfile(p)
     }
 
+    // MARK: What the test can read back (a failing check says why)
+
+    /// One line the UI tests read through accessibility: workouts, plan days, flare switch, pounds, profile.
+    static func debugLine(context: ModelContext, appState: AppState) -> String {
+        let pid = ActiveProfile.id
+        let all = (try? context.fetch(FetchDescriptor<TrainingSession>())) ?? []
+        let mine = all.filter { $0.profileId == pid && $0.isCompleted }
+        let streak = GymWeek.streak(mine, planned: max(1, TrainingDayStore.all(context: context).count))
+        return "debug sessions=\(all.count) mine=\(mine.count) planned=\(TrainingDayStore.all(context: context).count) "
+            + "streak=\(streak) flare=\(appState.flareEngineEnabled) lbs=\(appState.profile.prefersLbs) "
+            + "profile=\(pid == nil ? "none" : "set") seeded=\(UserDefaults.standard.bool(forKey: "uitest_seeded"))"
+    }
+
     // MARK: Demo workouts
 
     static func seedIfAsked(context: ModelContext) {
