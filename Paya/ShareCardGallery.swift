@@ -316,7 +316,7 @@ struct ShareCardGallery: View {
         guard data == nil else { return }
         let d0: SessionSummaryData? = session.map { summary ?? SessionSummaryData.build(session: $0, context: modelContext, profile: appState.profile, includeNext: false) }
         let store = BiometricStore.shared
-        if store.history.isEmpty { await store.loadHistory(daysBack: 30) }
+        await store.refreshIfStale(daysBack: 30, maxAge: 120)
         let ready = ReadinessEngine.compute(store: store, context: modelContext)?.score
         let built = await ShareCardDataBuilder.build(session: session, data: d0, context: modelContext,
                                                      prefersLbs: appState.profile.prefersLbs, name: appState.profile.name, readiness: ready)

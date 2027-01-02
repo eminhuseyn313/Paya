@@ -94,7 +94,7 @@ enum ChronoNutritionEngine {
 
         // 2. Load biometric history
         let bio = BiometricStore.shared
-        if bio.history.isEmpty { await bio.loadHistory(daysBack: 90) }
+        await bio.refreshIfStale(daysBack: 90, maxAge: 120)
 
         // Build date-indexed biometric lookup
         var bioByDate: [String: DailySummary] = [:]

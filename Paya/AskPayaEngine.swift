@@ -93,9 +93,7 @@ enum AskPayaEngine {
         lines.append("Profile: \(profile.name.isEmpty ? "the user" : profile.name), goal \(TrainingGoal(rawValue: profile.goalRaw)?.displayName ?? profile.goalRaw).")
 
         let store = BiometricStore.shared
-        if store.history.isEmpty {
-            await store.loadHistory(daysBack: 30)
-        }
+        await store.refreshIfStale(daysBack: 30, maxAge: 120)
         if let readiness = ReadinessEngine.compute(store: store, context: context) {
             let driverText = readiness.drivers.prefix(3)
                 .map { "\($0.label) \(Int($0.score))" }

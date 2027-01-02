@@ -144,9 +144,7 @@ enum CorrelationEngine {
         let pid = ActiveProfile.id
 
         let biometrics = BiometricStore.shared
-        if biometrics.history.isEmpty {
-            await biometrics.loadHistory(daysBack: daysBack)
-        }
+        await biometrics.refreshIfStale(daysBack: daysBack, maxAge: 120)
 
         async let noiseByDay = HealthKitManager.shared.fetchDailyEnvironmentalNoise(daysBack: daysBack)
         async let daylightByDay = HealthKitManager.shared.fetchDailyTimeInDaylight(daysBack: daysBack)

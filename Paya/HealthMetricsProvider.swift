@@ -64,38 +64,15 @@ final class HealthMetricsProvider {
 
         guard !samples.isEmpty else { return nil }
 
-        let asleepValues: Set<Int> = [
-            HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
-            HKCategoryValueSleepAnalysis.asleepCore.rawValue,
-            HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
-            HKCategoryValueSleepAnalysis.asleepREM.rawValue
-        ]
-        let inBedValue = HKCategoryValueSleepAnalysis.inBed.rawValue
-
-        // Prefer real asleep stages; fall back to inBed (Zepp writes these)
-        var relevant = samples.filter { asleepValues.contains($0.value) }
-        if relevant.isEmpty {
-            relevant = samples.filter { $0.value == inBedValue }
+        // Jan 2 2027: same rule as BiometricStore (SleepNightBuilder): one device per night, the one with
+        // the most real sleep. Merging every device gave more than Apple Health shows.
+        let segs = samples.map {
+            SleepNightBuilder.Segment(start: $0.startDate, end: $0.endDate, value: $0.value,
+                                      source: BiometricSource.from(bundleId: $0.sourceRevision.source.bundleIdentifier))
         }
-        guard !relevant.isEmpty else { return nil }
-
-        // Merge overlapping intervals (prevents multi-source double count)
-        let intervals = relevant
-            .map { (start: $0.startDate, end: $0.endDate) }
-            .sorted { $0.start < $1.start }
-
-        var merged: [(start: Date, end: Date)] = []
-        for interval in intervals {
-            if var last = merged.last, interval.start <= last.end {
-                last.end = max(last.end, interval.end)
-                merged[merged.count - 1] = last
-            } else {
-                merged.append(interval)
-            }
-        }
-
-        let totalSeconds = merged.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
-        let hours = min(totalSeconds / 3600.0, 16.0)   // sanity clamp
+        let nights = SleepNightBuilder.build(segs, calendar: calendar, isOn: { SourcePrefs.isOn($0) })
+        guard let night = nights[startOfToday] ?? nights.values.max(by: { $0.total < $1.total }) else { return nil }
+        let hours = min(night.total, 16.0)   // sanity clamp
         return hours > 0.5 ? hours : nil
     }
 

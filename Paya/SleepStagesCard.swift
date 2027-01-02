@@ -81,9 +81,7 @@ struct SleepStagesCard: View {
         .payaCard(padding: 14)
         .task {
             let biometrics = BiometricStore.shared
-            if biometrics.history.isEmpty {
-                await biometrics.loadHistory(daysBack: 14)
-            }
+            await biometrics.refreshIfStale(daysBack: 14, maxAge: 120)
             let today = biometrics.today ?? biometrics.yesterday
             deepHours = today?.sleepDeep
             remHours = today?.sleepREM

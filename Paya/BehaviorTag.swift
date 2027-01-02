@@ -178,9 +178,7 @@ enum BehaviorRecoveryEngine {
 
         // Gather readiness scores by date
         let store = BiometricStore.shared
-        if store.history.isEmpty {
-            await store.loadHistory(daysBack: 60)
-        }
+        await store.refreshIfStale(daysBack: 60, maxAge: 120)
 
         let calendar = Calendar.current
         var readinessByDate: [Date: Int] = [:]

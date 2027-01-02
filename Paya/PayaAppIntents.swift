@@ -116,9 +116,7 @@ struct FlareRiskStatusIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let context = ModelContext(SharedModelContainer.shared)
         let biometrics = BiometricStore.shared
-        if biometrics.history.isEmpty {
-            await biometrics.loadHistory(daysBack: 30)
-        }
+        await biometrics.refreshIfStale(daysBack: 30, maxAge: 120)
         let pid = ActiveProfile.id
         let descriptor = FetchDescriptor<HealthLog>(
             predicate: #Predicate<HealthLog> { $0.profileId == pid }

@@ -72,7 +72,7 @@ struct ReadinessDetailView: View {
             }
         }
         .onAppear { withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true } }
-        .task { if bio.history.isEmpty { await bio.loadHistory(daysBack: 30) } }
+        .task { await bio.refreshIfStale(daysBack: 30, maxAge: 120) }
     }
 
     // MARK: - Score Header

@@ -32,13 +32,26 @@ enum GymWeek {
 
     /// Week streak, the one number called "seriya" everywhere (Home, Məşq, İrəliləyiş, cards):
     /// consecutive weeks (Monday start) that reached the planned number of workout days.
-    static func streak(_ sessions: [TrainingSession], planned: Int, now: Date = .now) -> Int {
-        WeekStreak.compute(dates: sessions.filter { isGym($0) }.map(\.date), planned: planned, calendar: calendar, now: now)
+    static func streak(_ sessions: [TrainingSession], planned: Int, now: Date = .now, recordGoal: Bool = false) -> Int {
+        streak(dates: sessions.filter { isGym($0) }.map(\.date), planned: planned, now: now, recordGoal: recordGoal)
+    }
+
+    /// Jan 2 2027: remembers this week's goal and judges past weeks by their own goal (WeekGoalHistory).
+    /// recordGoal: only Home (the person's real plan, this week) writes the week's goal.
+    static func streak(dates: [Date], planned: Int, now: Date = .now, recordGoal: Bool = false) -> Int {
+        let cal = calendar
+        if recordGoal, cal.isDate(now, equalTo: Date(), toGranularity: .weekOfYear) {
+            WeekGoalHistory.record(max(1, planned), weekStart: start(of: now), calendar: cal)
+        }
+        return WeekStreak.compute(dates: dates, planned: planned, calendar: cal, now: now,
+                                  goal: { WeekGoalHistory.goal(weekStart: $0, calendar: cal) })
     }
 
     /// Backlog U4 A: did this month's one saved short week keep the streak alive?
     static func freezeUsedThisMonth(_ sessions: [TrainingSession], planned: Int, now: Date = .now) -> Bool {
-        let d = WeekStreak.detail(dates: sessions.filter { isGym($0) }.map(\.date), planned: planned, calendar: calendar, now: now)
+        let cal = calendar
+        let d = WeekStreak.detail(dates: sessions.filter { isGym($0) }.map(\.date), planned: planned, calendar: cal, now: now,
+                                  goal: { WeekGoalHistory.goal(weekStart: $0, calendar: cal) })
         return WeekStreak.usedThisMonth(d.frozen, calendar: calendar, now: now)
     }
 

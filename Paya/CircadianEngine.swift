@@ -161,7 +161,7 @@ struct CircadianCard: View {
     @MainActor
     private func compute() async {
         let bio = BiometricStore.shared
-        if bio.history.isEmpty { await bio.loadHistory(daysBack: 90) }
+        await bio.refreshIfStale(daysBack: 90, maxAge: 120)
 
         let sleepDays = bio.history.filter { $0.sleepHours != nil }
         guard sleepDays.count >= 30 else {

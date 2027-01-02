@@ -83,7 +83,7 @@ enum DailyCoachService {
         let model = DailyConsultant.shared
         let profile = ProfileStore.current(context: context)
         let store = BiometricStore.shared
-        if store.history.isEmpty { await store.loadHistory(daysBack: 30) }
+        await store.refreshIfStale(daysBack: 30, maxAge: 120)
         if !SleepStagesStore.shared.hasLoaded { await SleepStagesStore.shared.load(daysBack: 30) }
         let score = ReadinessEngine.compute(store: store, context: context)?.score
 
@@ -106,7 +106,7 @@ enum DailyCoachService {
     /// Recovery band and wristband signals only (used by the gym roadmap).
     static func localSignals(context: ModelContext) async -> (String?, DailyCoachWearable) {
         let store = BiometricStore.shared
-        if store.history.isEmpty { await store.loadHistory(daysBack: 30) }
+        await store.refreshIfStale(daysBack: 30, maxAge: 120)
         if !SleepStagesStore.shared.hasLoaded { await SleepStagesStore.shared.load(daysBack: 30) }
         let score = ReadinessEngine.compute(store: store, context: context)?.score
         let raw = DailyCoachGather.wearableRaw()

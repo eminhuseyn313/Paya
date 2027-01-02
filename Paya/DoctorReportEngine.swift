@@ -74,9 +74,7 @@ enum DoctorReportEngine {
 
         // Biometrics
         let biometrics = BiometricStore.shared
-        if biometrics.history.isEmpty {
-            await biometrics.loadHistory(daysBack: daysBack)
-        }
+        await biometrics.refreshIfStale(daysBack: daysBack, maxAge: 120)
         progress?.step("Sleep & recovery")
         let inWindow = biometrics.history.filter { $0.date >= periodStart }
         let sleepValues = inWindow.compactMap(\.sleepHours)

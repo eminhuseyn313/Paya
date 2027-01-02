@@ -1432,7 +1432,7 @@ struct PulseDashboardView: View {
             // workout days. Rest days never break it. The current week counts
             // once its goal is hit, and never breaks the streak before then.
             let planned = max(1, viewModel.thisWeekPossibleSessions)
-            let weeks = GymWeek.streak(completed, planned: planned)
+            let weeks = GymWeek.streak(completed, planned: planned, recordGoal: true)
             weeklyStreak = weeks
             streakFrozen = GymWeek.freezeUsedThisMonth(completed, planned: planned)
         }

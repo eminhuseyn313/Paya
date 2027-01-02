@@ -199,7 +199,7 @@ struct PersonalHealthNarrativeCard: View {
 
         // Sleep & recovery
         let bio = BiometricStore.shared
-        if bio.history.isEmpty { await bio.loadHistory(daysBack: 30) }
+        await bio.refreshIfStale(daysBack: 30, maxAge: 120)
         let recent = bio.history.filter { $0.date >= thirtyDaysAgo }
         let avgSleep = recent.compactMap(\.sleepHours).isEmpty ? nil :
             recent.compactMap(\.sleepHours).reduce(0, +) / Double(recent.compactMap(\.sleepHours).count)

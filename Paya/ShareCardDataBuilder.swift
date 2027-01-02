@@ -100,7 +100,7 @@ enum ShareCardDataBuilder {
         }
         d.longestRunDays = best
 
-        d.streakWeeks = WeekStreak.compute(dates: gym.map { $0.date }, planned: max(1, TrainingDayStore.all(context: context).count), calendar: cal, now: ref)
+        d.streakWeeks = GymWeek.streak(dates: gym.map { $0.date }, planned: max(1, TrainingDayStore.all(context: context).count), now: ref)   // Jan 2 2027: one streak rule
 
         // year totals + top lift
         if let yr = cal.dateInterval(of: .year, for: ref) {

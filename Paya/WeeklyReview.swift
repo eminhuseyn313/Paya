@@ -276,7 +276,7 @@ struct WeeklyReviewView: View {
         }
         .background(Pulse.canvasFallback.ignoresSafeArea())
         .task {
-            if BiometricStore.shared.history.isEmpty { await BiometricStore.shared.loadHistory(daysBack: 30) }
+            await BiometricStore.shared.refreshIfStale(daysBack: 30, maxAge: 120)
             review = WeeklyReviewEngine.build(context: modelContext, profile: appState.profile, flareTracked: appState.flareEngineEnabled)
             WeeklyReviewEngine.markSeen()
         }

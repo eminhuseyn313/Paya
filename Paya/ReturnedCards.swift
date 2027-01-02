@@ -111,8 +111,7 @@ struct ProgressReturnedCards: View {
             let pid = ActiveProfile.id
             let done = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
                 predicate: #Predicate { $0.isCompleted && $0.profileId == pid }))) ?? []
-            streak = WeekStreak.detail(dates: done.filter { GymWeek.isGym($0) }.map(\.date),
-                                       planned: max(1, week.plannedWorkouts)).weeks
+            streak = GymWeek.streak(done, planned: max(1, TrainingDayStore.all(context: modelContext).count))   // Jan 2 2027: same plan as Home (was a fixed 3)
         }
     }
 }

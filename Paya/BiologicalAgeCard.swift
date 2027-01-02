@@ -152,7 +152,7 @@ struct BiologicalAgeCard: View {
         guard chronAge > 0 else { isLoading = false; return }
 
         let bio = BiometricStore.shared
-        if bio.history.isEmpty { await bio.loadHistory(daysBack: 90) }
+        await bio.refreshIfStale(daysBack: 90, maxAge: 120)
 
         let recent = bio.history.suffix(90)
         let hrvValues = recent.compactMap(\.hrv)

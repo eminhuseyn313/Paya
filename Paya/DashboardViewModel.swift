@@ -196,7 +196,9 @@ class DashboardViewModel {
         thisWeekVolume = vol
 
         // Week streak: the one shared rule (see WeekStreak)
-        weekStreak = WeekStreak.compute(dates: completedSessions.map { $0.date }, planned: max(1, TrainingDayStore.all(context: context).count), calendar: calendar)
+        // Jan 2 2027: same rule as Home's flame (gym days only, Monday weeks, each week's own goal).
+        // It counted walks too and used the phone's week start, so two screens could show two streaks.
+        weekStreak = GymWeek.streak(completedSessions, planned: max(1, plannedDays), recordGoal: true)
     }
 
     /// Loads the dashboard timeline and wearable metrics together so independent

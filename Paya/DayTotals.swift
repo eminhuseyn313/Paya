@@ -60,52 +60,6 @@ enum DayTotals {
 /// The ONE weekly-streak rule used by Home, the finish screen and every share card:
 /// consecutive weeks that reached the planned number of workout days. The current week
 /// counts once its goal is hit and never breaks the streak before then.
-enum WeekStreak {
-    static func compute(dates: [Date], planned: Int, calendar: Calendar = .current, now: Date = Date()) -> Int {
-        detail(dates: dates, planned: planned, calendar: calendar, now: now).weeks
-    }
-
-    /// Backlog U4 A (Emin, Dec 24): the streak protects itself once a month.
-    /// A past week that is one workout short keeps the streak alive (it doesn't add to it),
-    /// at most one such week per calendar month. `frozen` lists the start of each saved week.
-    static func detail(dates: [Date], planned: Int, calendar: Calendar = .current, now: Date = Date()) -> (weeks: Int, frozen: [Date]) {
-        let need = max(1, planned)
-        let days = Set(dates.map { calendar.startOfDay(for: $0) })
-        func trainedDays(from start: Date) -> Int {
-            (0..<7).reduce(0) { n, i in
-                guard let d = calendar.date(byAdding: .day, value: i, to: start) else { return n }
-                return days.contains(calendar.startOfDay(for: d)) ? n + 1 : n
-            }
-        }
-        func month(_ d: Date) -> Int {
-            let c = calendar.dateComponents([.year, .month], from: d)
-            return (c.year ?? 0) * 12 + (c.month ?? 0)
-        }
-        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return (0, []) }
-        var weeks = trainedDays(from: thisWeek) >= need ? 1 : 0
-        var frozen: [Date] = [], pending: Date? = nil
-        var usedMonths = Set<Int>()
-        for back in 1...104 {
-            guard let start = calendar.date(byAdding: .day, value: -7 * back, to: thisWeek) else { break }
-            let n = trainedDays(from: start)
-            if n >= need {
-                weeks += 1
-                if let p = pending { frozen.append(p); pending = nil }   // a saved week only counts between real ones
-            } else if n == need - 1, pending == nil, !usedMonths.contains(month(start)) {
-                usedMonths.insert(month(start))
-                pending = start
-            } else { break }
-        }
-        return (weeks, frozen)
-    }
-
-    /// True when this month's one saved week has been used.
-    static func usedThisMonth(_ frozen: [Date], calendar: Calendar = .current, now: Date = Date()) -> Bool {
-        frozen.contains { calendar.isDate($0, equalTo: now, toGranularity: .month) }
-    }
-}
-
-
 /// Weights in plain customer words: "31 800 kg", never "31.8 t" or "klbs".
 enum VolumeText {
     /// "13 079": the same grouping as `text(kg:useLbs:)`, without the unit.

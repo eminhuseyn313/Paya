@@ -503,7 +503,7 @@ struct KnowsYouView: View {
 
     @MainActor private func loadLearning() async {
         let store = BiometricStore.shared
-        if store.history.count < 20 { await store.loadHistory(daysBack: 35) }
+        await store.refreshIfStale(daysBack: 35, maxAge: 120)
         learnDays = LearningProgress.days(Self.allTypes, history: WhoopHistoryStore.fill(store.history))
         origins = store.signalOrigins
     }
