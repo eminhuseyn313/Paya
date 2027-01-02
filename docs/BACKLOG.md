@@ -1472,4 +1472,4 @@ installTap threw an exception Swift can't catch. Every build since Dec 24 (W4 B)
 people who turned on "Log sets by voice" (off by default) hit it.
 Fix: new engine each start, format checked against the mic before tapping (AudioTapFormat), one start at a time,
 safe cleanup on failure, a kind message instead of a crash. preflight now blocks any unchecked installTap.
-Test: tools/crash_logic_test (11 checks pass). Workaround until a new build: Settings > Training > Log sets by voice off.
+Test: tools/crash_logic_test (11 checks pass). Workaround until a new build: Settings > Reminders > "Log sets by voice" off.
