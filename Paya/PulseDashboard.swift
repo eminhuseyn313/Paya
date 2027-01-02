@@ -160,6 +160,8 @@ struct PulseDashboardView: View {
             loadData(); refreshAdaptiveCache()
         }
         .onReceive(NotificationCenter.default.publisher(for: .adaptiveChanged)) { _ in adaptiveTick += 1; loadData() }
+        // Jan 2 2027: new Apple Health samples (e.g. a Fitbit sync raised last night's sleep) rebuild Home at once.
+        .onReceive(NotificationCenter.default.publisher(for: .healthDataChanged)) { _ in loadData(force: true) }
         .fullScreenCover(isPresented: $showSetup) {
             AdaptiveSetupView {
                 showSetup = false; adaptiveTick += 1

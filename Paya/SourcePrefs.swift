@@ -6,13 +6,38 @@ enum SourcePrefs {
     /// Apple Health switch from setup / "How Paya knows you". On before setup, so nobody loses data by upgrading.
     /// When off, nothing is read from Health and every card that needs it shows less.
     static var appleHealthOn: Bool {
+        migrateDefaultsIfNeeded()
         guard AdaptiveStore.personaName.isEmpty, let p = AdaptiveStore.loadReal(), p.setupDone else { return true }
         return p.appleHealth
+    }
+
+    // Jan 2 2027: setup used to start with Apple Health and Fitbit OFF, so a tester who allowed every
+    // Health type still got nothing in Paya. Profiles saved before this fix get both switched on once,
+    // unless the person flipped a source switch themselves after this fix (explicit choice).
+    private static let explicitKey = "sourceChoiceExplicit_v2"
+    private static let migratedKey = "sourceDefaultsMigrated_v2"
+    nonisolated(unsafe) private static var migrationChecked = false
+
+    /// Call when the person flips the Apple Health or Fitbit switch themselves.
+    static func markExplicitChoice() { UserDefaults.standard.set(true, forKey: explicitKey) }
+
+    static func migrateDefaultsIfNeeded() {
+        guard !migrationChecked else { return }
+        migrationChecked = true
+        let d = UserDefaults.standard
+        guard !d.bool(forKey: migratedKey) else { return }
+        d.set(true, forKey: migratedKey)
+        guard !d.bool(forKey: explicitKey), var p = AdaptiveStore.loadReal(), p.setupDone,
+              !p.appleHealth || !p.fitbit else { return }
+        p.appleHealth = true
+        p.fitbit = true
+        AdaptiveStore.saveReal(p)
     }
 
     /// A source is on unless the person turned it off in setup or "How Paya knows you".
     /// Before setup nothing is excluded, so nobody loses data by upgrading.
     static func isOn(_ source: BiometricSource) -> Bool {
+        migrateDefaultsIfNeeded()
         guard source == .fitbit, let p = AdaptiveStore.loadReal(), p.setupDone else { return true }
         return p.fitbit
     }

@@ -42,7 +42,9 @@ struct PulseHealthView: View {
     @State private var showWhyNote = false
     @State private var showCheckIn = false
     @State private var showMorningNote = false
-    @State private var sleepSummary: DailySummary? = nil
+    // Jan 2 2027: read live from the store (was a copy taken before the reload finished, so it kept
+    // yesterday's or a half-synced night).
+    private var sleepSummary: DailySummary? { BiometricStore.shared.today }
     @State private var stressToday: Int? = nil
     @State private var adviceFeedback: String? = nil
     // Sağlamlıq E row sheets (Hərəkət, Bədən, Vəziyyət jurnalı, Cihazlar, Ekspertlər)
@@ -231,6 +233,14 @@ struct PulseHealthView: View {
         }
         .sheet(isPresented: $showCheckIn) { DailyCheckInView(onDone: { vm.load(context: modelContext) }) }
         .sheet(isPresented: $showMorningNote) { MorningBriefView() }
+        // Jan 2 2027: Apple Health got new samples (e.g. a Fitbit sync): redraw sleep, readiness and the rest.
+        .onReceive(NotificationCenter.default.publisher(for: .healthDataChanged)) { _ in
+            Task {
+                await vm.loadHealthKitData()
+                readinessReport = ReadinessEngine.compute(store: BiometricStore.shared, context: modelContext)
+                publishReadiness()
+            }
+        }
         .onAppear {
             vm.bodyWeightKg = appState.profile.currentWeightKg
             WatchSessionManager.shared.refreshWearSignal()   // Dec 30: also finds other watches' heart rate (background query)
@@ -249,15 +259,13 @@ struct PulseHealthView: View {
                 // Load BiometricStore for proper ReadinessEngine scoring
                 // (shares the singleton with dashboard, so no duplicate fetch)
                 let store = BiometricStore.shared
-                if store.history.isEmpty {
-                    await store.loadHistory(daysBack: 30)
-                }
+                // Jan 2 2027: reload when older than a minute, not only when empty, so new Health data shows.
+                await store.refreshIfStale(daysBack: 30, maxAge: 60)
                 readinessReport = ReadinessEngine.compute(store: store, context: modelContext)
                 publishReadiness()
                 await loadNarrative(store: store)
             }
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
-            sleepSummary = BiometricStore.shared.today
             stressToday = StressEngine.read().value
             loadTrendCount()
         }

@@ -1,6 +1,7 @@
 import Foundation
 import HealthKit
 import SwiftUI
+import UIKit
 
 // MARK: - Biometric Source
 
@@ -173,9 +174,20 @@ class BiometricStore {
 
     // MARK: - Load history from HealthKit
 
+    /// When the last loadHistory finished, and how many days it covered (Jan 2 2027, fresh-data fix).
+    private(set) var lastLoadedAt: Date? = nil
+    private var lastDaysBack: Int = 30
+
+    /// Reloads only when the last load is older than maxAge (or there is none). Screens call this when
+    /// they appear, instead of "load once if empty", so new Health data (e.g. a Fitbit sync) shows up.
+    func refreshIfStale(daysBack: Int = 30, maxAge: TimeInterval = 60) async {
+        if let t = lastLoadedAt, Date().timeIntervalSince(t) < maxAge, lastDaysBack >= daysBack, !history.isEmpty { return }
+        await loadHistory(daysBack: max(daysBack, lastDaysBack))
+    }
+
     func loadHistory(daysBack: Int = 30) async {
         isLoading = true
-        defer { isLoading = false }
+        defer { isLoading = false; lastLoadedAt = Date(); lastDaysBack = daysBack }
         // Apple Health switched off in Paya: nothing is read, nothing is shown.
         guard SourcePrefs.appleHealthOn else { history = []; return }
 
@@ -255,9 +267,12 @@ class BiometricStore {
         let steadiness = await steadinessSamples
 
         // Aggregate per day
+        // Samples come newest first. Jan 2 2027: resting HR and weight keep the day's NEWEST value (they kept
+        // the oldest, so a later update from a band or scale never showed). HRV keeps the overnight reading.
+        var restingSet: Set<Date> = []
         for sample in SourcePrefs.pick(hr, .restingHR) where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
-            s.restingHR = sample.value
+            if restingSet.insert(calendar.startOfDay(for: sample.date)).inserted { s.restingHR = sample.value }
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
@@ -283,19 +298,28 @@ class BiometricStore {
             sourcesDetected.insert(sample.source)
             store(s)
         }
+        var weightSet: Set<Date> = []
         for sample in SourcePrefs.pick(weight, .weight) where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
-            s.weight = sample.value
+            if weightSet.insert(calendar.startOfDay(for: sample.date)).inserted { s.weight = sample.value }
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for (dayStart, stepCount) in aggregateDaily(SourcePrefs.pick(steps, .steps).filter { SourcePrefs.isOn($0.source) }) {
+        // Jan 2 2027: raw step / energy samples were summed across every device, so iPhone + Apple Watch +
+        // Fitbit counted the same walk two or three times. Unless the person pinned one device or switched
+        // Fitbit off, use Apple Health's own daily totals (it removes the overlap, like the Health app).
+        let useHealthTotals = SourcePrefs.isOn(.fitbit)
+        let stepTotals = (useHealthTotals && SourcePrefs.preferred(.steps) == nil)
+            ? await fetchDailySums(.stepCount, unit: .count(), startDate: startDate) : nil
+        let energyTotals = (useHealthTotals && SourcePrefs.preferred(.activeEnergy) == nil)
+            ? await fetchDailySums(.activeEnergyBurned, unit: .kilocalorie(), startDate: startDate) : nil
+        for (dayStart, stepCount) in stepTotals ?? aggregateDaily(SourcePrefs.pick(steps, .steps).filter { SourcePrefs.isOn($0.source) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.steps = Int(stepCount)
             store(s)
         }
-        for (dayStart, kcal) in aggregateDaily(SourcePrefs.pick(energy, .activeEnergy).filter { SourcePrefs.isOn($0.source) }) {
+        for (dayStart, kcal) in energyTotals ?? aggregateDaily(SourcePrefs.pick(energy, .activeEnergy).filter { SourcePrefs.isOn($0.source) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.activeEnergy = kcal
             store(s)
@@ -345,6 +369,44 @@ class BiometricStore {
             origins[.sleepHours] = SignalOrigin(source: src, lastDate: day)
         }
         signalOrigins = origins
+    }
+
+    // MARK: - Live updates (Jan 2 2027)
+    // Emin: sleep in Apple Health went 7 h 11 m -> 7 h 55 m after the Fitbit app synced, Paya kept the old
+    // number. Paya only read Health when a screen loaded. Now an HKObserverQuery per signal tells Paya when
+    // new samples land (another app's sync included); while Paya is open it reloads and posts
+    // .healthDataChanged so Home and Health redraw.
+    private var observers: [HKObserverQuery] = []
+    private var pendingLiveRefresh: Task<Void, Never>? = nil
+
+    func startLiveUpdates() {
+        guard observers.isEmpty, HKHealthStore.isHealthDataAvailable(), SourcePrefs.appleHealthOn else { return }
+        var types: [HKSampleType] = []
+        if let t = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { types.append(t) }
+        for id in [HKQuantityTypeIdentifier.stepCount, .restingHeartRate, .heartRateVariabilitySDNN, .heartRate,
+                   .bodyMass, .activeEnergyBurned, .respiratoryRate, .oxygenSaturation] {
+            if let t = HKObjectType.quantityType(forIdentifier: id) { types.append(t) }
+        }
+        for t in types {
+            let q = HKObserverQuery(sampleType: t, predicate: nil) { _, completion, error in
+                completion()
+                guard error == nil else { return }
+                Task { @MainActor in BiometricStore.shared.scheduleLiveRefresh() }
+            }
+            healthStore.execute(q)
+            observers.append(q)
+        }
+    }
+
+    /// Many samples arrive in one sync: wait a few seconds, then reload once.
+    func scheduleLiveRefresh() {
+        pendingLiveRefresh?.cancel()
+        pendingLiveRefresh = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 6_000_000_000)
+            guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return }
+            await self.loadHistory(daysBack: self.lastDaysBack)
+            NotificationCenter.default.post(name: .healthDataChanged, object: nil)
+        }
     }
 
     // MARK: - Fetch quantity samples
@@ -445,61 +507,78 @@ class BiometricStore {
                 // inBed fallback, so a device that only logs "in bed" time
                 // showed zero sleep here while the Dashboard's figure,
                 // sourced from the other pipeline, showed a real number).
-                var asleepIntervalsByDay: [Date: [(start: Date, end: Date)]] = [:]
-                var inBedIntervalsByDay: [Date: [(start: Date, end: Date)]] = [:]
-                var deepByDay: [Date: Double] = [:]
-                var remByDay: [Date: Double] = [:]
-                var sourcesByDay: [Date: Set<BiometricSource>] = [:]
-                var awakeIntervalsByDay: [Date: [(start: Date, end: Date)]] = [:]
-                var hasStagesByDay: Set<Date> = []
+                // Jan 2 2027: one device per night. Paya used to merge every device's intervals into one
+                // night (Apple Watch + Fitbit gave more hours than either, and more than Apple Health shows).
+                // Now each night is built per device and the device with the most sleep is used, which is
+                // what Apple Health shows when a band's full night lands (7 h 55 m in Emin's report).
+                struct Night {
+                    var asleep: [(start: Date, end: Date)] = []
+                    var inBed: [(start: Date, end: Date)] = []
+                    var awake: [(start: Date, end: Date)] = []
+                    var deep: Double = 0
+                    var rem: Double = 0
+                    var hasDeep = false
+                    var hasRem = false
+                    var hasStages = false
+                }
+                var nights: [Date: [BiometricSource: Night]] = [:]
 
                 for sample in samples {
                     let hoursDelta = sample.endDate.timeIntervalSince(sample.startDate) / 3600.0
                     let dayStart = calendar.startOfDay(for: sample.endDate)
                     let source = BiometricSource.from(bundleId: sample.sourceRevision.source.bundleIdentifier)
-                    sourcesByDay[dayStart, default: []].insert(source)
-
+                    // Fitbit switched off in Paya: its nights are left out (other devices still count).
+                    guard SourcePrefs.isOn(source) else { continue }
+                    var n = nights[dayStart]?[source] ?? Night()
+                    let iv = (start: sample.startDate, end: sample.endDate)
                     switch sample.value {
-                    case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
-                         HKCategoryValueSleepAnalysis.asleepCore.rawValue:
-                        if sample.value == HKCategoryValueSleepAnalysis.asleepCore.rawValue { hasStagesByDay.insert(dayStart) }
-                        asleepIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
+                    case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue:
+                        n.asleep.append(iv)
+                    case HKCategoryValueSleepAnalysis.asleepCore.rawValue:
+                        n.hasStages = true; n.asleep.append(iv)
                     case HKCategoryValueSleepAnalysis.awake.rawValue:
-                        awakeIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
+                        n.awake.append(iv)
                     case HKCategoryValueSleepAnalysis.asleepDeep.rawValue:
-                        hasStagesByDay.insert(dayStart)
-                        asleepIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
-                        deepByDay[dayStart, default: 0] += hoursDelta
+                        n.hasStages = true; n.hasDeep = true; n.asleep.append(iv); n.deep += hoursDelta
                     case HKCategoryValueSleepAnalysis.asleepREM.rawValue:
-                        hasStagesByDay.insert(dayStart)
-                        asleepIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
-                        remByDay[dayStart, default: 0] += hoursDelta
+                        n.hasStages = true; n.hasRem = true; n.asleep.append(iv); n.rem += hoursDelta
                     case HKCategoryValueSleepAnalysis.inBed.rawValue:
-                        inBedIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
+                        n.inBed.append(iv)
                     default:
-                        break
+                        continue
                     }
+                    nights[dayStart, default: [:]][source] = n
                 }
 
                 var result: [Date: (total: Double, deep: Double?, rem: Double?, awakenings: Int?, wasoMin: Double?, efficiency: Double?, sources: Set<BiometricSource>)] = [:]
-                let allDays = Set(asleepIntervalsByDay.keys).union(inBedIntervalsByDay.keys)
-                for day in allDays {
-                    let asleep = asleepIntervalsByDay[day] ?? []
-                    let totalHours = asleep.isEmpty
-                        ? Self.mergedHours(inBedIntervalsByDay[day] ?? [])
-                        : Self.mergedHours(asleep)
-                    let cont = Self.sleepContinuity(asleep: asleep,
-                                                    awake: awakeIntervalsByDay[day] ?? [],
-                                                    inBed: inBedIntervalsByDay[day] ?? [],
-                                                    hasStages: hasStagesByDay.contains(day))
+                for (day, bySource) in nights {
+                    func hours(_ n: Night) -> Double {
+                        n.asleep.isEmpty ? Self.mergedHours(n.inBed) : Self.mergedHours(n.asleep)
+                    }
+                    // Real asleep data beats in-bed-only (the iPhone's bedtime), then the longest night wins.
+                    let pick = bySource.max { a, b in
+                        let aa = !a.value.asleep.isEmpty, bb = !b.value.asleep.isEmpty
+                        if aa != bb { return !aa }
+                        return hours(a.value) < hours(b.value)
+                    }
+                    guard let pick else { continue }
+                    let src = pick.key, n = pick.value
+                    let totalHours = hours(n)
+                    guard totalHours > 0 else { continue }
+                    // In-bed time from any device still frames efficiency for the chosen night.
+                    let inBedAll = bySource.values.flatMap { $0.inBed }
+                    let cont = Self.sleepContinuity(asleep: n.asleep,
+                                                    awake: n.awake,
+                                                    inBed: n.inBed.isEmpty ? inBedAll : n.inBed,
+                                                    hasStages: n.hasStages)
                     result[day] = (
                         total: totalHours,
-                        deep: deepByDay[day],
-                        rem: remByDay[day],
+                        deep: n.hasDeep ? n.deep : nil,
+                        rem: n.hasRem ? n.rem : nil,
                         awakenings: cont.awakenings,
                         wasoMin: cont.wasoMin,
                         efficiency: cont.efficiency,
-                        sources: sourcesByDay[day] ?? []
+                        sources: [src]
                     )
                 }
                 continuation.resume(returning: result)
@@ -565,6 +644,31 @@ class BiometricStore {
     }
 
     // MARK: - Daily aggregation for cumulative samples
+
+    /// Apple Health's de-duplicated total per calendar day (HKStatisticsCollectionQuery, cumulative sum).
+    /// nil when the query fails, so the caller falls back to the raw samples.
+    private func fetchDailySums(_ id: HKQuantityTypeIdentifier, unit: HKUnit, startDate: Date) async -> [Date: Double]? {
+        guard let type = HKObjectType.quantityType(forIdentifier: id) else { return nil }
+        let calendar = Calendar.current
+        let anchor = calendar.startOfDay(for: startDate)
+        let predicate = HKQuery.predicateForSamples(withStart: anchor, end: Date(), options: [])
+        return await withCheckedContinuation { continuation in
+            let q = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate,
+                                                options: .cumulativeSum, anchorDate: anchor,
+                                                intervalComponents: DateComponents(day: 1))
+            q.initialResultsHandler = { _, collection, error in
+                guard error == nil, let collection else { continuation.resume(returning: nil); return }
+                var out: [Date: Double] = [:]
+                collection.enumerateStatistics(from: anchor, to: Date()) { stats, _ in
+                    if let v = stats.sumQuantity()?.doubleValue(for: unit), v > 0 {
+                        out[calendar.startOfDay(for: stats.startDate)] = v
+                    }
+                }
+                continuation.resume(returning: out)
+            }
+            healthStore.execute(q)
+        }
+    }
 
     private func aggregateDaily(_ samples: [BiometricSample]) -> [Date: Double] {
         let calendar = Calendar.current
@@ -690,4 +794,9 @@ class BiometricStore {
                 return (day.date, (v - baseline.mean) / baseline.stdDev)
             }
     }
+}
+
+extension Notification.Name {
+    /// Posted after BiometricStore reloaded because Apple Health got new samples (Jan 2 2027).
+    static let healthDataChanged = Notification.Name("paya.healthDataChanged")
 }

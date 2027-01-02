@@ -226,6 +226,7 @@ class DashboardViewModel {
                 return
             }
             await manager.requestAuthorization()
+            BiometricStore.shared.startLiveUpdates()   // Jan 2 2027: refresh when Health gets new samples
         }
 
         async let sleep = HealthMetricsProvider.shared.fetchSleepRobust()

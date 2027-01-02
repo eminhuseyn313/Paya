@@ -18,8 +18,11 @@ struct AdaptiveProfile: Codable, Equatable {
     var minutes: Int = 45
     var location: TrainLocation = .gym
     var trackFlare: Bool = false
-    var appleHealth: Bool = false
-    var fitbit: Bool = false
+    // Jan 2 2027 (Emin: a Fitbit tester gave every Health consent, Paya read nothing): both were OFF by
+    // default in setup, so anyone who tapped Next switched Apple Health (or Fitbit) off inside Paya.
+    // Data sources are now ON unless the person turns one off.
+    var appleHealth: Bool = true
+    var fitbit: Bool = true
     var food: FoodLogging = .sometimes
     var setupDone: Bool = false
     var createdAt: Date = Date()

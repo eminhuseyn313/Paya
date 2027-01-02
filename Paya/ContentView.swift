@@ -256,6 +256,13 @@ struct ContentView: View {
                 applyPendingIntentNavigation()
                 refreshCheckup()   // cheap when nothing changed (once a day / new workout)
                 AppleEffortSync.run(context: modelContext)   // N12: effort into Apple Fitness (once per session)
+                // Jan 2 2027: watch Apple Health for new samples (another app's sync, e.g. Fitbit) while Paya is open.
+                if UserDefaults.standard.bool(forKey: "healthPrimerAccepted") {
+                    BiometricStore.shared.startLiveUpdates()
+                    // Observers may not fire for data that arrived while Paya was closed: one reload a few
+                    // seconds after opening picks up the latest sync and tells every screen.
+                    BiometricStore.shared.scheduleLiveRefresh()
+                }
                 // Morning Brief: look for fresh sleep every time the app opens (does nothing while off).
                 Task { await MorningBrief.shared.refresh(.foreground) }
                 // Dec 30 (Emin: "Gym Duo app açılanda yüklənməmiş olur"): Home is a lazy list, so the Gym Duo card

@@ -262,7 +262,9 @@ struct AdaptiveSetupView: View {
         VStack(alignment: .leading, spacing: 12) {
             title("Your data", "Connected data makes the daily call sharper.")
             Toggle(Tr.t("Apple Health"), isOn: $draft.appleHealth).frame(minHeight: 48)
+                .onChange(of: draft.appleHealth) { _, _ in SourcePrefs.markExplicitChoice() }
             Toggle(Tr.t("Fitbit"), isOn: $draft.fitbit).frame(minHeight: 48)
+                .onChange(of: draft.fitbit) { _, _ in SourcePrefs.markExplicitChoice() }
             Text(verbatim: Tr.t("Do you log food?")).font(.pulse(size: 17, weight: .bold)).padding(.top, 8)
             choice("Every day", selected: draft.food == .daily) { draft.food = .daily }
             choice("Sometimes", selected: draft.food == .sometimes) { draft.food = .sometimes }
@@ -345,13 +347,13 @@ struct KnowsYouView: View {
                 .buttonStyle(PulsePress())
 
                 // Sources: On/Off and the signals each one gives; tap toggles.
-                Button { Haptics.select(); profile.appleHealth.toggle() } label: {
+                Button { Haptics.select(); SourcePrefs.markExplicitChoice(); profile.appleHealth.toggle() } label: {
                     KnowsTile(label: Tr.t("Apple Health"), value: onOff(profile.appleHealth),
                               valueColor: profile.appleHealth ? HS.good : HS.tx3,
                               caption: signals(for: nil), icon: "heart.fill", iconTint: HS.bad)
                 }
                 .buttonStyle(PulsePress())
-                Button { Haptics.select(); profile.fitbit.toggle() } label: {
+                Button { Haptics.select(); SourcePrefs.markExplicitChoice(); profile.fitbit.toggle() } label: {
                     KnowsTile(label: Tr.t("Fitbit"), value: onOff(profile.fitbit),
                               valueColor: profile.fitbit ? HS.good : HS.tx3,
                               caption: signals(for: .fitbit), icon: "figure.walk", iconTint: HS.teal)
