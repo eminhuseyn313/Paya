@@ -69,5 +69,19 @@ check("Apple Watch is never switched off by the Fitbit switch", SourcePrefs.isOn
 check("7.92 h -> 7 h 55 min", DurationText.hm(7 + 55.0/60) == "7 h 55 min")
 check("0.5 h -> 30 min", DurationText.hm(0.5) == "30 min")
 
+// 8. Fake Health data the UI tests use (PayaUITests look for these exact texts on screen)
+let noon = D("2027-01-02 12:00")
+UITestFakeHealth.fitbitSynced = false
+let fh0 = UITestFakeHealth.history(now: noon, calendar: cal, isOn: all)
+check("UI test data: 30 days, today first", fh0.count == 30 && cal.isDate(fh0[0].date, inSameDayAs: noon))
+check("UI test data: before the Fitbit sync Home shows 7 h 11 min", DurationText.hm(fh0[0].sleepHours ?? 0) == "7 h 11 min")
+check("UI test data: 7,000 steps today", fh0[0].steps == 7000)
+UITestFakeHealth.fitbitSynced = true
+let fh1 = UITestFakeHealth.history(now: noon, calendar: cal, isOn: all)
+check("UI test data: after the sync 7 h 55 min from Fitbit", DurationText.hm(fh1[0].sleepHours ?? 0) == "7 h 55 min" && fh1[0].sources.contains(.fitbit))
+let fh2 = UITestFakeHealth.history(now: noon, calendar: cal, isOn: { $0 != .fitbit })
+check("UI test data: Fitbit off keeps the Watch night", DurationText.hm(fh2[0].sleepHours ?? 0) == "7 h 11 min")
+UITestFakeHealth.fitbitSynced = false
+
 print(fails == 0 ? "ALL PASSED" : "FAILURES: \(fails)")
 exit(fails == 0 ? 0 : 1)

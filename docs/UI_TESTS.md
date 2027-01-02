@@ -1,0 +1,54 @@
+# Paya automatic phone checks (UI tests) · Jan 2 2027
+
+Emin: "Can we expand the testing and can we build the logic that you can do manual testing as well".
+
+## What runs
+- `PayaUITests` (new Xcode target, in the Paya scheme's Test action). A simulated iPhone opens Paya, taps and
+  scrolls like a person, and keeps a screenshot of every screen it passes.
+- Test mode (Paya/UITestMode.swift) starts only with the launch argument `-PayaUITest`, which only the tests pass.
+  Real users, TestFlight and the App Store never see it. It gives the test its own database, English, no Health
+  pop-up, and fake Apple Health data (Paya/UITestFakeHealth.swift): a 7 h 11 min Apple Watch night, 7,000 steps,
+  heart rate, HRV and weight for 30 days. `PAYA_UITEST_FITBIT_SYNC_AFTER=45` makes a Fitbit band "sync" a
+  7 h 55 min night 45 s after launch, through the same refresh a real Health change takes.
+- `-PayaUITestSeed` adds 13 finished workouts (3 a week for 4 weeks, 1 this week) for the week flame checks.
+
+## The 9 phone checks, automated
+| # | Phone check | Test | What the simulator proves |
+|---|---|---|---|
+| 1 | Fresh install, setup tapping Continue only, Home shows Health | test01 | Sign in as guest, every setup step, the plan, Home shows 7 h 11 min |
+| 2 | Fitbit tester sees data, Fitbit On | test02 | Health tab, How Paya knows you lists Fitbit |
+| 3 | Fitbit sync while Paya is open updates sleep | test03 | 7 h 11 on Home, then 7 h 55 on Home and Health with no tap |
+| 4 | Steps on Home | test04 | 7,000 steps shown |
+| 5 | Week flame same on Home and Progress, not 0 | test05 | Reads the "N week streak" label on both |
+| 6 | Log a workout | test06 | Start, log a set, rest timer, finish, summary (pictures of each) |
+| 7 | Body picture wizard | test07 | Step 1 buttons, Copy only, step 2 upload screen |
+| 8 | Food "2 eggs and toast" | test08 | Typing and the result screen |
+| 9 | Every screen opens | test09 | Every tab scrolled, up to 10 buttons per tab tapped one level deep: no crash, nothing blank |
+
+## Still needs a real phone
+- Real Apple Health and a real Fitbit band: permissions, what Fitbit actually writes, and Health waking Paya.
+  The fake data runs the real night and day rules, but not HealthKit itself.
+- Apple Watch: rep counting on the wrist, the Watch app, complications.
+- Home Screen and Lock Screen widgets, Live Activities, notifications arriving at their time.
+- Camera, photo picker uploads, Gemini and ChatGPT in the browser, Sign in with Apple, purchases.
+- Feel: haptics, speed on an older phone, how it looks in the hand.
+
+## Running it in Xcode Cloud (needs Emin's go, it uses build hours)
+1. App Store Connect > Xcode Cloud > Manage Workflows > new workflow "Paya UI Tests".
+2. Start condition: manual only (no branch trigger). Action: Test, scheme Paya, destination one iPhone simulator
+   (latest iOS). No archive, no TestFlight.
+3. Optional, so Claude can read the pictures: Environment > add `PAYA_SHOTS_TOKEN` as a secret. It is a GitHub
+   fine-grained token for eminhuseyn313/Paya only, permission Contents: read and write. Emin makes and pastes it
+   himself; Claude never sees it. Then each run pushes its pictures to the branch `ui-test-shots`
+   (newest 6 runs kept; that branch never starts a build).
+4. Cost: about 10 min to build plus about 15 to 20 min of tests, so roughly 0.5 compute hours a run.
+
+## Reading the result
+- `ui-test-shots/runs/<run>/index.md`: pass or fail per test with the failure text, then the picture list.
+- `python3 tools/ui_shots/compare.py <older run> <newer run>`: snapshot comparison. It says how much of each
+  screen changed and saves old | new | red-marked pictures for screens that moved more than 0.5%.
+
+## Honest status
+Written without a Mac: not compiled, never run. Syntax checked with the Swift 6.2 parser; the project file was
+checked for broken links. The first cloud run will show which labels need fixing (expect a few), and the tests
+will then be adjusted. The TestFlight archive does not build the test target, so this cannot break a build.

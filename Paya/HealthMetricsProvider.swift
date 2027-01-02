@@ -25,6 +25,7 @@ final class HealthMetricsProvider {
     /// overnight stationary stretch) so the user still sees a number.
     func fetchSleepRobust() async -> Double? {
         guard SourcePrefs.appleHealthOn else { return nil }
+        if UITestMode.fakeHealth { return UITestMode.fakeHistory().first?.sleepHours }   // UI tests only
         if let fromHealthKit = await fetchSleepFromHealthKit() {
             return fromHealthKit
         }
@@ -128,6 +129,7 @@ final class HealthMetricsProvider {
 
     func fetchStepsRobust() async -> Int? {
         guard SourcePrefs.appleHealthOn else { return nil }
+        if UITestMode.fakeHealth { return UITestMode.fakeHistory().first?.steps }        // UI tests only
         // 1st: HealthKit (aggregates iPhone + watch + Zepp)
         if let hkSteps = await fetchHealthKitSteps(), hkSteps > 0 {
             return hkSteps

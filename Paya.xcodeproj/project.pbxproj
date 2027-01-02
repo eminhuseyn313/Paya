@@ -40,6 +40,13 @@
 			remoteGlobalIDString = 2014EE9CFC77706682A808B2;
 			remoteInfo = PayaWatchComplications;
 		};
+		7E57A0062FFF100000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3A0DF4CE2FCF6AE600B8591D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3A0DF4D52FCF6AE600B8591D;
+			remoteInfo = Paya;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -91,6 +98,7 @@
 		C660FF3256AC8849048203FD /* PayaWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PayaWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3BF4EE8D88EDA6F132AEF9D /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		EC66B9615C057061049E7C21 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		7E57A0022FFF100000000001 /* PayaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PayaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -163,6 +171,11 @@
 			path = PayaWidgets;
 			sourceTree = "<group>";
 		};
+		7E57A0012FFF100000000001 /* PayaUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PayaUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -198,6 +211,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E57A0042FFF100000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -223,6 +243,7 @@
 				C79233B6BCEDBA7FFBC74889 /* Frameworks */,
 				FA068B20F80A3ABD3A5387C4 /* PayaWidgets */,
 				E4681FB02A585A621B72C8E1 /* PayaWatchComplications */,
+				7E57A0012FFF100000000001 /* PayaUITests */,
 				3A4378BC30B22F34002DBE5F /* ExternalWorkoutReviewCard.swift */,
 			);
 			sourceTree = "<group>";
@@ -234,6 +255,7 @@
 				3A77A302300EB067008D43AF /* PayaWatch Watch App.app */,
 				C660FF3256AC8849048203FD /* PayaWidgets.appex */,
 				2C251D6C1B53BAA5497F8FC0 /* PayaWatchComplications.appex */,
+				7E57A0022FFF100000000001 /* PayaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -360,6 +382,27 @@
 			productReference = C660FF3256AC8849048203FD /* PayaWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		7E57A0082FFF100000000001 /* PayaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57A0092FFF100000000001 /* Build configuration list for PBXNativeTarget "PayaUITests" */;
+			buildPhases = (
+				7E57A0032FFF100000000001 /* Sources */,
+				7E57A0042FFF100000000001 /* Frameworks */,
+				7E57A0052FFF100000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E57A0072FFF100000000001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E57A0012FFF100000000001 /* PayaUITests */,
+			);
+			name = PayaUITests;
+			productName = PayaUITests;
+			productReference = 7E57A0022FFF100000000001 /* PayaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -375,6 +418,10 @@
 					};
 					3A77A301300EB067008D43AF = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					7E57A0082FFF100000000001 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 3A0DF4D52FCF6AE600B8591D;
 					};
 				};
 			};
@@ -410,6 +457,7 @@
 				3A77A301300EB067008D43AF /* PayaWatch Watch App */,
 				F08DB2FD0128771ED6860391 /* PayaWidgets */,
 				2014EE9CFC77706682A808B2 /* PayaWatchComplications */,
+				7E57A0082FFF100000000001 /* PayaUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -438,6 +486,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		9A996D5CEFFFE278B814242E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E57A0052FFF100000000001 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -476,6 +531,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E57A0032FFF100000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -495,6 +557,11 @@
 			name = PayaWatchComplications;
 			target = 2014EE9CFC77706682A808B2 /* PayaWatchComplications */;
 			targetProxy = F7A93088F980FFED857FF396 /* PBXContainerItemProxy */;
+		};
+		7E57A0072FFF100000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3A0DF4D52FCF6AE600B8591D /* Paya */;
+			targetProxy = 7E57A0062FFF100000000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -874,6 +941,44 @@
 			};
 			name = Debug;
 		};
+		7E57A00A2FFF100000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XYY5Y3F4W5;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = Paya.PayaUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Paya;
+			};
+			name = Debug;
+		};
+		7E57A00B2FFF100000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XYY5Y3F4W5;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = Paya.PayaUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Paya;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -918,6 +1023,15 @@
 			buildConfigurations = (
 				42CE5A893F2FE816C0E7D620 /* Release */,
 				5D4F9738EB36AE3DB1601E30 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57A0092FFF100000000001 /* Build configuration list for PBXNativeTarget "PayaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57A00A2FFF100000000001 /* Debug */,
+				7E57A00B2FFF100000000001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

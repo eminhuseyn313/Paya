@@ -44,6 +44,10 @@ enum SharedModelContainer {
             Experiment.self,
             NarrativeHistoryEntry.self
         ])
+        // UI tests (-PayaUITest) use their own database file, so they never touch real data.
+        if UITestMode.isOn, let c = try? ModelContainer(for: schema, configurations: ModelConfiguration(url: UITestMode.storeURL)) {
+            return c
+        }
         do {
             return try ModelContainer(for: schema)
         } catch {

@@ -167,6 +167,7 @@ class HealthKitManager {
     // MARK: - Request Authorization
 
     func requestAuthorization() async {
+        if UITestMode.fakeHealth { isAuthorized = true; return }   // UI tests: no system Health sheet
         guard isHealthDataAvailable else {
             authError = "Health data is not available on this device"
             return
@@ -259,6 +260,7 @@ class HealthKitManager {
 
     func fetchRestingHR() async -> Int? {
         guard SourcePrefs.appleHealthOn else { return nil }
+        if UITestMode.fakeHealth { return UITestMode.fakeHistory().first?.restingHR.map { Int($0) } }   // UI tests only
         guard let hrType = HKObjectType.quantityType(forIdentifier: .restingHeartRate) else {
             return nil
         }
@@ -520,6 +522,7 @@ class HealthKitManager {
 
     func fetchHRV() async -> Double? {
         guard SourcePrefs.appleHealthOn else { return nil }
+        if UITestMode.fakeHealth { return UITestMode.fakeHistory().first?.hrv }          // UI tests only
         guard let hrvType = HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN) else {
             return nil
         }

@@ -39,6 +39,12 @@ class BiometricStore {
         defer { isLoading = false; lastLoadedAt = Date(); lastDaysBack = daysBack }
         // Apple Health switched off in Paya: nothing is read, nothing is shown.
         guard SourcePrefs.appleHealthOn else { history = []; return }
+        // UI tests: made-up samples through the real night rule (UITestMode), no HealthKit.
+        if UITestMode.fakeHealth {
+            history = UITestMode.fakeHistory()
+            sourcesDetected = Set(history.flatMap { $0.sources })
+            return
+        }
 
         let endDate = Date()
         let startDate = Calendar.current.date(byAdding: .day, value: -daysBack, to: endDate) ?? endDate
@@ -229,7 +235,7 @@ class BiometricStore {
     private var pendingLiveRefresh: Task<Void, Never>? = nil
 
     func startLiveUpdates() {
-        guard observers.isEmpty, HKHealthStore.isHealthDataAvailable(), SourcePrefs.appleHealthOn else { return }
+        guard observers.isEmpty, !UITestMode.fakeHealth, HKHealthStore.isHealthDataAvailable(), SourcePrefs.appleHealthOn else { return }
         var types: [HKSampleType] = []
         if let t = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { types.append(t) }
         for id in [HKQuantityTypeIdentifier.stepCount, .restingHeartRate, .heartRateVariabilitySDNN, .heartRate,

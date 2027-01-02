@@ -12,6 +12,10 @@ struct PayaApp: App {
     @AppStorage("paya_language") private var language = "system"
 
     init() {
+        // UI tests only (launch argument -PayaUITest; never set for real users): fresh state, fake Health.
+        UITestMode.resetIfAsked()
+        UITestMode.prepareHealth()
+        UITestMode.scheduleFakeSyncIfAsked()
         HealthMonitor.start()   // crash and freeze black box (see HealthMonitor.swift)
         // Set before launch finishes, so a notification button pressed while Paya is closed
         // (dose "I took it", water) reaches the delegate when iOS wakes the app in the background.
