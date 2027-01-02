@@ -74,8 +74,7 @@ enum WeeklyDigestEngine {
         let userMessage = """
         This week:
         - \(Set(weekSessions.filter { GymWeek.isGym($0) }.map { Calendar.current.startOfDay(for: $0.date) }).count) of \(plannedDays) planned gym days completed
-        - \(flareDays) flare day(s)
-        - Avg sleep: \(avgSleep.map { String(format: "%.1fh", $0) } ?? "not logged")
+        \(ConditionGate.isOnNow || flareDays > 0 ? "- \(flareDays) flare day(s)\n" : "")- Avg sleep: \(avgSleep.map { String(format: "%.1fh", $0) } ?? "not logged")
         - Hit ≥90% of protein target on \(proteinHitDays) of \(weekNutrition.count) logged days
 
         What's your take on this week, and what should I focus on next week?

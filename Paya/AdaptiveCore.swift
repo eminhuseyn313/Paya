@@ -70,10 +70,12 @@ enum AdaptiveStore {
         if d == cachedData { return cachedProfile }
         let p = try? JSONDecoder().decode(AdaptiveProfile.self, from: d)
         cachedData = d; cachedProfile = p
+        if let p, ConditionGate.defaults.object(forKey: ConditionGate.trackKey) == nil { ConditionGate.rememberTracking(p.trackFlare) }
         return p
     }
     static func saveReal(_ p: AdaptiveProfile) {
         if let d = try? JSONEncoder().encode(p) { defaults.set(d, forKey: profileKey) }
+        ConditionGate.rememberTracking(p.trackFlare)   // Jan 2 2027: "Track pain or a condition" opens the condition features
     }
     /// Profile the app should use right now.
     static func current(now: Date = Date()) -> AdaptiveProfile? {

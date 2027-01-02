@@ -81,7 +81,8 @@ struct QuickCheckInView: View {
                     HStack(spacing: 8) {
                         Image(systemName: hasSymptom ? "checkmark.square.fill" : "square")
                             .font(.pulse(size: 17, weight: .semibold))
-                        Text("Flare or unwell today")
+                        // Jan 2 2027: "Flare" only for people with condition tracking on (phone sends flareEnabled).
+                        Text(WatchConnectivityManager.shared.flareEnabled ? LocalizedStringKey("Flare or unwell today") : LocalizedStringKey("Unwell today"))
                             .font(.pulse(size: 13, weight: .semibold))
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)

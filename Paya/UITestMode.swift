@@ -9,6 +9,9 @@ import SwiftData
 //   -PayaUITestReset       start from a fresh install (settings and test database wiped)
 //   -PayaUITestHealth      fake Apple Health: last night from an Apple Watch (7 h 11 m) and steps
 //   -PayaUITestSeed        4 past weeks with 5 gym days each (Mon to Fri), plus 1 this week (week streak checks)
+//   -PayaUITestPersona <p> who the test user is, applied once setup is done (Jan 2 2027, Emin: test the nuances
+//                          for everybody, not only his own case). p: condition (has a condition, flare features on),
+//                          woman, lbs (pounds). Without it: a new person with no condition, in kg, a man.
 //   env PAYA_UITEST_FITBIT_SYNC_AFTER=<seconds>: a Fitbit band "syncs" a fuller night (7 h 55 m) that
 //        many seconds after launch, through the same refresh path a real Health change takes.
 enum UITestMode {
@@ -35,6 +38,30 @@ enum UITestMode {
         guard fakeHealth else { return }
         UserDefaults.standard.set(true, forKey: "healthPrimerAccepted")
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "healthPrimerLastOffered")
+    }
+
+    // MARK: Personas
+
+    nonisolated static var persona: String? {
+        guard isOn, let i = args.firstIndex(of: "-PayaUITestPersona"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    /// Runs when the main tabs appear, after setup made the profile. Idempotent.
+    static func applyPersonaIfAsked(context: ModelContext, appState: AppState) {
+        guard let persona, let p = ProfileStore.current(context: context) else { return }
+        switch persona {
+        case "condition":
+            if !p.hasInflammatoryCondition { p.hasInflammatoryCondition = true; p.chronicCondition = .rheumatoidArthritis }
+        case "woman":
+            p.sexRaw = "female"
+        case "lbs":
+            if !appState.profile.prefersLbs { appState.profile.prefersLbs = true }
+        default:
+            break
+        }
+        try? context.save()
+        appState.syncFromPersonProfile(p)
     }
 
     // MARK: Demo workouts

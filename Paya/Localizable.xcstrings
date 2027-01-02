@@ -98295,6 +98295,72 @@
           }
         }
       }
+    },
+    "Flare tracking is off. You can turn it on in Paya under How Paya knows you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kəskinləşmə izləmə sönülüdür. Paya-da \"Paya səni necə tanıyır\" bölməsində aça bilərsən."
+          }
+        }
+      }
+    },
+    "Paya learns what is normal for you over 14 days. Then it can spot changes in your recovery." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya 14 gün ərzində sənin üçün normal olanı öyrənir. Sonra bərpandakı dəyişiklikləri görə bilir."
+          }
+        }
+      }
+    },
+    "The more you log, the smarter it gets." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nə qədər çox qeyd etsən, bir o qədər ağıllı olur."
+          }
+        }
+      }
+    },
+    "Add any medicine or supplement on a schedule — Paya will remind you when it's due." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstənilən dərmanı və ya əlavəni cədvəllə əlavə et — vaxtı çatanda Paya xatırladacaq."
+          }
+        }
+      }
+    },
+    "Flags for extra caution on days with joint pain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oynaq ağrısı olan günlərdə əlavə ehtiyat üçün işarələyir"
+          }
+        }
+      }
+    },
+    "Generates a one-page summary — sleep and heart rate variability trends, training load, medication adherence, and any strong patterns your data shows — formatted for a doctor's visit, not a spreadsheet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir səhifəlik xülasə hazırlayır — yuxu və ürək döyüntüsü dəyişkənliyi trendləri, məşq yükü, dərmanlara riayət və məlumatlarındakı güclü nümunələr — cədvəl kimi yox, həkim qəbulu üçün."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

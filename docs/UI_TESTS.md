@@ -25,6 +25,12 @@ Emin: "Can we expand the testing and can we build the logic that you can do manu
 | 8 | Food "2 eggs and toast" | test08 | Typing and the result screen |
 | 9 | Every screen opens | test09 | Every tab scrolled, up to 10 buttons per tab tapped one level deep: no crash, nothing blank |
 
+## Personas (Jan 2 2027, Emin: the app is for everybody)
+`-PayaUITestPersona condition | woman | lbs`, plus no persona (new person, no condition) and `health: false`.
+PayaPersonaChecks test10 to test14 walk every tab as each person and fail if condition words (Flare, arthritis,
+DMARD, Morning stiffness, Condition analysis) show for someone without a condition, or if the condition person
+loses the flare ring, or if a pounds user sees kg on Home.
+
 ## Still needs a real phone
 - Real Apple Health and a real Fitbit band: permissions, what Fitbit actually writes, and Health waking Paya.
   The fake data runs the real night and day rules, but not HealthKit itself.

@@ -60,7 +60,8 @@ enum TodayStateCache {
 
     /// AppState.flareEngineEnabled is not stored on its own; the background run reuses the last value Home saw.
     static var flareGate: Bool {
-        get { UserDefaults.standard.object(forKey: flareGateKey) as? Bool ?? true }
+        // Jan 2 2027: was `?? true`. Never on without condition tracking, whatever an older build stored.
+        get { (UserDefaults.standard.object(forKey: flareGateKey) as? Bool ?? true) && ConditionGate.isOnNow }
         set { UserDefaults.standard.set(newValue, forKey: flareGateKey) }
     }
 

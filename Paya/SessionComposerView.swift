@@ -507,7 +507,8 @@ struct ExerciseParamEditor: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Joint-sensitive")
                                 .font(.subheadline.weight(.semibold))
-                            Text("Flags for extra caution on flare days")
+                            Text(verbatim: ConditionGate.isOnNow ? Tr.t("Flags for extra caution on flare days")
+                                                                 : Tr.t("Flags for extra caution on days with joint pain"))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }

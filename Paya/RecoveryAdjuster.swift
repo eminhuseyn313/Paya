@@ -188,7 +188,7 @@ enum RecoveryAdjuster {
             // scaled so "high" predicted risk cuts roughly twice as much as
             // "elevated", matching the qualitative risk gap between the two
             // FlareDetectionEngine bands.
-            if let flare = context.flareLevel {
+            if ConditionGate.isOnNow, let flare = context.flareLevel {   // Jan 2 2027: opt-in (ConditionGate)
                 switch flare {
                 case .high:
                     multiplier *= 0.80

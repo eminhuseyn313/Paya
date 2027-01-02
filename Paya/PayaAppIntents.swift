@@ -114,6 +114,10 @@ struct FlareRiskStatusIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Jan 2 2027: flare risk is for people who turned condition tracking on (ConditionGate).
+        guard ConditionGate.isOnNow else {
+            return .result(dialog: IntentDialog(stringLiteral: Tr.t("Flare tracking is off. You can turn it on in Paya under How Paya knows you.")))
+        }
         let context = ModelContext(SharedModelContainer.shared)
         let biometrics = BiometricStore.shared
         await biometrics.refreshIfStale(daysBack: 30, maxAge: 120)

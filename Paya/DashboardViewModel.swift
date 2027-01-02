@@ -307,6 +307,8 @@ class DashboardViewModel {
     // MARK: - Flare assessment
 
     func loadFlareAssessment(context: ModelContext) async {
+        // Jan 2 2027: no flare risk for people who never said they have a condition (every card reading it hides).
+        guard ConditionGate.isOnNow else { flareAssessment = nil; flareForecast = nil; return }
         let store = BiometricStore.shared
         await store.loadHistory(daysBack: 30)
 

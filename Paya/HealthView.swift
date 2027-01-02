@@ -465,7 +465,7 @@ struct NotesCard: View {
 struct SupplementAdviceCard: View {
     var vm: HealthViewModel
     var apiKey: String
-    var condition: ChronicCondition
+    var condition: ChronicCondition?   // nil unless the person has a condition (ConditionGate, Jan 2 2027)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

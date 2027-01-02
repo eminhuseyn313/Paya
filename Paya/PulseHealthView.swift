@@ -1157,9 +1157,11 @@ struct PulseHealthView: View {
                   sub: Tr.f("%lld entries", trendCount), action: { showTrendJournal = true })
             HSDivider()
             HSRow(icon: "calendar", tint: HS.blue, title: Tr.t("My week"), action: { eDetail = .recap })
-            HSDivider()
-            HSRow(icon: "chart.line.uptrend.xyaxis", tint: HS.teal, title: Tr.t("Condition analysis"),
-                  action: { eDetail = .conditionInsights })
+            if appState.flareEngineEnabled {   // Jan 2 2027: condition-only (ConditionGate)
+                HSDivider()
+                HSRow(icon: "chart.line.uptrend.xyaxis", tint: HS.teal, title: Tr.t("Condition analysis"),
+                      action: { eDetail = .conditionInsights })
+            }
         }
         HSList {
             if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {

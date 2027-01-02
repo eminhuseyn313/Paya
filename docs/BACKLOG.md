@@ -1447,3 +1447,8 @@ Findings + verdict in the QA report (Go-live sections). Verdict: not ready yet.
 - Cloud read-back: ci_post_xcodebuild.sh exports screenshots after a test run and, with Emin's secret PAYA_SHOTS_TOKEN, pushes them to branch ui-test-shots. tools/ui_shots/compare.py compares two runs. CODED, checked locally on made-up pictures.
 - New Linux logic tests: gym_logic_test (Tidy my days, Gym Brain statistics, 28 checks), health_logic_test +5 (fake Health numbers). PASS.
 - Jan 2 (Emin "Set it up and run"): workflow "Paya UI Tests" made (manual start only, iPhone 17 Pro simulator). Run 1017: 0 build errors, 8 of 9 passed, 16 min. test05 flame read 0 on first paint; test now waits for the loaded number. Emin added PAYA_SHOTS_TOKEN. Next run waits for his go.
+
+## Jan 2 2027 · Paya for everybody (Emin: Flare showed on a friend's phone)
+- One switch for condition features: Paya/ConditionGate.swift (profile condition or "Track pain or a condition"). Default off. Emin's profile keeps everything. 13 leaks gated, list in docs/REGRESSION_2027-01-02.md. CODED, not compiled.
+- Persona tests: PayaUITests/PayaPersonaChecks (no condition, condition, pounds, woman, no Health/Watch; all as guest), tools/persona_logic_test (15 checks, PASS).
+- OPEN (needs Emin's OK): take "Log a Flare" and "Flare Risk" off Apple's automatic Shortcuts list (shown to every user).

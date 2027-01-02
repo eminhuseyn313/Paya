@@ -216,6 +216,7 @@ class NotificationManager {
         profile: UserProfile,
         atHour hour: Int = 9
     ) async {
+        guard ConditionGate.isOnNow else { return }   // Jan 2 2027: flare alerts only with condition tracking on
         // One flare alert per day per severity. Previously every Home load
         // cancelled and re-added the same identifier, so once delivered it fired
         // again (60 s after each app open) — the "repeating flare risk" ping.

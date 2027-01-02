@@ -304,7 +304,9 @@ struct HowItWorksCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 InfoBullet(
                     icon: "brain.head.profile",
-                    text: Tr.t("Paya learns what is normal for you over 14 days. Then it can spot changes that may point to a flare.")
+                    text: ConditionGate.isOnNow   // Jan 2 2027: flare wording only with condition tracking on
+                        ? Tr.t("Paya learns what is normal for you over 14 days. Then it can spot changes that may point to a flare.")
+                        : Tr.t("Paya learns what is normal for you over 14 days. Then it can spot changes in your recovery.")
                 )
                 InfoBullet(
                     icon: "iphone.and.arrow.forward",
@@ -312,7 +314,9 @@ struct HowItWorksCard: View {
                 )
                 InfoBullet(
                     icon: "waveform.path.ecg",
-                    text: Tr.t("The more you log, the smarter it gets. Flare-day tags help the model learn your unique pattern.")
+                    text: ConditionGate.isOnNow
+                        ? Tr.t("The more you log, the smarter it gets. Flare-day tags help the model learn your unique pattern.")
+                        : Tr.t("The more you log, the smarter it gets.")
                 )
             }
         }

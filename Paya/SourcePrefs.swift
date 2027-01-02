@@ -48,8 +48,9 @@ extension AdaptiveStore {
     /// reason in today's call stay hidden, unless the person has flagged a flare day themselves.
     static func flareAllowed(isFlareDay: Bool) -> Bool {
         if isFlareDay { return true }
-        guard let p = current(), p.setupDone else { return true }   // before setup: unchanged
-        return p.trackFlare
+        // Jan 2 2027: before setup this returned true, so a new person saw flare content. Now it follows ConditionGate.
+        guard let p = current(), p.setupDone else { return ConditionGate.isOnNow }
+        return p.trackFlare || ConditionGate.isOnNow
     }
 }
 

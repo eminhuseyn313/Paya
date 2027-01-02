@@ -54,13 +54,16 @@ enum DoctorReportPDF {
             spacingAfter: 18
         )
 
-        append(Tr.t("Flare Activity"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
-        append((report.flareDayCount == 1 ? Tr.t("1 flare day logged in this period.") : Tr.f("%lld flare days logged in this period.", report.flareDayCount)), font: .systemFont(ofSize: 13))
-        if !report.flareDates.isEmpty {
-            let dates = report.flareDates.map { dateFormatter.string(from: $0) }.joined(separator: ", ")
-            append(dates, font: .systemFont(ofSize: 12), color: .darkGray, spacingAfter: 14)
-        } else {
-            append(" ", font: .systemFont(ofSize: 6), spacingAfter: 10)
+        // Jan 2 2027: flare section only for people with condition tracking on or flare days logged.
+        if ConditionGate.isOnNow || report.flareDayCount > 0 {
+            append(Tr.t("Flare Activity"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+            append((report.flareDayCount == 1 ? Tr.t("1 flare day logged in this period.") : Tr.f("%lld flare days logged in this period.", report.flareDayCount)), font: .systemFont(ofSize: 13))
+            if !report.flareDates.isEmpty {
+                let dates = report.flareDates.map { dateFormatter.string(from: $0) }.joined(separator: ", ")
+                append(dates, font: .systemFont(ofSize: 12), color: .darkGray, spacingAfter: 14)
+            } else {
+                append(" ", font: .systemFont(ofSize: 6), spacingAfter: 10)
+            }
         }
 
         append(Tr.t("Sleep & Recovery"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)

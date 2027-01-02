@@ -64,7 +64,7 @@ enum DailyNarrativeEngine {
 
         // Flare risk — highest ceiling priority since it's a direct
         // symptom-risk signal, not a background pattern.
-        if let assessment = flareAssessment, assessment.level != .low {
+        if ConditionGate.isOnNow, let assessment = flareAssessment, assessment.level != .low {   // Jan 2 2027: opt-in
             sourceCount += 1
             let severity = assessment.level == .high ? 95 : 80
             points.append(.init(
@@ -74,7 +74,7 @@ enum DailyNarrativeEngine {
                 colorHex: assessment.level == .high ? "DC2626" : "D97706",
                 priority: severity
             ))
-        } else if let forecast = flareForecast, forecast.trajectory == .worsening {
+        } else if ConditionGate.isOnNow, let forecast = flareForecast, forecast.trajectory == .worsening {
             // Today looks fine but the leading indicator doesn't — this is
             // exactly the case a same-day-only assessment misses, so it
             // earns a high priority even though today's raw level is low.

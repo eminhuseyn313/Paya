@@ -130,6 +130,7 @@ struct ContentView: View {
                     mainTabs(state: state)
                         .onAppear {
                             UITestMode.seedIfAsked(context: modelContext)   // UI tests only (-PayaUITestSeed)
+                            UITestMode.applyPersonaIfAsked(context: modelContext, appState: appState)   // UI tests only
                             if WhatsNew.shouldPresent() { showWhatsNew = true }
                             // The 4-week Check-up no longer opens by itself on launch (owner, 23 Dec).
                             // It is prepared quietly in the background; Home shows a small

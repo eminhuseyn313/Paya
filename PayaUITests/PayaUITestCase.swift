@@ -13,12 +13,14 @@ class PayaUITestCase: XCTestCase {
     // MARK: Launch
 
     @MainActor
-    func launch(reset: Bool = true, health: Bool = true, seed: Bool = false, fitbitSyncAfter: Int? = nil) -> XCUIApplication {
+    func launch(reset: Bool = true, health: Bool = true, seed: Bool = false, fitbitSyncAfter: Int? = nil,
+                persona: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-PayaUITest", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-paya_language", "en"]
         if reset { args.append("-PayaUITestReset") }
         if health { args.append("-PayaUITestHealth") }
         if seed { args.append("-PayaUITestSeed") }
+        if let persona { args += ["-PayaUITestPersona", persona] }
         app.launchArguments = args
         if let s = fitbitSyncAfter { app.launchEnvironment["PAYA_UITEST_FITBIT_SYNC_AFTER"] = String(s) }
         addUIInterruptionMonitor(withDescription: "System alerts") { alert in

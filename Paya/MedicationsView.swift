@@ -121,7 +121,10 @@ struct MedicationsView: View {
                             Text("No medications tracked yet")
                                 .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
-                            Text("Add a biologic, DMARD, or any other treatment on a schedule — Paya will remind you when it's due and let you check whether it correlates with your flares.")
+                            // Jan 2 2027: biologic / DMARD / flare wording only with condition tracking on (ConditionGate).
+                            Text(verbatim: ConditionGate.isOnNow
+                                 ? Tr.t("Add a biologic, DMARD, or any other treatment on a schedule — Paya will remind you when it's due and let you check whether it correlates with your flares.")
+                                 : Tr.t("Add any medicine or supplement on a schedule — Paya will remind you when it's due."))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.center)

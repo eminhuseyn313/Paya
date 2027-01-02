@@ -3961,6 +3961,17 @@
           }
         }
       }
+    },
+    "Unwell today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün halsızlıq"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

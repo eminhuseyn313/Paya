@@ -357,19 +357,19 @@ struct TrendsView: View {
             GLP1CompanionCard()
         }
 
-        // Flare & correlations
+        // Flare & correlations (Jan 2 2027: the flare parts only with condition tracking on, ConditionGate)
         ProgressCollapsible(
-            title: Tr.t("Flare & correlations"),
+            title: appState.flareEngineEnabled ? Tr.t("Flare & correlations") : Tr.t("Correlations"),
             icon: "exclamationmark.shield.fill",
             color: "D97706"
         ) {
-            FlareRiskFactorsCard()
+            if appState.flareEngineEnabled { FlareRiskFactorsCard() }
             SorenessCorrelationCard()
                 .requiresPro()
             SupplementAdviceCard(
                 vm: healthVM,
                 apiKey: appState.anthropicAPIKey,
-                condition: ProfileStore.current(context: modelContext)?.chronicCondition ?? .rheumatoidArthritis
+                condition: appState.flareEngineEnabled ? ProfileStore.current(context: modelContext)?.chronicCondition : nil
             )
             .requiresPro()
         }

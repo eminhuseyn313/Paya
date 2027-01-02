@@ -212,7 +212,15 @@ class AppState {
         didSet { UserDefaults.standard.set(hasConsentedToExternalAI, forKey: "hasConsentedToExternalAI") }
     }
 
-    var flareEngineEnabled: Bool = true
+    /// Jan 2 2027 (Emin: a friend's phone showed Flare, built for his own condition): condition features
+    /// (flare risk, joint pain, pre-flare alerts, condition insights) are opt-in. On only when the person said
+    /// so: a condition in setup or the health profile (PersonProfile), or "Track pain or a condition" on.
+    /// Was `true` by default, so anything read before the profile loaded showed flare content to everyone.
+    private var profileHasCondition: Bool = false
+    var flareEngineEnabled: Bool {
+        get { ConditionGate.isOn(profileHasCondition: profileHasCondition) }
+        set { profileHasCondition = newValue; ConditionGate.rememberProfile(newValue) }
+    }
     
     // MARK: - Profile Sync (Phase 2)
         // Mirrors the active PersonProfile into the legacy profile struct so
@@ -232,7 +240,7 @@ class AppState {
             profile.proteinTargetG = p.proteinTargetG
             profile.trainingDayCalories = p.trainingDayCalories
             profile.restDayCalories = p.restDayCalories
-            flareEngineEnabled = p.hasInflammatoryCondition
+            flareEngineEnabled = ConditionGate.profileHasCondition(p.hasInflammatoryCondition, conditions: p.chronicConditionsRaw)
             LiveHRManager.shared.setMaxHRFromAge(p.currentAge)
             dataRefreshTrigger = UUID()        }
 

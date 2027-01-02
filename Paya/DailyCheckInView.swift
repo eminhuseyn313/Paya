@@ -103,8 +103,10 @@ struct DailyCheckInView: View {
                         ]
                     )
 
-                    // MARK: - Morning stiffness
-                    StiffnessRow(value: $stiffnessMin)
+                    // MARK: - Morning stiffness (Jan 2 2027: an arthritis sign, so only with condition tracking on)
+                    if ConditionGate.isOnNow {
+                        StiffnessRow(value: $stiffnessMin)
+                    }
 
                     // MARK: - Behavior Tags
                     VStack(alignment: .leading, spacing: 10) {

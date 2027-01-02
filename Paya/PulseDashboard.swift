@@ -1601,25 +1601,33 @@ extension PulseDashboardView {
             return full.count > 10 ? (full.components(separatedBy: " ").first ?? full) : full
         }
         let recordFull: String = record.map { ($0.components(separatedBy: ":").first ?? $0) + (adaptiveProfile.level == .advanced ? " · " + Tr.t("est. max") : "") } ?? ""
+        // Jan 2 2027 (persona check, lb users): weight and record were always in kg on Home.
+        let lbs = appState.profile.prefersLbs
         let recordNumber: String = {
             guard let line = record, let r = line.range(of: #"\+\s?\d+"#, options: .regularExpression) else { return record == nil ? "–" : Tr.t("New") }
-            return String(line[r]).replacingOccurrences(of: " ", with: "")
+            let kgText = String(line[r]).replacingOccurrences(of: " ", with: "")
+            guard lbs, let kg = Double(kgText.dropFirst()) else { return kgText }
+            return "+" + WeightUnit.text(WeightUnit.tidy(WeightUnit.lb(fromKg: kg)).rounded())
         }()
         let flareScore = viewModel.flareAssessment?.score
         return HStack(alignment: .top, spacing: 4) {
-            HomeRingColumn(kind: .neutral, fill: 1, center: w.map { num1($0) } ?? "–", unit: w == nil ? nil : NCopy.t("kg", "kq"),
+            HomeRingColumn(kind: .neutral, fill: 1, center: w.map { num1(WeightUnit.display($0, useLbs: lbs)) } ?? "–",
+                           unit: w == nil ? nil : WeightUnit.label(lbs),
                            centerColor: Pulse.textPrimary, label: Tr.t("Weight"), sub: wSub ?? NCopy.t("Today", "Bu gün"),
                            subColor: Pulse.textSecondary,
-                           a11y: Tr.t("Weight") + ", " + (w.map { Tr.f("%@ kg", num1($0)) } ?? "–")) { showWeightEntry = true }
+                           a11y: Tr.t("Weight") + ", " + (w.map { num1(WeightUnit.display($0, useLbs: lbs)) + " " + WeightUnit.label(lbs) } ?? "–")) { showWeightEntry = true }
             HomeRingColumn(kind: .solid(Color(hex: "F5B544")), fill: record == nil ? 0 : 1, center: recordNumber,
-                           unit: recordNumber.hasPrefix("+") ? NCopy.t("kg", "kq") : nil,
+                           unit: recordNumber.hasPrefix("+") ? WeightUnit.label(lbs) : nil,
                            centerColor: Color(hex: "F5B544"), label: Tr.t("Record"), sub: recordName ?? "–",
                            subColor: Pulse.textSecondary,
                            a11y: Tr.t("Record") + ", " + recordValue(record) + (recordFull.isEmpty ? "" : ", " + recordFull)) { selectedTab = 4 }
-            HomeRingColumn(kind: .solid(Pulse.energy), fill: Double(flareScore ?? 0) / 100, center: flareScore.map { "\($0)" } ?? "–",
-                           unit: nil, centerColor: Pulse.textPrimary, label: NCopy.t("Flare risk", "Kəskinləşmə"), sub: flare?.displayName ?? "–",
-                           subColor: flare == .high || flare == .elevated ? Pulse.critical : Color(hex: "F5B544"),
-                           a11y: Tr.t("Flare risk") + ", " + (flare?.displayName ?? "–") + (flareScore.map { " · \($0)" } ?? "")) { showFlareRiskDetail = true }
+            // Jan 2 2027: the flare ring only for people who said they have a condition (ConditionGate).
+            if appState.flareEngineEnabled {
+                HomeRingColumn(kind: .solid(Pulse.energy), fill: Double(flareScore ?? 0) / 100, center: flareScore.map { "\($0)" } ?? "–",
+                               unit: nil, centerColor: Pulse.textPrimary, label: NCopy.t("Flare risk", "Kəskinləşmə"), sub: flare?.displayName ?? "–",
+                               subColor: flare == .high || flare == .elevated ? Pulse.critical : Color(hex: "F5B544"),
+                               a11y: Tr.t("Flare risk") + ", " + (flare?.displayName ?? "–") + (flareScore.map { " · \($0)" } ?? "")) { showFlareRiskDetail = true }
+            }
             if let st = homeStress {
                 HomeRingColumn(kind: .solid(Pulse.ai), fill: Double(st.score) / 100, center: "\(st.score)", unit: nil,
                                centerColor: Pulse.textPrimary, label: Tr.t("Stress"), sub: Tr.t(st.band.rawValue),

@@ -190,6 +190,8 @@ class HealthKitManager {
 
     func fetchLatestBodyWeight() async -> (weight: Double, date: Date)? {
         guard SourcePrefs.appleHealthOn else { return nil }
+        if UITestMode.fakeHealth { return (83, Date()) }   // UI tests only
+
         guard let weightType = HKObjectType.quantityType(forIdentifier: .bodyMass) else {
             return nil
         }

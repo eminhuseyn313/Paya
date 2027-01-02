@@ -103,8 +103,10 @@ struct TodayWhySheet: View {
             Text(Tr.f("Readiness %lld · %@", appState.todayState.score, appState.todayState.scoreWord)).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
             Text(verbatim: call.sentence).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             VStack(spacing: 0) {
-                signalRow(Tr.t("Flare risk"), appState.todayState.flare ? Tr.t("Higher today") : Tr.t("No flare signs"), ok: !appState.todayState.flare)
-                Divider().overlay(Pulse.ink.opacity(0.06))
+                if appState.flareEngineEnabled {   // Jan 2 2027: condition-only row (ConditionGate)
+                    signalRow(Tr.t("Flare risk"), appState.todayState.flare ? Tr.t("Higher today") : Tr.t("No flare signs"), ok: !appState.todayState.flare)
+                    Divider().overlay(Pulse.ink.opacity(0.06))
+                }
                 signalRow(Tr.t("Recovery"), recoveryWord.0, ok: recoveryWord.1)
                 Divider().overlay(Pulse.ink.opacity(0.06))
                 signalRow(Tr.t("Body stress"), appState.todayState.stressHigh ? Tr.t("High") : Tr.t("Usual"), ok: !appState.todayState.stressHigh)

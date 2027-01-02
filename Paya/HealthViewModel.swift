@@ -211,7 +211,9 @@ class HealthViewModel {
 
     // MARK: - AI Advice
 
-    func fetchSupplementAdvice(apiKey: String, condition: ChronicCondition) async {
+    /// Jan 2 2027: `condition` is nil unless the person said they have one (ConditionGate). The prompt used to
+    /// tell the AI that everyone had rheumatoid arthritis (the default of chronicCondition).
+    func fetchSupplementAdvice(apiKey: String, condition: ChronicCondition?) async {
         isFetchingAI = true
         defer { isFetchingAI = false }
 
@@ -221,18 +223,16 @@ class HealthViewModel {
         let isFlare = todaysLog?.isFlareDay ?? false
 
         let system = """
-        You are a health advisor for someone managing \(condition.promptClause).
-        Focus on evidence-based supplement timing and general lifestyle advice for managing that condition.
+        \(condition.map { "You are a health advisor for someone managing \($0.promptClause).\nFocus on evidence-based supplement timing and general lifestyle advice for managing that condition." } ?? "You are a health advisor for a person who trains.\nFocus on evidence-based supplement timing and general lifestyle advice.")
         You are NOT a doctor — never make medical claims or diagnose. Be practical and concise.
         Keep responses under 3 sentences.
         """
 
         let userMessage = """
         Today's status:
-        - Joint pain: \(painLevel)/10
-        - Sleep last night: \(num1(sleepHours))h
-        - Energy: \(["Low", "OK", "High"][energyLevel - 1])
-        - Flare day: \(isFlare ? "Yes" : "No")
+        \(condition == nil ? "" : "- Joint pain: \(painLevel)/10\n")- Sleep last night: \(num1(sleepHours))h
+        - Energy: \(["Low", "OK", "High"][min(max(energyLevel, 1), 3) - 1])
+        \(condition == nil ? "" : "- Flare day: \(isFlare ? "Yes" : "No")")
 
         What should I prioritize today?
         """

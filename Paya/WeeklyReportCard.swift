@@ -210,7 +210,9 @@ struct WeeklyReportCard: View {
             improvements.append(Tr.f("Sleep averaged %.1f hrs — aim for 7.5+ for recovery", avgSleep))
         }
 
-        if flareDays == 0 && !weekHealth.isEmpty {
+        // Jan 2 2027: "Zero flare days" was shown to everyone who logged a day; flare lines only with a condition.
+        if !ConditionGate.isOnNow {
+        } else if flareDays == 0 && !weekHealth.isEmpty {
             highlights.append("Zero flare days — great week")
         } else if flareDays >= 3 {
             improvements.append(Tr.f("%lld flare days — consider lowering training volume", flareDays))

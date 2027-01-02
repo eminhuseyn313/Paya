@@ -891,8 +891,10 @@ struct RemindersSettingsPage: View {
             }
 
             SGroup(label: Tr.t("Alerts")) {
-                SToggleTile(title: Tr.t("Pre-flare Alerts"), sub: Tr.t("At 9:00 when a flare gets more likely"),
-                            isOn: Binding(get: { appState.profile.preFlareAlertsEnabled }, set: { preFlareToggle($0) }), tint: Pulse.vitals)
+                if appState.flareEngineEnabled {   // Jan 2 2027: condition-only (ConditionGate)
+                    SToggleTile(title: Tr.t("Pre-flare Alerts"), sub: Tr.t("At 9:00 when a flare gets more likely"),
+                                isOn: Binding(get: { appState.profile.preFlareAlertsEnabled }, set: { preFlareToggle($0) }), tint: Pulse.vitals)
+                }
                 SToggleTile(title: Tr.t("Air Quality Alerts"), sub: Tr.t("When you go somewhere with bad air"),
                             isOn: Binding(get: { air.isMonitoring }, set: { $0 ? air.enable() : air.disable() }))
                 if air.isMonitoring && air.authorizationStatus != .authorizedAlways && air.authorizationStatus != .notDetermined {
@@ -959,7 +961,9 @@ enum NotificationGroupSetting: String, CaseIterable, Identifiable {
         switch self {
         case .workout: return [.training, .restTimer]
         case .food: return [.meal, .supplement, .hydration, .postWorkoutNutrition]
-        case .recovery: return [.recovery, .weighIn, .flareRisk, .medication, .eyeCare, .circadian]
+        case .recovery: return ConditionGate.isOnNow   // Jan 2 2027: flare alerts only with condition tracking on
+            ? [.recovery, .weighIn, .flareRisk, .medication, .eyeCare, .circadian]
+            : [.recovery, .weighIn, .medication, .eyeCare, .circadian]
         case .progress: return [.milestone, .weeklyDigest]
         case .brief: return [.dailyBriefing]
         }

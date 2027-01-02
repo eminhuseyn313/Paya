@@ -1043,6 +1043,10 @@ struct HealthJourneyView: View {
             profile.chronicCondition = legacy
             profile.hasInflammatoryCondition = true
         }
+        // Jan 2 2027: a condition picked here opens the condition features at once (ConditionGate).
+        if ConditionGate.profileHasCondition(profile.hasInflammatoryCondition, conditions: profile.chronicConditionsRaw) {
+            ConditionGate.rememberProfile(true)
+        }
 
         try? modelContext.save()
         Haptics.success()
