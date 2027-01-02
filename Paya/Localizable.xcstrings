@@ -98284,6 +98284,17 @@
           }
         }
       }
+    },
+    "Open Settings, then Screen Time, to see your average" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarları aç, sonra Ekran vaxtı bölməsində ortalamana bax"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

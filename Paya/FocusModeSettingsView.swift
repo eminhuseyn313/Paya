@@ -1,5 +1,5 @@
 import SwiftUI
-#if canImport(FamilyControls)
+#if PAYA_FAMILY_CONTROLS
 import FamilyControls
 #endif
 
@@ -22,7 +22,7 @@ struct FocusModeSettingsView: View {
     @State private var manager = FocusModeManager.shared
     @State private var isRequesting = false
     @AppStorage("paya_fitness_focus_set") private var focusSet = false
-    #if canImport(FamilyControls)
+    #if PAYA_FAMILY_CONTROLS
     @State private var showPicker = false
     #endif
 
@@ -42,7 +42,7 @@ struct FocusModeSettingsView: View {
                     Text(verbatim: NCopy.t("Block apps", "Tətbiqləri bağla"))
                 }
 
-                #if canImport(FamilyControls)
+                #if PAYA_FAMILY_CONTROLS
                 familyControlsSection
                 #else
                 Section {
@@ -64,7 +64,7 @@ struct FocusModeSettingsView: View {
                     Button(Tr.t("Close")) { dismiss() }
                 }
             }
-            #if canImport(FamilyControls)
+            #if PAYA_FAMILY_CONTROLS
             .familyActivityPicker(isPresented: $showPicker, selection: Binding(
                 get: { manager.selection },
                 set: { manager.selection = $0 }
@@ -112,7 +112,7 @@ struct FocusModeSettingsView: View {
         }
     }
 
-    #if canImport(FamilyControls)
+    #if PAYA_FAMILY_CONTROLS
     private var selectedCount: Int {
         manager.selection.applicationTokens.count + manager.selection.categoryTokens.count
     }

@@ -56,6 +56,29 @@ for f in files:
         for pat, why in BANNED:
             if re.search(pat, line): fail(f"{os.path.relpath(f, ROOT)}:{n}  {why}\n      {line.strip()[:100]}")
 
+# 2b. App Store automatic rejections (Jan 2 2027: 1.0 rejected, 2.5.1, Screen Time APIs without entitlement)
+print("2b. App Store rejection patterns")
+every = [f for f in glob.glob(os.path.join(ROOT, '**/*.swift'), recursive=True) if '/build/' not in f and '/tools/' not in f]
+SCREEN_TIME = r'\bimport\s+(FamilyControls|ManagedSettings|ManagedSettingsUI|DeviceActivity)\b'
+for f in every:
+    text = open(f, encoding='utf-8', errors='ignore').read()
+    gated = '#if PAYA_FAMILY_CONTROLS' in text
+    for n, line in enumerate(text.splitlines(), 1):
+        if 'preflight-ok' in line or line.strip().startswith('//'): continue
+        rel = os.path.relpath(f, ROOT)
+        if re.search(r'App-[Pp]refs:|prefs:root', line):
+            fail(f"{rel}:{n}  private Settings link (Apple 2.5.1): use UIApplication.openSettingsURLString")
+        if re.search(r'canImport\((FamilyControls|ManagedSettings|DeviceActivity)\)', line):
+            fail(f"{rel}:{n}  Screen Time API compiled in without Apple's Family Controls entitlement: use #if PAYA_FAMILY_CONTROLS")
+        if re.search(SCREEN_TIME, line) and not gated:
+            fail(f"{rel}:{n}  Screen Time API import outside #if PAYA_FAMILY_CONTROLS (Apple rejects it without the entitlement)")
+pbx = open(os.path.join(ROOT, 'Paya.xcodeproj/project.pbxproj'), encoding='utf-8', errors='ignore').read()
+ents = ''.join(open(e, encoding='utf-8', errors='ignore').read() for e in glob.glob(os.path.join(ROOT, '**/*.entitlements'), recursive=True))
+if re.search(r'(FamilyControls|ManagedSettings|DeviceActivity)\.framework', pbx):
+    fail("project links a Screen Time framework (Apple 2.5.1 without the Family Controls entitlement)")
+if 'PAYA_FAMILY_CONTROLS' in pbx and 'com.apple.developer.family-controls' not in ents.replace('com.apple.developer.family-controls intentionally', ''):
+    fail("PAYA_FAMILY_CONTROLS is on but no entitlement file has com.apple.developer.family-controls")
+
 # 3. syntax of changed files
 print("3. Swift syntax of changed files")
 swiftc = os.environ.get('SWIFTC') or 'swiftc'

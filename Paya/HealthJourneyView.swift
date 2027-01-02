@@ -607,14 +607,15 @@ struct HealthJourneyView: View {
                     Slider(value: $screenTime, in: 1...16, step: 1)
                         .tint(Pulse.energy)
                     Button {
-                        if let url = URL(string: "App-prefs:SCREEN_TIME") {
+                        // Jan 2: "App-prefs:" is a private link Apple rejects (2.5.1); open the public Settings link.
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
                         }
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "iphone.badge.play")
                                 .font(.pulse(.caption))
-                            Text("Open Screen Time Settings to check your average")
+                            Text("Open Settings, then Screen Time, to see your average")
                                 .font(.pulse(.caption))
                         }
                         .foregroundColor(accent)

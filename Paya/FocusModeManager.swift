@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(FamilyControls)
+#if PAYA_FAMILY_CONTROLS
 import FamilyControls
 import ManagedSettings
 #endif
@@ -12,7 +12,12 @@ import Combine
 // ManagedSettings), the only real mechanism a third-party app has for this;
 // iOS gives no other way to prevent another app from launching.
 //
-// Wrapped in #if canImport(FamilyControls) so the app compiles and signs
+// Jan 2 2027: Apple rejected 1.0 (2.5.1) because the binary used Screen Time APIs without the
+// Family Controls entitlement. The real code is now behind the PAYA_FAMILY_CONTROLS compile flag,
+// which is OFF, so FamilyControls / ManagedSettings are not in the app. Turn it on (Build Settings >
+// Active Compilation Conditions) only after Apple approves the entitlement and it is added to
+// Paya.entitlements. preflight.py blocks these imports outside that flag.
+// Wrapped in #if PAYA_FAMILY_CONTROLS so the app compiles and signs
 // cleanly on teams without the com.apple.developer.family-controls
 // entitlement. The stub fallback provides the same interface (no-ops)
 // so call sites don't need any conditional compilation.
@@ -32,7 +37,7 @@ import Combine
 // the rest of the app works fine either way since every call site here
 // degrades to a no-op when authorization isn't granted.
 
-#if canImport(FamilyControls)
+#if PAYA_FAMILY_CONTROLS
 
 @MainActor
 @Observable
